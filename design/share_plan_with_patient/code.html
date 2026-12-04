@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Plan with Patient — Kinera Physio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0D9488',
+        'success': '#0F766E',
+        'warning': '#B45309',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#611E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#872D00',
+        'light-on-tertiary-container': '#FFA583',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FC',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB59A',
+        'dark-on-tertiary': '#5A1B00',
+        'dark-tertiary-container': '#872D00',
+        'dark-on-tertiary-container': '#FFA583',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-background flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant/40 px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../plan-builder/PlanBuilder.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Plan Builder" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Share Plan</h1>
+      </div>
+      <span class="inline-flex items-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-2.5 py-0.5 font-label text-label-sm">
+        <span data-design-text-token="label-sm">Week 3 Ready</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Patient Plan Preview Card -->
+      <section aria-label="Plan summary" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDES8wYiUamqNmJSgMBt_qimcPXQcMzGnPtzIoSECj-Zo5TOEdsBKrvpX6wbsKYjswDCitE5isithWXTtjzYhH9zKGhWLm1GBrD-Vt8kFKCLed7DcUePj4pu1XQuWg69Y6_mbh2Hov13wSDwqdjFQxsRhBYdjysJ5b_o7yOMBpwl9qmXaoRlcmb2NCWp5uAiioGd7-T1XCkbVzvDVxkhx7EeeYhrfUDdqhNNL3Y3LLX3dgEUs0" alt="Elena Rostova" class="w-12 h-12 rounded-full object-cover border border-light-outline-variant/60 shrink-0">
+          <div class="flex-1 min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Elena Rostova</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Lumbar Stabilization • Week 3
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Exercises</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">3</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Daily Time</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">18m</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Pain Limit</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-warning tabular-nums">≤ 3/10</span>
+          </div>
+        </div>
+
+        <!-- Included Patient Materials -->
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <span class="inline-flex items-center gap-1 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 px-2.5 py-1 font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm">Video demos</span>
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 px-2.5 py-1 font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm">Form cues</span>
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 px-2.5 py-1 font-label text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-sm">Pain check-in</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Delivery Method -->
+      <section aria-label="Delivery method" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Send via</h2>
+
+        <div class="grid grid-cols-3 gap-gutter-sm" role="tablist" aria-label="Share channels">
+          <button type="button" data-channel="sms" aria-selected="true" class="rounded-md bg-light-primary text-light-on-primary py-2.5 px-gutter-sm flex flex-col items-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sms</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">SMS Link</span>
+          </button>
+          <button type="button" data-channel="email" aria-selected="false" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant py-2.5 px-gutter-sm flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">mail</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Email</span>
+          </button>
+          <button type="button" data-channel="qr" aria-selected="false" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant py-2.5 px-gutter-sm flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Clinic QR</span>
+          </button>
+        </div>
+
+        <!-- Recipient & Copyable Patient Link -->
+        <div id="channel-link-box" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Patient mobile</span>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">+1 (555) 234-8910</p>
+            </div>
+            <span class="inline-flex items-center rounded-md bg-light-surface-container-low px-2.5 py-1 font-label text-label-sm text-light-secondary">
+              <span data-design-text-token="label-sm">Verified</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant/60 pl-gutter-md pr-1.5 py-1.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant truncate">kinera.app/p/elena-w3</span>
+            <button id="copy-link-btn" type="button" class="shrink-0 inline-flex items-center gap-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1 font-label text-label-sm text-light-primary hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-sm">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- QR Code Panel (hidden by default) -->
+        <div id="channel-qr-box" class="hidden rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md flex flex-col items-center gap-gutter-sm">
+          <div class="w-36 h-36 rounded-md bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-center p-gutter-sm">
+            <svg viewBox="0 0 100 100" class="w-full h-full text-light-on-surface" aria-label="Patient plan QR code">
+              <rect x="8" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="16" y="16" width="10" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="66" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="74" y="16" width="10" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="8" y="66" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="16" y="74" width="10" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="44" y="12" width="12" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="44" y="34" width="12" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="12" y="44" width="12" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="34" y="48" width="16" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="60" y="44" width="12" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="78" y="44" width="12" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="46" y="66" width="14" height="12" rx="2" fill="currentColor"></rect>
+              <rect x="68" y="66" width="22" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="46" y="84" width="10" height="10" rx="2" fill="currentColor"></rect>
+              <rect x="68" y="82" width="22" height="12" rx="2" fill="currentColor"></rect>
+            </svg>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-center">
+            Ask Elena to scan with her phone camera to open Week 3 immediately.
+          </p>
+        </div>
+      </section>
+
+      <!-- Clinician Note -->
+      <section aria-label="Note to patient" class="flex flex-col gap-gutter-xs">
+        <label for="patient-welcome-note" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+          Note for Elena
+        </label>
+        <textarea id="patient-welcome-note" rows="3" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">Hi Elena, here is your Week 3 plan. Focus on slow breathing during Bird-Dog holds and keep any discomfort at or below 3/10.</textarea>
+      </section>
+
+      <!-- Confirmation Banner (shown after send) -->
+      <div id="sent-confirmation" class="hidden rounded-lg bg-light-secondary-container text-light-on-secondary-container p-gutter-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
+        <div>
+          <p data-design-text-token="label-lg" class="font-label text-label-lg">Plan sent to Elena Rostova</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm">Patient link is active for Week 3.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Sticky Bottom Send Bar -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-background/95 border-t border-light-outline-variant/60 px-page-margin py-3 flex items-center gap-gutter-sm">
+      <button id="send-plan-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-md bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+        <span data-design-text-token="label-lg">Send plan to Elena</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    var copyBtn = document.getElementById('copy-link-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        copyBtn.innerHTML = '<span class="material-symbols-outlined text-body-md" aria-hidden="true">check</span><span data-design-text-token="label-sm">Copied</span>';
+      });
+    }
+
+    var linkBox = document.getElementById('channel-link-box');
+    var qrBox = document.getElementById('channel-qr-box');
+    document.querySelectorAll('[data-channel]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-channel]').forEach(function (other) {
+          other.setAttribute('aria-selected', 'false');
+          other.className = 'rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant py-2.5 px-gutter-sm flex flex-col items-center gap-1';
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.className = 'rounded-md bg-light-primary text-light-on-primary py-2.5 px-gutter-sm flex flex-col items-center gap-1 shadow-sm';
+        var ch = btn.getAttribute('data-channel');
+        if (ch === 'qr') {
+          linkBox.classList.add('hidden');
+          qrBox.classList.remove('hidden');
+        } else {
+          qrBox.classList.add('hidden');
+          linkBox.classList.remove('hidden');
+        }
+      });
+    });
+
+    var sendBtn = document.getElementById('send-plan-btn');
+    var conf = document.getElementById('sent-confirmation');
+    if (sendBtn && conf) {
+      sendBtn.addEventListener('click', function () {
+        conf.classList.remove('hidden');
+        sendBtn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span><span data-design-text-token="label-lg">Sent to Elena</span>';
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical Protocol Templates — Kinera Physio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0D9488',
+        'success': '#0F766E',
+        'warning': '#B45309',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#611E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#872D00',
+        'light-on-tertiary-container': '#FFA583',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FC',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB59A',
+        'dark-on-tertiary': '#5A1B00',
+        'dark-tertiary-container': '#872D00',
+        'dark-on-tertiary-container': '#FFA583',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-background flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant/40 px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../patient-roster/PatientRoster.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Patient Roster" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-low text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Protocol Templates</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant block">For David Kowalski • New intake</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Search & Region Filter -->
+      <section class="flex flex-col gap-gutter-sm">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 shadow-sm focus-within:border-light-primary">
+          <span class="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">search</span>
+          <input id="template-search" type="search" aria-label="Search templates" placeholder="Search clinical protocols..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0">
+        </form>
+
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+          <button data-region="all" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="shrink-0 inline-flex items-center rounded-md bg-light-primary text-light-on-primary px-gutter-md py-1.5 font-label text-label-md">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button data-region="cervical" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 inline-flex items-center rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-md text-light-on-surface-variant">
+            <span data-design-text-token="label-md">Cervical</span>
+          </button>
+          <button data-region="lumbar" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 inline-flex items-center rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-md text-light-on-surface-variant">
+            <span data-design-text-token="label-md">Lumbar</span>
+          </button>
+          <button data-region="shoulder" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 inline-flex items-center rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-md text-light-on-surface-variant">
+            <span data-design-text-token="label-md">Shoulder</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Template Cards -->
+      <section aria-label="Clinical protocol templates" class="flex flex-col gap-gutter-md">
+
+        <!-- Template 1: Recommended for David Kowalski -->
+        <article data-template-region="cervical" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-primary p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Cervical Mobility Phase 1</h2>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">4 weeks • 4 exercises • 12m/day</p>
+            </div>
+            <span class="inline-flex items-center rounded-sm bg-light-secondary-container text-light-on-secondary-container px-2 py-0.5 font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">Recommended</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Includes: Chin Tucks, Upper Trap Stretch, Thoracic Extension, Scapular Retraction.
+          </p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant/40">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums">Default: VAS ≤ 3/10</span>
+            <a href="../plan-builder/PlanBuilder.html" class="inline-flex items-center gap-gutter-xs rounded-md bg-light-primary text-light-on-primary px-3 py-1.5 font-label text-label-md hover:bg-light-primary-container">
+              <span data-design-text-token="label-md">Use template</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Template 2: McGill Big 3 -->
+        <article data-template-region="lumbar" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">McGill Big 3 (Lumbar)</h2>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">6 weeks • 3 exercises • 15m/day</p>
+            </div>
+            <span class="inline-flex items-center rounded-sm bg-light-surface-container text-light-on-surface-variant px-2 py-0.5 font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">Lumbar</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Includes: Curl-Up, Side Plank (Modified), Bird-Dog Hold.
+          </p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant/40">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums">Default: VAS ≤ 3/10</span>
+            <a href="../plan-builder/PlanBuilder.html" class="inline-flex items-center gap-gutter-xs rounded-md bg-light-surface-container-low text-light-primary border border-light-outline-variant px-3 py-1.5 font-label text-label-md hover:bg-light-surface-container">
+              <span data-design-text-token="label-md">Use template</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Template 3: Rotator Cuff Phase 2 -->
+        <article data-template-region="shoulder" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Rotator Cuff Phase 2</h2>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">4 weeks • 4 exercises • 18m/day</p>
+            </div>
+            <span class="inline-flex items-center rounded-sm bg-light-surface-container text-light-on-surface-variant px-2 py-0.5 font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">Shoulder</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Includes: Band External Rotation, Wall Slides, Prone Y-T, Scapular Push-Up.
+          </p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant/40">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning tabular-nums">Default: VAS ≤ 2/10</span>
+            <a href="../plan-builder/PlanBuilder.html" class="inline-flex items-center gap-gutter-xs rounded-md bg-light-surface-container-low text-light-primary border border-light-outline-variant px-3 py-1.5 font-label text-label-md hover:bg-light-surface-container">
+              <span data-design-text-token="label-md">Use template</span>
+            </a>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Blank Plan Bar -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-background/95 border-t border-light-outline-variant/60 px-page-margin py-3">
+      <a href="../plan-builder/PlanBuilder.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant px-gutter-lg py-2.5 font-label text-label-lg hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Start blank plan</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    var templates = document.querySelectorAll('article[data-template-region]');
+    document.querySelectorAll('button[data-region]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var region = chip.getAttribute('data-region');
+        document.querySelectorAll('button[data-region]').forEach(function (other) {
+          other.setAttribute('aria-pressed', 'false');
+          other.className = 'shrink-0 inline-flex items-center rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-1.5 font-label text-label-md text-light-on-surface-variant';
+        });
+        chip.setAttribute('aria-pressed', 'true');
+        chip.className = 'shrink-0 inline-flex items-center rounded-md bg-light-primary text-light-on-primary px-gutter-md py-1.5 font-label text-label-md';
+        templates.forEach(function (card) {
+          if (region === 'all' || card.getAttribute('data-template-region') === region) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

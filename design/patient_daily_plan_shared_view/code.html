@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Daily Plan — Kinera Physio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#0D9488',
+        'success': '#0F766E',
+        'warning': '#B45309',
+        'light-primary': '#00288E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E40AF',
+        'light-on-primary-container': '#A8B8FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#611E00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#872D00',
+        'light-on-tertiary-container': '#FFA583',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FC',
+        'light-on-background': '#1A1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F2FC',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1',
+        'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22',
+        'light-surface-variant': '#E1E1F2',
+        'light-on-surface-variant': '#444653',
+        'light-outline': '#757684',
+        'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037',
+        'light-inverse-on-surface': '#F1F0FA',
+        'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1E40AF',
+        'dark-on-primary-container': '#A8B8FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB59A',
+        'dark-on-tertiary': '#5A1B00',
+        'dark-tertiary-container': '#872D00',
+        'dark-on-tertiary-container': '#FFA583',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#12131A',
+        'dark-on-background': '#E3E1EB',
+        'dark-surface': '#12131A',
+        'dark-surface-dim': '#12131A',
+        'dark-surface-bright': '#383940',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1A1B22',
+        'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E3E1EB',
+        'dark-surface-variant': '#444653',
+        'dark-on-surface-variant': '#C4C5D5',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#444653',
+        'dark-inverse-surface': '#E3E1EB',
+        'dark-inverse-on-surface': '#2F3037',
+        'dark-inverse-primary': '#3755C3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-background flex flex-col relative pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Patient Portal Header -->
+    <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant/40 px-page-margin py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">physical_therapy</span>
+        </div>
+        <div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface block">Your Week 3 Plan</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">By Dr. Maya Lin, DPT</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center rounded-sm bg-light-secondary-container text-light-on-secondary-container px-2.5 py-1 font-label text-label-sm">
+        <span data-design-text-token="label-sm">Elena R.</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Clinician Welcome Note & Daily Progress -->
+      <section aria-label="Clinician guidance" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="daily-progress-text" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">
+            0 of 3 completed today
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-sm bg-light-error-container/60 text-light-on-error-container px-2.5 py-1 font-label text-label-sm tabular-nums">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+            <span data-design-text-token="label-sm">Stop if pain &gt; 3/10</span>
+          </span>
+        </div>
+
+        <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Note from Dr. Maya Lin</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">
+            Hi Elena, here is your Week 3 plan. Focus on slow breathing during Bird-Dog holds and keep any discomfort at or below 3/10.
+          </p>
+        </div>
+      </section>
+
+      <!-- Today's Exercises -->
+      <section aria-label="Today&#39;s exercises" class="flex flex-col gap-gutter-md">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Today&#39;s Exercises</h1>
+
+        <!-- Exercise 1: Bird-Dog Hold -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-40 bg-light-surface-container-low border-b border-light-outline-variant/40">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6BD3EPEygPaUO3fqHCnmT0C9LUtt94hNdec-kPkPCH075-Fsry35DT67Mg0rQvP8kv_87SnbToT9JEEG8YehhO3oo2hSQkKVU9kNEdHldrVOvfbVvo4Ft8G8mGSiuXD7mm204YNqqXm3xvAXoLWLdMUmL8zorwz78KpTbT1ydpwKoJCIu6IqFm74PWZ13IADPWCkX1kyYZNLJqXalMLVY1eXobWXOnoOACDlAy8Z9NYuahJY" alt="Bird-Dog Hold video demonstration" class="w-full h-full object-cover">
+            <button type="button" aria-label="Play Bird-Dog Hold demo video" class="absolute inset-0 flex items-center justify-center bg-light-inverse-surface/15 hover:bg-light-inverse-surface/25 transition-colors duration-state-change ease-state-change">
+              <span class="inline-flex items-center gap-1.5 rounded-md bg-light-inverse-surface/90 text-light-inverse-on-surface px-3 py-1.5 font-label text-label-md shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-md" class="tabular-nums">Watch demo • 0:45</span>
+              </span>
+            </button>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Bird-Dog Hold</h2>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">3 sets × 10 reps • 6s hold</p>
+              </div>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container-low px-2 py-1 font-label text-label-sm text-warning tabular-nums">
+                <span data-design-text-token="label-sm">VAS ≤ 3/10</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Form cue: Brace core before lifting; keep pelvis level.
+            </p>
+            <button type="button" data-done-toggle data-done="false" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface py-2.5 font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">check_box_outline_blank</span>
+              <span data-design-text-token="label-md">Mark done</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Exercise 2: Glute Bridge -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-40 bg-light-surface-container-low border-b border-light-outline-variant/40">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjbzcECSqEYWvmPUhycJ4TE8N9-ZsGyai1PRGsP88xYjkMMH1NVEFQYFoUP6GaTk_0TaBTBbzDLS7OI85MYYowEeWV3fOPK92UYpNDBMK9FadyISMLswE1tIVcgHXbuV3nD6ODAf_bYBVhP7FNICNuZPweuWfYTRKAwtVnsDokf7-t0EFgrecutyFIspfKM05Y6fSZYEs4UH4aAQrBFzaEa7aR3SKwW1U_CDxGC-Bqaks4k-ijHU2gVA" alt="Glute Bridge video demonstration" class="w-full h-full object-cover">
+            <button type="button" aria-label="Play Glute Bridge demo video" class="absolute inset-0 flex items-center justify-center bg-light-inverse-surface/15 hover:bg-light-inverse-surface/25 transition-colors duration-state-change ease-state-change">
+              <span class="inline-flex items-center gap-1.5 rounded-md bg-light-inverse-surface/90 text-light-inverse-on-surface px-3 py-1.5 font-label text-label-md shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-md" class="tabular-nums">Watch demo • 0:38</span>
+              </span>
+            </button>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Glute Bridge</h2>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">3 sets × 12 reps • 4s hold</p>
+              </div>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container-low px-2 py-1 font-label text-label-sm text-warning tabular-nums">
+                <span data-design-text-token="label-sm">VAS ≤ 2/10</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Form cue: Drive through heels; avoid rib flare at top.
+            </p>
+            <button type="button" data-done-toggle data-done="false" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface py-2.5 font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">check_box_outline_blank</span>
+              <span data-design-text-token="label-md">Mark done</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Exercise 3: Dead Bug -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-40 bg-light-surface-container-low border-b border-light-outline-variant/40">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvyaAUprzRbP-wrnahzoZM1Ga1X1TYIDpoD9LJlv7FxoABv0tDuTlULwSWnMGDF6tLYrpzSTExn2vrW4ew5iiiLA5NRnRo6T5OBygahP8QWC9468FNt3X2UCHDtDgaYyMxnLUwkVxywLDZiw02iaJmh_35sU67iBgM-q7mcZDuf8Jn7swjB-83FzR-Ef4dftaX8lBjoX_etKlMtgYs24sZBXImb8y4Btb2ejsztMIXPp-V2A" alt="Dead Bug video demonstration" class="w-full h-full object-cover">
+            <button type="button" aria-label="Play Dead Bug demo video" class="absolute inset-0 flex items-center justify-center bg-light-inverse-surface/15 hover:bg-light-inverse-surface/25 transition-colors duration-state-change ease-state-change">
+              <span class="inline-flex items-center gap-1.5 rounded-md bg-light-inverse-surface/90 text-light-inverse-on-surface px-3 py-1.5 font-label text-label-md shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-md" class="tabular-nums">Watch demo • 0:52</span>
+              </span>
+            </button>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Dead Bug</h2>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">2 sets × 8 reps • 3s tempo</p>
+              </div>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container-low px-2 py-1 font-label text-label-sm text-warning tabular-nums">
+                <span data-design-text-token="label-sm">VAS ≤ 3/10</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Form cue: Press low back gently into mat on exhale.
+            </p>
+            <button type="button" data-done-toggle data-done="false" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface py-2.5 font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">check_box_outline_blank</span>
+              <span data-design-text-token="label-md">Mark done</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Daily Pain & Note Check-In -->
+      <section aria-label="Daily pain check-in" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">How did today feel?</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Log your peak pain score (0 = none, 10 = severe)</p>
+        </div>
+
+        <div class="grid grid-cols-6 gap-gutter-xs" role="radiogroup" aria-label="Pain score">
+          <button type="button" data-vas="0" class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums">
+            <span data-design-text-token="mono-sm">0</span>
+          </button>
+          <button type="button" data-vas="1" class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums">
+            <span data-design-text-token="mono-sm">1</span>
+          </button>
+          <button type="button" data-vas="2" aria-checked="true" class="rounded-md bg-light-secondary text-light-on-secondary py-2 font-mono text-mono-sm tabular-nums shadow-sm">
+            <span data-design-text-token="mono-sm">2</span>
+          </button>
+          <button type="button" data-vas="3" class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums">
+            <span data-design-text-token="mono-sm">3</span>
+          </button>
+          <button type="button" data-vas="4" class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-warning tabular-nums">
+            <span data-design-text-token="mono-sm">4</span>
+          </button>
+          <button type="button" data-vas="5+" class="rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-light-error tabular-nums">
+            <span data-design-text-token="mono-sm">5+</span>
+          </button>
+        </div>
+
+        <textarea id="patient-session-note" rows="2" placeholder="Optional note for Dr. Maya Lin..." class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant/60 p-gutter-sm font-body text-body-sm text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0"></textarea>
+
+        <button id="submit-checkin-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-md bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg shadow-sm hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg">Submit today&#39;s check-in</span>
+        </button>
+
+        <div id="checkin-confirmed" class="hidden rounded-md bg-light-secondary-container text-light-on-secondary-container p-gutter-sm flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Check-in sent to Dr. Maya Lin</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Interactive Video Demo Modal -->
+    <div id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/60 flex items-center justify-center p-page-margin">
+      <div class="w-full max-w-[358px] rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-lg overflow-hidden flex flex-col">
+        <div class="px-gutter-md py-3 border-b border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 id="demo-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Bird-Dog Hold</h2>
+            <span id="demo-modal-dosing" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">3 sets × 10 reps • 6s hold</span>
+          </div>
+          <button id="demo-close-btn" type="button" aria-label="Close video player" class="w-8 h-8 rounded-md bg-light-surface-container-low text-light-on-surface flex items-center justify-center hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="relative h-48 bg-light-surface-container-low">
+          <img id="demo-modal-img" src="https://lh3.googleusercontent.com/aida/ALJJyrC6BD3EPEygPaUO3fqHCnmT0C9LUtt94hNdec-kPkPCH075-Fsry35DT67Mg0rQvP8kv_87SnbToT9JEEG8YehhO3oo2hSQkKVU9kNEdHldrVOvfbVvo4Ft8G8mGSiuXD7mm204YNqqXm3xvAXoLWLdMUmL8zorwz78KpTbT1ydpwKoJCIu6IqFm74PWZ13IADPWCkX1kyYZNLJqXalMLVY1eXobWXOnoOACDlAy8Z9NYuahJY" alt="Exercise demonstration" class="w-full h-full object-cover">
+          <div class="absolute bottom-2 left-2 right-2 rounded-md bg-light-inverse-surface/90 text-light-inverse-on-surface px-3 py-2 flex items-center gap-gutter-sm">
+            <button id="demo-play-toggle" type="button" aria-label="Pause video" class="text-light-inverse-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+            </button>
+            <div class="flex-1 h-1.5 rounded-sm bg-light-surface-variant/30 overflow-hidden">
+              <div id="demo-progress-bar" class="w-1/3 h-full bg-accent"></div>
+            </div>
+            <span id="demo-modal-time" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">0:15 / 0:45</span>
+          </div>
+        </div>
+        <div class="p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Key Form Cue</span>
+          <p id="demo-modal-cue" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+            Brace core before lifting; keep pelvis level.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var progressText = document.getElementById('daily-progress-text');
+    document.querySelectorAll('[data-done-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isDone = btn.getAttribute('data-done') === 'true';
+        btn.setAttribute('data-done', String(!isDone));
+        if (!isDone) {
+          btn.className = 'w-full inline-flex items-center justify-center gap-gutter-xs rounded-md bg-light-secondary-container text-light-on-secondary-container py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change';
+          btn.innerHTML = '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">check_box</span><span data-design-text-token="label-md">Completed</span>';
+        } else {
+          btn.className = 'w-full inline-flex items-center justify-center gap-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface py-2.5 font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change ease-state-change';
+          btn.innerHTML = '<span class="material-symbols-outlined text-body-lg" aria-hidden="true">check_box_outline_blank</span><span data-design-text-token="label-md">Mark done</span>';
+        }
+        var doneCount = document.querySelectorAll('[data-done-toggle][data-done="true"]').length;
+        if (progressText) progressText.textContent = doneCount + ' of 3 completed today';
+      });
+    });
+
+    document.querySelectorAll('[data-vas]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-vas]').forEach(function (other) {
+          other.setAttribute('aria-checked', 'false');
+          other.className = 'rounded-md bg-light-surface-container-low border border-light-outline-variant/60 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums';
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = 'rounded-md bg-light-secondary text-light-on-secondary py-2 font-mono text-mono-sm tabular-nums shadow-sm';
+      });
+    });
+
+    var submitBtn = document.getElementById('submit-checkin-btn');
+    var confirmed = document.getElementById('checkin-confirmed');
+    if (submitBtn && confirmed) {
+      submitBtn.addEventListener('click', function () {
+        confirmed.classList.remove('hidden');
+        submitBtn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span><span data-design-text-token="label-lg">Check-in sent</span>';
+      });
+    }
+
+    var demoModal = document.getElementById('demo-modal');
+    var demoClose = document.getElementById('demo-close-btn');
+    var demoPlayToggle = document.getElementById('demo-play-toggle');
+    var isPlaying = true;
+    document.querySelectorAll('article[data-component-type="card"]').forEach(function (card) {
+      var playBtn = card.querySelector('button[aria-label*="demo video"]');
+      if (!playBtn || !demoModal) return;
+      playBtn.addEventListener('click', function () {
+        var title = card.querySelector('h2') ? card.querySelector('h2').textContent : '';
+        var dosing = card.querySelector('p.font-mono') ? card.querySelector('p.font-mono').textContent : '';
+        var cue = card.querySelector('p.font-body') ? card.querySelector('p.font-body').textContent : '';
+        var img = card.querySelector('img');
+        document.getElementById('demo-modal-title').textContent = title;
+        document.getElementById('demo-modal-dosing').textContent = dosing;
+        document.getElementById('demo-modal-cue').textContent = cue.replace('Form cue: ', '');
+        if (img) document.getElementById('demo-modal-img').src = img.getAttribute('src');
+        demoModal.classList.remove('hidden');
+      });
+    });
+    if (demoClose && demoModal) {
+      demoClose.addEventListener('click', function () {
+        demoModal.classList.add('hidden');
+      });
+    }
+    if (demoPlayToggle) {
+      demoPlayToggle.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        demoPlayToggle.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">' + (isPlaying ? 'pause' : 'play_arrow') + '</span>';
+      });
+    }
+  </script>
+
+
+</body></html>
