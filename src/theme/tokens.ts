@@ -1,13 +1,13 @@
 /**
  * Kinera Physio design tokens.
- * Source of truth: design/kinera_physio_design_system.md (Stitch export).
+ * Source of truth: design/kinera_physio_design_system.md
  */
-import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
   accent: '#0D9488',
   success: '#0F766E',
   warning: '#B45309',
+  warningContainer: '#FEF3E2',
 
   primary: '#00288E',
   onPrimary: '#FFFFFF',
@@ -40,15 +40,9 @@ export const colors = {
   onSurfaceVariant: '#444653',
   outline: '#757684',
   outlineVariant: '#C4C5D5',
-  /** outline-variant at ~60% opacity, used for most card hairlines. */
-  outlineVariantSoft: 'rgba(196, 197, 213, 0.6)',
-  /** outline-variant at ~40% opacity, used for dividers. */
-  outlineVariantFaint: 'rgba(196, 197, 213, 0.4)',
   inverseSurface: '#2F3037',
   inverseOnSurface: '#F1F0FA',
   inversePrimary: '#B8C4FF',
-  /** Warning container used for pain-limit / red-flag banners. */
-  warningContainer: '#FEF3E2',
 } as const;
 
 export type ColorName = keyof typeof colors;
@@ -72,58 +66,16 @@ export const radii = {
 } as const;
 
 export const fontFamilies = {
-  outfitSemiBold: 'Outfit_600SemiBold',
-  outfitBold: 'Outfit_700Bold',
-  dmSansRegular: 'DMSans_400Regular',
-  dmSansMedium: 'DMSans_500Medium',
-  dmSansSemiBold: 'DMSans_600SemiBold',
-  dmSansBold: 'DMSans_700Bold',
-  monoMedium: 'IBMPlexMono_500Medium',
-  monoSemiBold: 'IBMPlexMono_600SemiBold',
+  display: '"Outfit", sans-serif',
+  headline: '"Outfit", sans-serif',
+  title: '"Outfit", sans-serif',
+  body: '"DM Sans", sans-serif',
+  label: '"DM Sans", sans-serif',
+  mono: '"IBM Plex Mono", monospace',
 } as const;
 
-const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
-
-export const typography = {
-  displayLg: { fontFamily: fontFamilies.outfitBold, fontSize: 36, lineHeight: 42, letterSpacing: -0.5 },
-  displayLgMobile: { fontFamily: fontFamilies.outfitBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.25 },
-  headlineLg: { fontFamily: fontFamilies.outfitSemiBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.25 },
-  headlineMd: { fontFamily: fontFamilies.outfitSemiBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.15 },
-  titleMd: { fontFamily: fontFamilies.outfitSemiBold, fontSize: 16, lineHeight: 22, letterSpacing: 0 },
-  bodyLg: { fontFamily: fontFamilies.dmSansRegular, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
-  bodyMd: { fontFamily: fontFamilies.dmSansRegular, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
-  bodySm: { fontFamily: fontFamilies.dmSansRegular, fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
-  labelLg: { fontFamily: fontFamilies.dmSansSemiBold, fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },
-  labelMd: { fontFamily: fontFamilies.dmSansSemiBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
-  labelSm: { fontFamily: fontFamilies.dmSansMedium, fontSize: 11, lineHeight: 14, letterSpacing: 0.25 },
-  monoMd: { fontFamily: fontFamilies.monoSemiBold, fontSize: 14, lineHeight: 20, letterSpacing: 0, ...tabular },
-  monoSm: { fontFamily: fontFamilies.monoMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0, ...tabular },
-} satisfies Record<string, TextStyle>;
-
-export type TypographyVariant = keyof typeof typography;
-
-/** Soft ambient shadow: 0 2px 10px rgba(30, 64, 175, 0.05). */
 export const shadows = {
-  soft: Platform.select<ViewStyle>({
-    web: { boxShadow: '0 2px 10px rgba(30, 64, 175, 0.05)' } as ViewStyle,
-    default: {
-      shadowColor: '#1E40AF',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 10,
-      elevation: 1,
-    },
-  }),
-  sm: Platform.select<ViewStyle>({
-    web: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)' } as ViewStyle,
-    default: {
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 2,
-      elevation: 1,
-    },
-  }),
+  clinical: '0 2px 10px rgba(30, 64, 175, 0.05)',
 } as const;
 
 export const motion = {
@@ -131,6 +83,3 @@ export const motion = {
   surfaceEnter: 250,
   surfaceExit: 150,
 } as const;
-
-/** Mobile canvas width the designs were authored for. */
-export const MAX_CONTENT_WIDTH = 480;

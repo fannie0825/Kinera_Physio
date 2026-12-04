@@ -69,6 +69,8 @@ export interface CheckIn {
   date: string;
   /** Peak pain VAS 0–10 (5 means "5+"). */
   pain: number;
+  /** Optional session feedback note from patient. */
+  note?: string;
 }
 
 export interface Patient {

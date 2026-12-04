@@ -1,10 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { getExercise, getTemplate, makeId, slugify, todayKey, weekdayIndex } from './helpers';
 import { CLINICIAN, createSeedPatients } from './seed';
-import type { Dosing, Patient, PlanItem, Session, ShareChannel } from './types';
+import type { Dosing, Patient, Plan, PlanItem, Session, ShareChannel } from './types';
 
 export type SignInResult = { ok: true } | { ok: false; error: string };
 export type PatientSignInResult = { ok: true; patientId: string } | { ok: false; error: string };
@@ -17,11 +16,12 @@ export interface NewPatientInput {
   email: string;
 }
 
+const DEFAULT_FAVORITES = ['bird-dog', 'glute-bridge', 'dead-bug', 'chin-tuck', 'band-er'];
+
 interface AppState {
   session: Session;
   patients: Patient[];
-  /** True once persisted state has been restored from storage. */
-  hydrated: boolean;
+  favoriteExerciseIds: string[];
 
   // Auth
   signInPhysio: (email: string, password: string) => SignInResult;
@@ -30,12 +30,18 @@ interface AppState {
 
   // Roster
   addPatient: (input: NewPatientInput) => string;
+  updatePatientPrecaution: (patientId: string, precaution: string) => void;
+
+  // Library favourites
+  toggleFavoriteExercise: (exerciseId: string) => void;
 
   // Plan editing (clinician)
   addExerciseToPlan: (patientId: string, exerciseId: string) => void;
   removePlanItem: (patientId: string, itemId: string) => void;
+  movePlanItem: (patientId: string, itemId: string, direction: 'up' | 'down') => void;
   updatePlanItem: (patientId: string, itemId: string, patch: Partial<Omit<PlanItem, 'id' | 'exerciseId'>>) => void;
   updateDosing: (patientId: string, itemId: string, patch: Partial<Dosing>) => void;
+  updatePlanMeta: (patientId: string, patch: Partial<Pick<Plan, 'title' | 'week' | 'totalWeeks' | 'sessionsPerDay'>>) => void;
   /** Adds a template's exercises. `replace` clears the current plan first. */
   applyTemplate: (patientId: string, templateId: string, options?: { replace?: boolean }) => void;
   startBlankPlan: (patientId: string) => void;
@@ -45,7 +51,7 @@ interface AppState {
 
   // Patient actions
   toggleExerciseDone: (patientId: string, itemId: string) => void;
-  submitCheckIn: (patientId: string, pain: number) => void;
+  submitCheckIn: (patientId: string, pain: number, note?: string) => void;
 
   resetDemo: () => void;
 }
@@ -87,9 +93,9 @@ function normalizePhone(value: string): string {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      session: null,
+      session: { role: 'physio', email: CLINICIAN.email },
       patients: createSeedPatients(),
-      hydrated: false,
+      favoriteExerciseIds: DEFAULT_FAVORITES,
 
       signInPhysio: (email, password) => {
         const trimmed = email.trim().toLowerCase();
@@ -158,6 +164,24 @@ export const useAppStore = create<AppState>()(
         return id;
       },
 
+      updatePatientPrecaution: (patientId, precaution) =>
+        set((s) => ({
+          patients: mapPatient(s.patients, patientId, (p) => ({
+            ...p,
+            precaution: precaution.trim() ? precaution : undefined,
+          })),
+        })),
+
+      toggleFavoriteExercise: (exerciseId) =>
+        set((s) => {
+          const exists = s.favoriteExerciseIds.includes(exerciseId);
+          return {
+            favoriteExerciseIds: exists
+              ? s.favoriteExerciseIds.filter((id) => id !== exerciseId)
+              : [...s.favoriteExerciseIds, exerciseId],
+          };
+        }),
+
       addExerciseToPlan: (patientId, exerciseId) =>
         set((s) => ({
           patients: mapPatient(s.patients, patientId, (p) =>
@@ -172,6 +196,22 @@ export const useAppStore = create<AppState>()(
           patients: mapPatient(s.patients, patientId, (p) => editItems(p, (items) => items.filter((i) => i.id !== itemId))),
         })),
 
+      movePlanItem: (patientId, itemId, direction) =>
+        set((s) => ({
+          patients: mapPatient(s.patients, patientId, (p) =>
+            editItems(p, (items) => {
+              const index = items.findIndex((i) => i.id === itemId);
+              if (index < 0) return items;
+              const target = direction === 'up' ? index - 1 : index + 1;
+              if (target < 0 || target >= items.length) return items;
+              const copy = [...items];
+              const [moved] = copy.splice(index, 1);
+              copy.splice(target, 0, moved);
+              return copy;
+            }),
+          ),
+        })),
+
       updatePlanItem: (patientId, itemId, patch) =>
         set((s) => ({
           patients: mapPatient(s.patients, patientId, (p) =>
@@ -184,6 +224,18 @@ export const useAppStore = create<AppState>()(
           patients: mapPatient(s.patients, patientId, (p) =>
             editItems(p, (items) => items.map((i) => (i.id === itemId ? { ...i, dosing: { ...i.dosing, ...patch } } : i))),
           ),
+        })),
+
+      updatePlanMeta: (patientId, patch) =>
+        set((s) => ({
+          patients: mapPatient(s.patients, patientId, (p) => ({
+            ...p,
+            plan: {
+              ...p.plan,
+              ...patch,
+              hasUnsharedChanges: p.plan.status === 'shared' ? true : p.plan.hasUnsharedChanges,
+            },
+          })),
         })),
 
       applyTemplate: (patientId, templateId, options) => {
@@ -258,27 +310,43 @@ export const useAppStore = create<AppState>()(
           }),
         })),
 
-      submitCheckIn: (patientId, pain) =>
+      submitCheckIn: (patientId, pain, note) =>
         set((s) => ({
           patients: mapPatient(s.patients, patientId, (p) => {
             const key = todayKey();
-            const checkIns = [...p.checkIns.filter((c) => c.date !== key), { date: key, pain }];
+            const trimmedNote = note?.trim() || undefined;
+            const checkIns = [...p.checkIns.filter((c) => c.date !== key), { date: key, pain, note: trimmedNote }];
             const recent = checkIns.slice(-7);
             const avg = recent.reduce((sum, c) => sum + c.pain, 0) / recent.length;
-            return { ...p, checkIns, avgPain: Math.round(avg) };
+            const items =
+              trimmedNote && p.plan.items.length > 0
+                ? p.plan.items.map((item, idx) => (idx === 0 ? { ...item, patientNote: trimmedNote } : item))
+                : p.plan.items;
+            return {
+              ...p,
+              checkIns,
+              avgPain: Math.round(avg),
+              plan: { ...p.plan, items },
+            };
           }),
         })),
 
-      resetDemo: () => set({ patients: createSeedPatients(), session: null }),
+      resetDemo: () =>
+        set({
+          patients: createSeedPatients(),
+          favoriteExerciseIds: DEFAULT_FAVORITES,
+          session: { role: 'physio', email: CLINICIAN.email },
+        }),
     }),
     {
-      name: 'kinera-physio-store',
-      version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s) => ({ session: s.session, patients: s.patients }),
-      onRehydrateStorage: () => () => {
-        useAppStore.setState({ hydrated: true });
-      },
+      name: 'kinera-physio-web-store',
+      version: 2,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({
+        session: s.session,
+        patients: s.patients,
+        favoriteExerciseIds: s.favoriteExerciseIds,
+      }),
     },
   ),
 );

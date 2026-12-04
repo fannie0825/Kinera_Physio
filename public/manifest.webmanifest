@@ -1,0 +1,17 @@
+{
+  "name": "Kinera Physio",
+  "short_name": "Kinera",
+  "description": "Clinical-grade physiotherapy exercise plan builder, inline dosing editor, and patient rehab portal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F8FC",
+  "theme_color": "#00288E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

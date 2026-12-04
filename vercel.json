@@ -1,8 +1,8 @@
 {
-  "buildCommand": "npx expo export -p web",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "devCommand": "expo",
+  "devCommand": "npm run dev",
   "cleanUrls": true,
-  "framework": null,
-  "rewrites": [{ "source": "/:path*", "destination": "/" }]
+  "framework": "vite",
+  "rewrites": [{ "source": "/:path*", "destination": "/index.html" }]
 }

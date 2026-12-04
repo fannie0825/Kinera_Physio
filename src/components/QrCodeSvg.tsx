@@ -1,13 +1,3 @@
-import { StyleSheet, View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
-
-import { colors, radii, spacing } from '@/theme/tokens';
-
-export interface QrCodeProps {
-  value: string;
-  size?: number;
-}
-
 const GRID = 21;
 
 function fnv1a(input: string): number {
@@ -41,8 +31,13 @@ function isFinderFilled(r: number, c: number): boolean {
   return false;
 }
 
-/** Deterministic decorative QR matrix rendered via react-native-svg. */
-export function QrCode({ value, size = 168 }: QrCodeProps) {
+export interface QrCodeSvgProps {
+  value: string;
+  size?: number;
+  className?: string;
+}
+
+export function QrCodeSvg({ value, size = 148, className = '' }: QrCodeSvgProps) {
   const cell = size / GRID;
   const seed = fnv1a(value);
   const rects: { r: number; c: number }[] = [];
@@ -54,7 +49,6 @@ export function QrCode({ value, size = 168 }: QrCodeProps) {
         continue;
       }
       if (isFinderQuietZone(r, c)) continue;
-      // Timing lines on row 6 / col 6
       if ((r === 6 || c === 6) && (r + c) % 2 === 0) {
         rects.push({ r, c });
         continue;
@@ -67,35 +61,26 @@ export function QrCode({ value, size = 168 }: QrCodeProps) {
   }
 
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`QR code for ${value}`}
-      style={styles.frame}>
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <Rect x={0} y={0} width={size} height={size} fill={colors.surfaceContainerLowest} />
+    <div
+      className={`inline-flex rounded-md border border-outline-variant/60 bg-surface-container-lowest p-3 ${className}`}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label={`QR code for ${value}`}>
+        <rect x={0} y={0} width={size} height={size} fill="#FFFFFF" />
         {rects.map(({ r, c }) => (
-          <Rect
+          <rect
             key={`${r}-${c}`}
             x={c * cell}
             y={r * cell}
             width={cell}
             height={cell}
-            fill={colors.onSurface}
+            fill="#1A1B22"
           />
         ))}
-      </Svg>
-    </View>
+      </svg>
+    </div>
   );
 }
-
-const styles = StyleSheet.create({
-  frame: {
-    padding: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.outlineVariantSoft,
-    backgroundColor: colors.surfaceContainerLowest,
-    alignSelf: 'center',
-  },
-});
