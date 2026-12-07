@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinera Physio — 物理治療運動處方系統 | Physiotools-Style Exercise Selector (HK / EN)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Complete standalone CSS fallback so the file works 100% offline via file:/// */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f6f8fc;
+      color: #1a1b22;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .kp-shell { max-width: 1320px; margin: 0 auto; padding: 16px; }
+    .kp-topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #d9dce8;
+    }
+    .kp-topbar-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .kp-brand { display: flex; align-items: center; gap: 10px; }
+    .kp-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #00288e; color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kp-pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .kp-pill {
+      border: 1px solid #c4c5d5; background: #fff; color: #444653;
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .kp-pill:hover { border-color: #00288e; color: #00288e; }
+    .kp-pill.active { background: #00288e; border-color: #00288e; color: #fff; }
+    .kp-pill.active-teal { background: #006a61; border-color: #006a61; color: #fff; }
+    .kp-btn {
+      border: 1px solid #c4c5d5; background: #fff; color: #1a1b22;
+      border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .kp-btn:hover { background: #f4f2fc; }
+    .kp-btn-primary { background: #00288e; border-color: #00288e; color: #fff; }
+    .kp-btn-primary:hover { background: #1e40af; }
+    .kp-btn-teal { background: #006a61; border-color: #006a61; color: #fff; }
+    .kp-btn-teal:hover { background: #0f766e; }
+
+    .kp-card {
+      background: #fff; border: 1px solid #d5d8e5; border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(30, 64, 175, 0.05);
+    }
+    .kp-layout { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 16px; }
+    @media (min-width: 1024px) {
+      .kp-layout { grid-template-columns: 310px 1fr; align-items: start; }
+    }
+    .kp-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 640px) { .kp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1200px) { .kp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .kp-ex-card {
+      background: #fff; border: 1px solid #d5d8e5; border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+    .kp-ex-card:hover { border-color: #1e40af; box-shadow: 0 6px 18px rgba(0, 40, 142, 0.08); }
+    .kp-ex-card.selected { border-color: #006a61; box-shadow: 0 0 0 2px rgba(0, 106, 97, 0.18); }
+
+    .kp-diagram-box {
+      border: 1px solid #dfe2ee; border-radius: 10px; overflow: hidden; background: #f8faff;
+    }
+
+    .kp-modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(26, 27, 34, 0.56);
+      backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .kp-modal-backdrop.hidden { display: none; }
+    .kp-modal {
+      background: #fff; border-radius: 18px; border: 1px solid #c4c5d5;
+      width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+    }
+
+    .kp-input, .kp-select, .kp-textarea {
+      width: 100%; border: 1px solid #c4c5d5; border-radius: 9px; background: #f4f2fc;
+      padding: 8px 11px; font-size: 13px; color: #1a1b22; outline: none;
+    }
+    .kp-input:focus, .kp-select:focus, .kp-textarea:focus {
+      border-color: #00288e; background: #fff;
+    }
+
+    .kp-badge {
+      display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px;
+      font-size: 11px; font-weight: 600;
+    }
+    .kp-badge-blue { background: #e8eeff; color: #00288e; }
+    .kp-badge-teal { background: #d6f6f0; color: #006a61; }
+    .kp-badge-amber { background: #fef3e2; color: #b45309; }
+    .kp-badge-gray { background: #eeedf7; color: #444653; }
+
+    .kp-stepper {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border: 1px solid #d5d8e5; background: #f4f2fc; border-radius: 10px; padding: 6px 10px;
+    }
+    .kp-stepper-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid #c4c5d5;
+      background: #fff; color: #1a1b22; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .kp-stepper-btn:hover { border-color: #00288e; color: #00288e; }
+
+    .kp-print-sheet {
+      background: #fff; border: 1px solid #c4c5d5; border-radius: 14px; padding: 28px;
+      box-shadow: 0 2px 10px rgba(30, 64, 175, 0.05);
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .kp-shell { max-width: 100% !important; padding: 0 !important; }
+      .kp-print-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="kp-topbar no-print">
+    <div class="kp-topbar-inner">
+      <div class="kp-brand">
+        <div class="kp-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size: 16px; font-weight: 700; color: #1a1b22;" id="app-title">Kinera Physio — 物理治療運動處方系統</div>
+          <div style="font-size: 12px; color: #444653;" id="app-subtitle">選擇專科規格即彈出雙語圖解及處方參數 • Select spec to pop exercise details</div>
+        </div>
+      </div>
+
+      <div class="kp-pill-row">
+        <!-- 3-Way Language Switcher -->
+        <div role="group" aria-label="Language switch" style="display: inline-flex; background: #eeedf7; padding: 3px; border-radius: 10px; gap: 2px;">
+          <button type="button" class="kp-pill active" style="border: none;" data-lang="bi" id="lang-bi">中英雙語</button>
+          <button type="button" class="kp-pill" style="border: none;" data-lang="zh" id="lang-zh">香港繁中</button>
+          <button type="button" class="kp-pill" style="border: none;" data-lang="en" id="lang-en">English</button>
+        </div>
+
+        <!-- Mode Switch: Selector vs Handout -->
+        <button type="button" class="kp-btn kp-btn-primary" id="tab-selector">
+          <span id="label-tab-selector">1. 篩選及瀏覽運動 Browse Specs</span>
+        </button>
+        <button type="button" class="kp-btn" id="tab-handout">
+          <span id="label-tab-handout">2. 運動處方箋 Handout</span>
+          <span class="kp-badge kp-badge-teal tabular-nums" id="handout-count-badge">0</span>
+        </button>
+        <button type="button" class="kp-btn" id="btn-download-tool" title="下載離線版單一 HTML 檔案">
+          <span id="label-download-tool">下載離線 HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="kp-shell">
+    <!-- VIEW 1: SPEC SELECTOR + EXERCISE LIBRARY -->
+    <div id="view-selector">
+      <!-- Quick Physiotools Spec Selector Strip -->
+      <section class="kp-card no-print" style="padding: 16px; margin-bottom: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;">
+          <div style="flex: 1 1 200px;">
+            <label for="spec-region" style="display: block; font-size: 12px; font-weight: 700; color: #00288e; margin-bottom: 4px;" id="lbl-spec-region">
+              步驟 A：選擇身體部位 (Body Part / Spec)
+            </label>
+            <select id="spec-region" class="kp-select"></select>
+          </div>
+          <div style="flex: 1 1 200px;">
+            <label for="spec-goal" style="display: block; font-size: 12px; font-weight: 700; color: #444653; margin-bottom: 4px;" id="lbl-spec-goal">
+              訓練目標 (Exercise Goal)
+            </label>
+            <select id="spec-goal" class="kp-select"></select>
+          </div>
+          <div style="flex: 1 1 260px;">
+            <label for="spec-quick-ex" style="display: block; font-size: 12px; font-weight: 700; color: #006a61; margin-bottom: 4px;" id="lbl-spec-quick">
+              步驟 B：直接選擇運動即彈出詳情 (Quick Pop Exercise)
+            </label>
+            <select id="spec-quick-ex" class="kp-select"></select>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="kp-btn kp-btn-teal" id="btn-pop-first">
+              <span id="lbl-pop-first">彈出首項詳情 Pop First</span>
+            </button>
+            <button type="button" class="kp-btn" id="btn-clear-specs">
+              <span id="lbl-clear-specs">重設 Reset</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="kp-layout">
+        <!-- Left Sidebar: Detailed Spec Filters & Clinical Protocols -->
+        <aside class="no-print" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="kp-card" style="padding: 16px;">
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #444653; margin-bottom: 8px;" id="lbl-search-title">
+              關鍵字搜尋 Search
+            </div>
+            <input id="spec-search" type="search" class="kp-input" placeholder="輸入中英文關鍵字 (如: 收下巴, Bird-Dog, 彈力帶)..." />
+
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #444653; margin: 16px 0 8px;" id="lbl-pos-title">
+              起始姿勢 Position
+            </div>
+            <div id="filter-positions" class="kp-pill-row"></div>
+
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #444653; margin: 16px 0 8px;" id="lbl-equip-title">
+              所需器材 Equipment
+            </div>
+            <div id="filter-equipment" class="kp-pill-row"></div>
+          </div>
+
+          <!-- Clinical Protocol Presets -->
+          <div class="kp-card" style="padding: 16px;">
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #006a61; margin-bottom: 4px;" id="lbl-protocol-title">
+              常用臨床處方範本 Clinical Protocols
+            </div>
+            <p style="font-size: 12px; color: #444653; margin: 0 0 10px;" id="lbl-protocol-desc">
+              一鍵篩選並將整套治療方案加入處方箋。
+            </p>
+            <div id="protocol-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </aside>
+
+        <!-- Right Canvas: Matching Exercise Grid -->
+        <section>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <h2 style="margin: 0; font-size: 18px; font-weight: 700;" id="results-heading">符合規格之運動項目</h2>
+              <p style="margin: 2px 0 0; font-size: 12px; color: #444653;" id="results-sub">點擊任何運動卡片即可彈出詳細姿勢圖解、雙語指引及劑量設定</p>
+            </div>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #444653; cursor: pointer; background: #fff; border: 1px solid #d5d8e5; padding: 6px 10px; border-radius: 8px;">
+              <input type="checkbox" id="toggle-autopop" />
+              <span id="lbl-autopop">選取專科後自動彈出詳情 Auto-pop on spec select</span>
+            </label>
+          </div>
+
+          <div id="exercise-grid" class="kp-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 2: HANDOUT / PRINTABLE PRESCRIPTION SHEET -->
+    <div id="view-handout" style="display: none;">
+      <div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700;" id="lbl-handout-heading">物理治療運動處方箋 (可列印 PDF / 匯出病人網頁)</h2>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #444653;" id="lbl-handout-sub">編輯診所及病人資料、微調處方劑量，並一鍵列印 A4 或匯出獨立 HTML 予病人。</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="kp-btn" id="btn-back-selector">← 返回選擇運動 Back to Specs</button>
+          <button type="button" class="kp-btn" id="btn-toggle-compact">切換雙欄緊湊版 Compact / Detailed</button>
+          <button type="button" class="kp-btn kp-btn-teal" id="btn-export-patient-html">匯出病人專用 HTML</button>
+          <button type="button" class="kp-btn kp-btn-primary" id="btn-print-pdf">列印 / 儲存 PDF</button>
+        </div>
+      </div>
+
+      <!-- Patient / Clinic Details Form -->
+      <div class="kp-card no-print" style="padding: 16px; margin-bottom: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+          <div>
+            <label for="meta-clinic" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="lbl-meta-clinic">診所名稱 Clinic</label>
+            <input id="meta-clinic" class="kp-input" value="Kinera 物理治療中心 • Kinera Physio Clinic" />
+          </div>
+          <div>
+            <label for="meta-patient" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="lbl-meta-patient">病人姓名 Patient Name</label>
+            <input id="meta-patient" class="kp-input" value="陳詠詩 / Elena Chan" />
+          </div>
+          <div>
+            <label for="meta-physio" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="lbl-meta-physio">物理治療師 Physiotherapist</label>
+            <input id="meta-physio" class="kp-input" value="林思雅 註冊物理治療師 (Dr. Maya Lin, PT)" />
+          </div>
+          <div>
+            <label for="meta-date" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="lbl-meta-date">處方日期 Date</label>
+            <input id="meta-date" class="kp-input" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <label for="meta-notes" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="lbl-meta-notes">治療師給病人的總體叮囑 Clinician Advice</label>
+          <textarea id="meta-notes" rows="2" class="kp-textarea">請按指示每日進行訓練。如運動期間出現劇痛或麻痺加劇（VAS 痛楚超過上限），請立即停止並聯絡本診所。</textarea>
+        </div>
+      </div>
+
+      <!-- Printable A4 Sheet -->
+      <div id="print-sheet" class="kp-print-sheet"></div>
+    </div>
+  </div>
+
+  <!-- POP-UP EXERCISE DETAIL & DOSING MODAL (Physiotools Style) -->
+  <div id="detail-modal-backdrop" class="kp-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ex-title">
+    <div class="kp-modal">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e3e5f0; background: #fbfcff; border-radius: 18px 18px 0 0;">
+        <div style="min-width: 0; flex: 1;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px;" id="modal-badges"></div>
+          <h2 id="modal-ex-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #1a1b22;"></h2>
+          <p id="modal-ex-muscles" style="margin: 2px 0 0; font-size: 12px; color: #444653;"></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button type="button" class="kp-btn" id="modal-prev-btn" title="Previous exercise">◀</button>
+          <button type="button" class="kp-btn" id="modal-next-btn" title="Next exercise">▶</button>
+          <button type="button" class="kp-btn" id="modal-close-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+        <!-- Start -> End Dual-Panel Line-Art SVG Diagram -->
+        <div class="kp-diagram-box" id="modal-diagram-wrap"></div>
+
+        <!-- Bilingual / Localized Clinical Instructions -->
+        <div id="modal-instructions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;"></div>
+
+        <!-- Inline Dosing Controls -->
+        <div style="border: 1px solid #d5d8e5; border-radius: 12px; padding: 14px; background: #fafbfe;">
+          <div style="font-size: 12px; font-weight: 700; color: #00288e; margin-bottom: 10px;" id="modal-dosing-heading">
+            處方劑量設定 Exercise Dosing Parameters
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+            <div class="kp-stepper">
+              <span style="font-size: 12px; font-weight: 600;" id="lbl-step-sets">組數 Sets</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="kp-stepper-btn" data-dosing="sets" data-delta="-1">−</button>
+                <span class="tabular-nums" style="font-family: monospace; font-weight: 700; min-width: 24px; text-align: center;" id="val-sets">3</span>
+                <button type="button" class="kp-stepper-btn" data-dosing="sets" data-delta="1">+</button>
+              </div>
+            </div>
+
+            <div class="kp-stepper">
+              <span style="font-size: 12px; font-weight: 600;" id="lbl-step-reps">次數 Reps</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="kp-stepper-btn" data-dosing="reps" data-delta="-1">−</button>
+                <span class="tabular-nums" style="font-family: monospace; font-weight: 700; min-width: 24px; text-align: center;" id="val-reps">10</span>
+                <button type="button" class="kp-stepper-btn" data-dosing="reps" data-delta="1">+</button>
+              </div>
+            </div>
+
+            <div class="kp-stepper">
+              <span style="font-size: 12px; font-weight: 600;" id="lbl-step-hold">維持 Hold (秒)</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="kp-stepper-btn" data-dosing="holdSec" data-delta="-1">−</button>
+                <span class="tabular-nums" style="font-family: monospace; font-weight: 700; min-width: 28px; text-align: center;" id="val-hold">5s</span>
+                <button type="button" class="kp-stepper-btn" data-dosing="holdSec" data-delta="1">+</button>
+              </div>
+            </div>
+
+            <div class="kp-stepper">
+              <span style="font-size: 12px; font-weight: 600; color: #b45309;" id="lbl-step-vas">痛楚上限 VAS ≤</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="kp-stepper-btn" data-dosing="painLimit" data-delta="-1">−</button>
+                <span class="tabular-nums" style="font-family: monospace; font-weight: 700; color: #b45309; min-width: 24px; text-align: center;" id="val-vas">3</span>
+                <button type="button" class="kp-stepper-btn" data-dosing="painLimit" data-delta="1">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px;">
+            <div>
+              <label for="modal-freq" style="display: block; font-size: 11px; font-weight: 600; color: #444653; margin-bottom: 4px;" id="lbl-modal-freq">頻率 Frequency</label>
+              <select id="modal-freq" class="kp-select">
+                <option value="每日 1 次 • Once daily">每日 1 次 • Once daily</option>
+                <option value="每日 2 次 • Twice daily">每日 2 次 • Twice daily</option>
+                <option value="每日 3 次 • 3× daily">每日 3 次 • 3× daily</option>
+                <option value="隔日 1 次 • Every other day">隔日 1 次 • Every other day</option>
+                <option value="每週 3 次 • 3× per week">每週 3 次 • 3× per week</option>
+              </select>
+            </div>
+            <div>
+              <label for="modal-side" style="display: block; font-size: 11px; font-weight: 600; color: #444653; margin-bottom: 4px;" id="lbl-modal-side">訓練側別 Side</label>
+              <select id="modal-side" class="kp-select">
+                <option value="雙側 • Both sides">雙側 • Both sides</option>
+                <option value="患側 • Affected side">患側 • Affected side</option>
+                <option value="左側 • Left side">左側 • Left side</option>
+                <option value="右側 • Right side">右側 • Right side</option>
+                <option value="交替進行 • Alternating">交替進行 • Alternating</option>
+              </select>
+            </div>
+            <div>
+              <label for="modal-custom-note" style="display: block; font-size: 11px; font-weight: 600; color: #444653; margin-bottom: 4px;" id="lbl-modal-note">額外提示 Custom Clinician Note</label>
+              <input id="modal-custom-note" type="text" class="kp-input" placeholder="e.g. 慢慢呼氣，切勿聳肩 / Slow exhale, relax shoulders" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-top: 1px solid #e3e5f0; background: #fbfcff; border-radius: 0 0 18px 18px;">
+        <button type="button" class="kp-btn" id="modal-remove-btn" style="color: #ba1a1a; border-color: #f3c6c6; display: none;">
+          從處方箋移除 Remove
+        </button>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button type="button" class="kp-btn" id="modal-cancel-btn">關閉 Close</button>
+          <button type="button" class="kp-btn kp-btn-primary" id="modal-add-btn">＋ 加入處方箋 Add to Handout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------ */
+      /* 1. Hong Kong Traditional Chinese + English Spec Metadata            */
+      /* ------------------------------------------------------------------ */
+      const REGIONS = [
+        { id: 'all', zh: '全部部位', en: 'All Body Parts' },
+        { id: 'cervical', zh: '頸部 / 胸椎', en: 'Cervical & Thoracic' },
+        { id: 'shoulder', zh: '肩關節', en: 'Shoulder' },
+        { id: 'lumbar', zh: '腰背部 / 核心', en: 'Lumbar & Core' },
+        { id: 'hip', zh: '髖關節及骨盆', en: 'Hip & Pelvis' },
+        { id: 'knee', zh: '膝關節', en: 'Knee' },
+        { id: 'ankle', zh: '足踝及小腿', en: 'Ankle & Foot' },
+        { id: 'elbow', zh: '手肘及手腕', en: 'Elbow & Wrist' }
+      ];
+
+      const GOALS = [
+        { id: 'all', zh: '全部訓練目標', en: 'All Goals' },
+        { id: 'mobility', zh: '伸展及關節活動', en: 'Mobility & Stretch' },
+        { id: 'strength', zh: '肌力強化訓練', en: 'Strengthening' },
+        { id: 'stability', zh: '核心及關節穩定', en: 'Stability & Control' },
+        { id: 'balance', zh: '平衡及本體感覺', en: 'Balance & Proprioception' }
+      ];
+
+      const POSITIONS = [
+        { id: 'all', zh: '全部姿勢', en: 'All' },
+        { id: 'sitting', zh: '坐姿', en: 'Sitting' },
+        { id: 'standing', zh: '站姿', en: 'Standing' },
+        { id: 'supine', zh: '仰臥', en: 'Supine' },
+        { id: 'side', zh: '側臥', en: 'Side-lying' },
+        { id: 'quadruped', zh: '四足跪', en: 'Quadruped' },
+        { id: 'prone', zh: '俯臥', en: 'Prone' },
+        { id: 'kneeling', zh: '單膝跪', en: 'Kneeling' }
+      ];
+
+      const EQUIPMENT = [
+        { id: 'all', zh: '全部器材', en: 'All' },
+        { id: 'none', zh: '徒手/無器材', en: 'Bodyweight' },
+        { id: 'band', zh: '彈力帶', en: 'Resistance Band' },
+        { id: 'wall', zh: '牆壁', en: 'Wall' },
+        { id: 'step', zh: '梯級/椅子', en: 'Step / Chair' },
+        { id: 'roller', zh: '泡沫軸/毛巾', en: 'Roller / Towel' },
+        { id: 'weight', zh: '輕啞鈴/水樽', en: 'Light Dumbbell' }
+      ];
+
+      /* ------------------------------------------------------------------ */
+      /* 2. HK Chinese & English Clinical Exercise Database (20 Exercises)  */
+      /* ------------------------------------------------------------------ */
+      const EXERCISES = [
+        {
+          id: 'cerv-chin-tuck',
+          code: 'CERV-01',
+          region: 'cervical',
+          goal: 'stability',
+          position: 'sitting',
+          equipment: 'none',
+          pose: 'chin-tuck',
+          nameZh: '收下巴運動（深層頸屈肌訓練）',
+          nameEn: 'Cervical Chin Tuck (Deep Neck Flexor)',
+          muscleZh: '深層頸屈肌、枕下肌群',
+          muscleEn: 'Deep cervical flexors, suboccipitals',
+          startZh: '挺直坐於椅上，雙眼平視前方，雙肩自然放鬆下垂。',
+          startEn: 'Sit upright with eyes level forward and shoulders relaxed.',
+          actionZh: '保持視線水平，輕輕將下巴向後平推（像做出「雙下巴」姿勢），感覺後頸輕微拉長，維持 5 秒後慢慢放鬆。',
+          actionEn: 'Gently glide your chin straight back as if making a double chin, feeling a light stretch at the back of the neck. Hold 5s, then relax.',
+          cueZh: '切勿低頭或仰頭；想像頭頂有一條線輕輕向上拉直。',
+          cueEn: 'Do not nod head down or tilt up; keep eyes level throughout.',
+          precautionZh: '如有頭暈、手臂麻痺或針刺感加劇，請立即停止。',
+          precautionEn: 'Stop immediately if dizziness or arm tingling worsens.',
+          sets: 3, reps: 10, holdSec: 5, painLimit: 3,
+          freq: '每日 2 次 • Twice daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'cerv-upper-trap',
+          code: 'CERV-02',
+          region: 'cervical',
+          goal: 'mobility',
+          position: 'sitting',
+          equipment: 'step',
+          pose: 'upper-trap',
+          nameZh: '上斜方肌伸展運動',
+          nameEn: 'Upper Trapezius Stretch',
+          muscleZh: '上斜方肌、肩胛提肌',
+          muscleEn: 'Upper trapezius',
+          startZh: '挺胸坐穩，伸展側的手輕輕抓緊椅邊以固定肩膀。',
+          startEn: 'Sit tall and anchor the hand on the target side under the chair edge.',
+          actionZh: '另一隻手輕扶頭側，慢慢將耳朵傾向對側肩膀，直至頸側感到溫和拉扯感，保持自然呼吸。',
+          actionEn: 'Gently tilt your opposite ear toward the shoulder until a mild stretch is felt along the side of the neck. Breathe steadily.',
+          cueZh: '切勿用力猛拉頭部；保持抓椅邊的肩膀向下沉。',
+          cueEn: 'Avoid pulling aggressively; keep the anchored shoulder depressed.',
+          precautionZh: '只應感到輕微拉緊感，若出現刺痛或神經痛應減輕幅度。',
+          precautionEn: 'Stretch should feel gentle; ease off if sharp or radiating pain occurs.',
+          sets: 2, reps: 3, holdSec: 30, painLimit: 3,
+          freq: '每日 2 次 • Twice daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'cerv-thoracic-ext',
+          code: 'CERV-03',
+          region: 'cervical',
+          goal: 'mobility',
+          position: 'supine',
+          equipment: 'roller',
+          pose: 'thoracic-ext',
+          nameZh: '胸椎伸展運動（泡沫軸／捲毛巾）',
+          nameEn: 'Thoracic Spine Extension (Foam Roller)',
+          muscleZh: '胸椎小關節、胸大肌、前鋸肌',
+          muscleEn: 'Thoracic extensors, pectorals',
+          startZh: '仰臥屈膝，將泡沫軸（或捲實的大毛巾）橫放於肩胛骨下方，雙手交叉抱頭托住頸部。',
+          startEn: 'Lie supine with knees bent, foam roller across mid-back below shoulder blades, hands cradling your head.',
+          actionZh: '保持臀部貼地及腹部微收，呼氣時上背慢慢向後仰展過泡沫軸，停留數秒後回到中立位。',
+          actionEn: 'Keep hips on the mat and ribs braced. Exhale as you gently extend your upper back over the roller, then return.',
+          cueZh: '動作應發生於上背胸椎，切勿過度拗腰。',
+          cueEn: 'Hinge through the mid-back without flaring the ribs or arching the low back.',
+          precautionZh: '避免將泡沫軸放於腰椎下段；骨質疏鬆者請先諮詢治療師。',
+          precautionEn: 'Avoid rolling directly onto the lumbar spine.',
+          sets: 2, reps: 10, holdSec: 3, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'shld-band-er',
+          code: 'SHLD-01',
+          region: 'shoulder',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'band',
+          pose: 'band-er',
+          nameZh: '彈力帶肩關節外旋運動',
+          nameEn: 'Resistance Band Shoulder External Rotation',
+          muscleZh: '肩袖肌群（棘下肌、小圓肌）',
+          muscleEn: 'Rotator cuff (infraspinatus, teres minor)',
+          startZh: '站立，手肘屈曲 90 度並於腋下夾緊一條小毛巾捲，手握彈力帶。',
+          startEn: 'Stand tall with elbow bent 90° and a folded towel tucked between elbow and ribs.',
+          actionZh: '保持上臂貼緊身側，前臂慢慢向外水平拉開彈力帶，停留 2 秒後緩慢控制回到起點。',
+          actionEn: 'Keeping upper arm pinned to your side, rotate forearm outward against band tension. Hold 2s and return slowly.',
+          cueZh: '想像上臂是一條垂直軸心轉動，切勿聳肩或轉動身體借力。',
+          cueEn: 'Keep elbow tucked against the towel; do not twist your torso.',
+          precautionZh: '使用輕至中阻力即可，肩前側出現夾擠痛楚時應縮小幅度。',
+          precautionEn: 'Use light resistance; stop if sharp pinching occurs at front of shoulder.',
+          sets: 3, reps: 12, holdSec: 2, painLimit: 2,
+          freq: '每日 1 次 • Once daily', side: '患側 • Affected side'
+        },
+        {
+          id: 'shld-wall-slide',
+          code: 'SHLD-02',
+          region: 'shoulder',
+          goal: 'mobility',
+          position: 'standing',
+          equipment: 'wall',
+          pose: 'wall-slide',
+          nameZh: '貼牆手臂上滑運動',
+          nameEn: 'Shoulder Wall Slides',
+          muscleZh: '前鋸肌、下斜方肌、肩袖肌群',
+          muscleEn: 'Serratus anterior, lower trapezius',
+          startZh: '面對牆壁站立（腳尖離牆約一掌距離），雙前臂平行貼牆，手肘微屈。',
+          startEn: 'Stand facing a wall with forearms parallel against the wall and elbows bent 90°.',
+          actionZh: '手掌與前臂保持輕推牆面，慢慢沿牆向上滑動雙臂至無痛最高點，然後有控制地滑回起點。',
+          actionEn: 'Gently press forearms into the wall and slide arms upward into elevation without shrugging, then glide back down.',
+          cueZh: '收緊下腹避免腰部過分後仰，肩胛骨順暢向上旋轉。',
+          cueEn: 'Keep ribs down and avoid hiking your shoulders toward your ears.',
+          precautionZh: '如肩峰位置出現尖銳夾痛，只滑動至無痛角度即可。',
+          precautionEn: 'Limit height to pain-free range if impingement pain arises.',
+          sets: 3, reps: 10, holdSec: 2, painLimit: 2,
+          freq: '每日 2 次 • Twice daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'shld-scap-retract',
+          code: 'SHLD-03',
+          region: 'shoulder',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'band',
+          pose: 'scap-retract',
+          nameZh: '肩胛骨後收划船運動',
+          nameEn: 'Scapular Retraction & Band Row',
+          muscleZh: '中下斜方肌、菱形肌',
+          muscleEn: 'Middle/lower trapezius, rhomboids',
+          startZh: '站姿或坐姿，雙手握彈力帶兩端，手臂向前伸直，肩膀放鬆。',
+          startEn: 'Stand or sit holding band ends with arms extended forward and shoulders relaxed.',
+          actionZh: '先將肩胛骨輕輕向後下方夾緊，再屈肘將彈力帶拉向腰側，維持 3 秒後慢慢還原。',
+          actionEn: 'Draw shoulder blades back and down, then pull elbows toward your ribs. Hold 3s and return smoothly.',
+          cueZh: '集中感受兩塊肩胛骨向脊椎中間靠攏，頸部保持放鬆。',
+          cueEn: 'Squeeze shoulder blades down and back; keep upper traps soft.',
+          precautionZh: '避免聳肩或頭部向前伸出。',
+          precautionEn: 'Avoid shrugging shoulders or poking chin forward.',
+          sets: 3, reps: 12, holdSec: 3, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'shld-pendulum',
+          code: 'SHLD-04',
+          region: 'shoulder',
+          goal: 'mobility',
+          position: 'standing',
+          equipment: 'step',
+          pose: 'pendulum',
+          nameZh: '鐘擺運動（Codman氏舒緩運動）',
+          nameEn: 'Shoulder Pendulum (Codman Exercise)',
+          muscleZh: '肩關節囊放鬆（被動減壓活動）',
+          muscleEn: 'Glenohumeral joint capsule decompression',
+          startZh: '健側手扶穩固桌面或椅背，身體微向前彎，讓患側手臂完全放鬆自然垂下。',
+          startEn: 'Support yourself on a table with your unaffected hand, leaning forward so the affected arm hangs loosely.',
+          actionZh: '利用身體重心輕輕前後及左右搖擺，帶動垂下的手臂自然畫小圈擺動（順時針及逆時針各 10 圈）。',
+          actionEn: 'Gently shift your body weight so the hanging arm swings passively in small circles (clockwise and counter-clockwise).',
+          cueZh: '手臂本身完全不用力，純粹靠軀幹微動帶起慣性擺動。',
+          cueEn: 'Keep the shoulder muscles completely relaxed; let body momentum move the arm.',
+          precautionZh: '擺動幅度不宜過大，不應引發劇烈疼痛。',
+          precautionEn: 'Keep circles small and strictly pain-free.',
+          sets: 2, reps: 15, holdSec: 0, painLimit: 2,
+          freq: '每日 3 次 • 3× daily', side: '患側 • Affected side'
+        },
+        {
+          id: 'lumb-bird-dog',
+          code: 'LUMB-01',
+          region: 'lumbar',
+          goal: 'stability',
+          position: 'quadruped',
+          equipment: 'none',
+          pose: 'bird-dog',
+          nameZh: '四足跪姿對側手腳延伸（鳥狗式）',
+          nameEn: 'Bird-Dog (Quadruped Opposite Arm/Leg)',
+          muscleZh: '多裂肌、腹橫肌、臀大肌',
+          muscleEn: 'Lumbar multifidus, transversus abdominis, gluteus maximus',
+          startZh: '四足跪於墊上，雙手置於肩關節正下方，雙膝置於髖關節正下方，腰背保持自然中立平直。',
+          startEn: 'Start on hands and knees with wrists under shoulders, knees under hips, and spine in neutral.',
+          actionZh: '輕輕收緊核心腹肌，同時慢慢將右手向前伸直及左腳向後平伸（高度不超過軀幹），維持 6 秒後慢慢收回，換邊重覆。',
+          actionEn: 'Brace core gently and extend opposite arm and leg straight out until level with torso. Hold 6s, return with control, and switch sides.',
+          cueZh: '想像背上放著一杯水，骨盆與腰部全程保持水平不晃動。',
+          cueEn: 'Keep pelvis level without twisting or sagging the lower back.',
+          precautionZh: '腿部勿抬得過高以免過度拗腰；膝痛者可在膝下墊軟墊。',
+          precautionEn: 'Do not lift the leg past horizontal; pad knees if uncomfortable.',
+          sets: 3, reps: 10, holdSec: 6, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '交替進行 • Alternating'
+        },
+        {
+          id: 'lumb-dead-bug',
+          code: 'LUMB-02',
+          region: 'lumbar',
+          goal: 'stability',
+          position: 'supine',
+          equipment: 'none',
+          pose: 'dead-bug',
+          nameZh: '仰臥死蟲式核心穩定運動',
+          nameEn: 'Dead Bug Core Stabilization',
+          muscleZh: '深層腹橫肌、腹內外斜肌',
+          muscleEn: 'Transversus abdominis, obliques',
+          startZh: '仰臥於墊上，雙臂垂直指天，雙髖及雙膝各屈曲 90 度抬起，腰部輕壓墊面。',
+          startEn: 'Lie supine with arms pointing straight up and hips/knees bent 90° in tabletop position.',
+          actionZh: '慢慢呼氣同時將對側手臂向後伸、對側腳向地面低放（不觸地），全程保持腰背穩定貼墊，吸氣收回換邊。',
+          actionEn: 'Exhale while slowly lowering opposite arm overhead and opposite leg toward the floor without arching your back. Return and alternate.',
+          cueZh: '腰背與地墊之間不可突然空起；若腰部離墊，減少腳放低幅度。',
+          cueEn: 'Press low back gently into the mat on exhale; reduce leg range if back arches.',
+          precautionZh: '切勿閉氣用力；如引發下背或腹股溝不適應縮短動作幅度。',
+          precautionEn: 'Never hold your breath; shorten range if low back strains.',
+          sets: 2, reps: 8, holdSec: 3, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '交替進行 • Alternating'
+        },
+        {
+          id: 'lumb-cat-cow',
+          code: 'LUMB-03',
+          region: 'lumbar',
+          goal: 'mobility',
+          position: 'quadruped',
+          equipment: 'none',
+          pose: 'cat-cow',
+          nameZh: '貓牛式脊柱柔軟活動運動',
+          nameEn: 'Cat-Cow Spinal Mobility',
+          muscleZh: '整條脊柱關節及豎脊肌',
+          muscleEn: 'Spinal joints & erector spinae',
+          startZh: '四足跪姿，雙手與肩同寬，雙膝與髖同寬。',
+          startEn: 'Begin on all fours with hands under shoulders and knees under hips.',
+          actionZh: '呼氣時慢慢收腹拱起背部（貓式），低頭望向肚臍；吸氣時溫和放鬆腹部並輕輕塌腰挺胸（牛式），配合呼吸節奏流暢轉換。',
+          actionEn: 'Exhale to gently round your spine toward the ceiling (Cat), then inhale to slowly arch and lift your chest (Cow) within a comfortable range.',
+          cueZh: '每個動作在無痛範圍內緩慢流暢進行，勿追求極限角度。',
+          cueEn: 'Move smoothly with your breath in a strictly pain-free range.',
+          precautionZh: '急性椎間盤突出患者若向前屈曲引致腳麻，請跳過拱背幅度。',
+          precautionEn: 'Avoid end-range flexion if it triggers leg symptoms.',
+          sets: 2, reps: 10, holdSec: 3, painLimit: 3,
+          freq: '每日 2 次 • Twice daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'lumb-curl-up',
+          code: 'LUMB-04',
+          region: 'lumbar',
+          goal: 'stability',
+          position: 'supine',
+          equipment: 'none',
+          pose: 'curl-up',
+          nameZh: '麥吉爾改良捲腹運動',
+          nameEn: 'McGill Modified Curl-Up',
+          muscleZh: '腹直肌、深層核心肌群',
+          muscleEn: 'Rectus abdominis & core stabilizers',
+          startZh: '仰臥，一隻腳伸直、另一隻腳屈膝腳掌踩地；雙手掌心向下置於下腰弧度下方作支撐。',
+          startEn: 'Lie supine with one knee bent and one leg straight; place both hands palms-down beneath your lower back curve.',
+          actionZh: '微收下巴並保持頸部平直，收緊腹肌將頭及肩胛骨整塊輕微抬離地面約 2–3 吋，維持 8 秒後平穩放下。',
+          actionEn: 'Brace abs and lift head and shoulders together just a few inches off the mat without flexing your neck or flattening your low back. Hold 8s.',
+          cueZh: '動作幅度很小即可，手肘可輕微離地，勿拉扯頸部。',
+          cueEn: 'Keep neck neutral and lift head/shoulders as one solid unit.',
+          precautionZh: '中間組間可交換屈膝腳別；頸痛者可輕以舌頂上顎穩定頸肌。',
+          precautionEn: 'Switch bent knee halfway through sets; avoid straining the neck.',
+          sets: 3, reps: 6, holdSec: 8, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'hip-glute-bridge',
+          code: 'HIP-01',
+          region: 'hip',
+          goal: 'strength',
+          position: 'supine',
+          equipment: 'none',
+          pose: 'glute-bridge',
+          nameZh: '臀橋運動（雙腿抬臀訓練）',
+          nameEn: 'Glute Bridge',
+          muscleZh: '臀大肌、膕繩肌、核心肌群',
+          muscleEn: 'Gluteus maximus, hamstrings, core',
+          startZh: '仰臥，雙膝屈曲約 90 度，雙腳分開與髖同寬並平踩地墊。',
+          startEn: 'Lie on your back with knees bent and feet flat, hip-width apart.',
+          actionZh: '腳跟發力踩穩地面，收緊臀部將骨盆向上推高，直至肩膀、髖部與膝部成一直線，頂峰維持 4 秒後慢慢逐節放下。',
+          actionEn: 'Drive through your heels and squeeze glutes to lift hips until shoulders, hips, and knees align. Hold 4s at the top and lower slowly.',
+          cueZh: '避免過度挺胸或把肋骨頂起，主力由臀部發力而非腰部。',
+          cueEn: 'Drive through heels and avoid rib flare or lumbar hyperextension at the top.',
+          precautionZh: '如大腿後側抽筋，可將雙腳稍微移近臀部。',
+          precautionEn: 'Bring heels closer to hips if hamstrings cramp.',
+          sets: 3, reps: 12, holdSec: 4, painLimit: 2,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'hip-clamshell',
+          code: 'HIP-02',
+          region: 'hip',
+          goal: 'strength',
+          position: 'side',
+          equipment: 'band',
+          pose: 'clamshell',
+          nameZh: '側臥蚌式開合運動',
+          nameEn: 'Side-Lying Clamshell',
+          muscleZh: '臀中肌、髖外旋肌群',
+          muscleEn: 'Gluteus medius, hip external rotators',
+          startZh: '側臥（可依需要於膝上套彈力帶），雙膝屈曲約 45 度，雙腳跟靠攏，頭枕於下方手臂上。',
+          startEn: 'Lie on your side with knees bent ~45° and heels stacked together (optional band above knees).',
+          actionZh: '保持雙腳跟緊貼且骨盆垂直不向後翻轉，慢慢將上方膝蓋向外打開，頂點維持 2 秒後有控制地合回。',
+          actionEn: 'Keeping heels together and pelvis still, lift your top knee open like a clamshell. Hold 2s and lower slowly.',
+          cueZh: '想像背後貼著一面牆壁，開腿時腰臀絕對不能向後倒。',
+          cueEn: 'Keep heels glued together and do not roll your pelvis backward.',
+          precautionZh: '應感覺臀部外側發痠，若感覺大腿前側過勞請微調髖屈角度。',
+          precautionEn: 'Target the outer hip/glute; stop if groin pinching occurs.',
+          sets: 3, reps: 15, holdSec: 2, painLimit: 2,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'hip-flexor-stretch',
+          code: 'HIP-03',
+          region: 'hip',
+          goal: 'mobility',
+          position: 'kneeling',
+          equipment: 'none',
+          pose: 'hip-flexor',
+          nameZh: '單膝跪姿髖屈肌伸展',
+          nameEn: 'Half-Kneeling Hip Flexor Stretch',
+          muscleZh: '髂腰肌、股直肌（前側髖關節）',
+          muscleEn: 'Iliopsoas, rectus femoris',
+          startZh: '前後弓箭步單膝跪於軟墊上，雙手叉腰或扶穩椅背保持平衡。',
+          startEn: 'Assume a half-kneeling stance on a padded mat with torso upright.',
+          actionZh: '先將骨盆微微向後捲（收緊後腳那一側的臀部），再將重心輕微向前推進，直至後腿大腿前上方有拉伸感，維持 30 秒。',
+          actionEn: 'Tuck your pelvis slightly under (squeeze the back glute), then shift your hips gently forward until you feel a stretch at the front of the back hip.',
+          cueZh: '先「收尾龍骨」再前推，切勿直接拗腰向前頂。',
+          cueEn: 'Tuck pelvis under before shifting forward; avoid arching your lower back.',
+          precautionZh: '下方膝蓋可墊厚毛巾；若有膝痛可改用站姿弓箭步。',
+          precautionEn: 'Pad the kneeling knee or switch to standing lunge if knee hurts.',
+          sets: 2, reps: 3, holdSec: 30, painLimit: 2,
+          freq: '每日 2 次 • Twice daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'knee-step-down',
+          code: 'KNEE-01',
+          region: 'knee',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'step',
+          pose: 'step-down',
+          nameZh: '側向落級控制訓練（離心股四頭肌）',
+          nameEn: 'Lateral Step-Down (Eccentric Quad Control)',
+          muscleZh: '股四頭肌（內側頭 VMO）、臀中肌',
+          muscleEn: 'Quadriceps (VMO), gluteus medius',
+          startZh: '患側腳踩穩於約 4–6 吋高的穩固梯級邊緣，另一隻腳懸空於梯級外側，雙手叉腰。',
+          startEn: 'Stand with target foot on a 4–6 inch step and the opposite leg hovering off the side edge.',
+          actionZh: '慢慢用 3 秒屈曲支撐腳膝蓋，讓對側腳跟輕觸地面（不要借力蹬回），然後支撐腳發力推直回到原位。',
+          actionEn: 'Lower slowly over 3 seconds by bending the stance knee until the opposite heel taps the floor lightly, then press back up.',
+          cueZh: '正面觀察支撐腳膝蓋須穩定對準第二腳趾方向，切勿內扣（X型腳）。',
+          cueEn: 'Keep stance knee tracking straight over the second toe; do not let it cave inward.',
+          precautionZh: '膝前髕骨如出現超過 3/10 刺痛，請降低梯級高度或減淺蹲度。',
+          precautionEn: 'Reduce step height if anterior knee pain exceeds 3/10.',
+          sets: 3, reps: 10, holdSec: 3, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'knee-tke-slr',
+          code: 'KNEE-02',
+          region: 'knee',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'band',
+          pose: 'tke',
+          nameZh: '彈力帶站姿終末伸膝訓練',
+          nameEn: 'Terminal Knee Extension (Band TKE)',
+          muscleZh: '股四頭肌、膕後膝關節控制',
+          muscleEn: 'Quadriceps (VMO focus)',
+          startZh: '將彈力帶固定於與膝同高之柱位，套於患側膝窩後方，微屈膝站立並使彈力帶拉緊。',
+          startEn: 'Loop a resistance band behind the target knee anchored at knee height; stand with knee slightly bent.',
+          actionZh: '腳跟踩實地面，用力收緊大腿前側將膝蓋完全推直並鎖緊大腿肌 3 秒，再緩慢放鬆屈回約 30 度。',
+          actionEn: 'Keep heel planted and contract your quad to straighten the knee fully against band resistance. Hold 3s, then bend smoothly.',
+          cueZh: '集中以股四頭肌發力伸直膝部，骨盆保持水平。',
+          cueEn: 'Squeeze the front thigh firmly at full extension without snapping the joint.',
+          precautionZh: '動作控制流暢，避免猛力向後頂撞膝關節。',
+          precautionEn: 'Avoid forcefully snapping the knee into hyperextension.',
+          sets: 3, reps: 15, holdSec: 3, painLimit: 2,
+          freq: '每日 2 次 • Twice daily', side: '患側 • Affected side'
+        },
+        {
+          id: 'knee-split-squat',
+          code: 'KNEE-03',
+          region: 'knee',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'none',
+          pose: 'split-squat',
+          nameZh: '分腿蹲（靜態弓箭步下蹲）',
+          nameEn: 'Split Squat',
+          muscleZh: '股四頭肌、臀大肌、大腿內收肌',
+          muscleEn: 'Quadriceps, gluteus maximus',
+          startZh: '前後分腿站立，前腳全掌貼地，後腳腳跟離地以腳趾球支撐，上身保持挺直。',
+          startEn: 'Stand in a staggered split stance with front foot flat and back heel lifted.',
+          actionZh: '吸氣時後膝垂直向地面下沉，直至雙膝約呈 90 度（前膝不大幅超過腳尖），呼氣時前腳掌推地站起。',
+          actionEn: 'Lower the back knee straight down toward the floor under control, keeping the front heel planted, then drive back up.',
+          cueZh: '重心保持於雙腿之間垂直上下移動，前膝穩定朝前不內傾。',
+          cueEn: 'Drop straight down; keep front heel grounded and knee aligned.',
+          precautionZh: '初段可手扶椅背輔助平衡；不適時可縮減下蹲深度。',
+          precautionEn: 'Hold a chair for balance if needed; shorten depth if knee aches.',
+          sets: 3, reps: 10, holdSec: 2, painLimit: 3,
+          freq: '每週 3 次 • 3× per week', side: '雙側 • Both sides'
+        },
+        {
+          id: 'ankl-calf-raise',
+          code: 'ANKL-01',
+          region: 'ankle',
+          goal: 'strength',
+          position: 'standing',
+          equipment: 'step',
+          pose: 'calf-raise',
+          nameZh: '單腳提踵運動（小腿及跟腱強化）',
+          nameEn: 'Single-Leg Calf Raise',
+          muscleZh: '腓腸肌、比目魚肌、阿基里斯跟腱',
+          muscleEn: 'Gastrocnemius, soleus, Achilles tendon',
+          startZh: '扶牆或扶椅背維持平衡，單腳站立（或由雙腳開始），腳掌穩踏地面或梯級。',
+          startEn: 'Stand on one leg facing a wall or rail for light fingertip balance.',
+          actionZh: '垂直向上踮起腳尖至最高點並維持 2 秒，然後用 3 秒緩慢平穩將腳跟放回地面。',
+          actionEn: 'Rise straight up onto the ball of your foot over 1–2s, pause at the peak, then lower slowly over 3 seconds.',
+          cueZh: '重心均勻經過大拇趾球及第二趾球發力推起，避免足踝向外翻。',
+          cueEn: 'Press evenly through the big and second toe mounds; avoid rolling the ankle outward.',
+          precautionZh: '跟腱炎患者應避免於痛點上做急促彈跳動作。',
+          precautionEn: 'Avoid bouncing at the bottom; keep tempo controlled.',
+          sets: 3, reps: 15, holdSec: 2, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '雙側 • Both sides'
+        },
+        {
+          id: 'ankl-balance',
+          code: 'ANKL-02',
+          region: 'ankle',
+          goal: 'balance',
+          position: 'standing',
+          equipment: 'none',
+          pose: 'sl-balance',
+          nameZh: '單腳站立平衡及本體感覺訓練',
+          nameEn: 'Single-Leg Balance & Proprioception',
+          muscleZh: '足底內在肌、腓骨肌群、踝關節穩定肌',
+          muscleEn: 'Ankle stabilizers, peroneals, foot intrinsics',
+          startZh: '站於穩固檯面或牆壁旁以備隨時輕扶，抬起一隻腳以單腳站立。',
+          startEn: 'Stand beside a sturdy counter for safety and lift one foot off the floor.',
+          actionZh: '膝蓋微屈約 5 度，保持眼睛平視前方並嘗試穩定站立 30 秒；進階可練習緩慢左右轉頭或閉眼維持。',
+          actionEn: 'Keep a soft bend in the stance knee and maintain steady balance for 30s without letting the pelvis drop.',
+          cueZh: '足底呈「三腳架」平均受力（大腳趾球、小腳趾球、腳跟）。',
+          cueEn: 'Press big toe mound, little toe mound, and heel evenly into the floor.',
+          precautionZh: '務必於可即時扶握的安全環境內進行，切勿冒跌倒風險。',
+          precautionEn: 'Always perform near a stable surface you can touch if needed.',
+          sets: 3, reps: 3, holdSec: 30, painLimit: 2,
+          freq: '每日 2 次 • Twice daily', side: '患側 • Affected side'
+        },
+        {
+          id: 'elbw-eccentric-ext',
+          code: 'ELBW-01',
+          region: 'elbow',
+          goal: 'strength',
+          position: 'sitting',
+          equipment: 'weight',
+          pose: 'wrist-ext',
+          nameZh: '手腕伸肌離心訓練（網球肘復康）',
+          nameEn: 'Eccentric Wrist Extension (Tennis Elbow)',
+          muscleZh: '前臂伸腕肌群（橈側伸腕短肌）',
+          muscleEn: 'Wrist extensors (ECRB)',
+          startZh: '坐於桌旁，前臂平放於桌面或大腿上，掌心向下，手腕懸出邊緣，手持輕啞鈴（或半公升裝水樽）。',
+          startEn: 'Sit with forearm supported on a table/thigh, palm facing down, wrist just off the edge holding a light weight.',
+          actionZh: '用另一隻手協助將手腕向上托起至伸展位，放開協助手後，用患側手以 4 秒速度慢慢對抗重力向下垂放。',
+          actionEn: 'Use your other hand to lift the weight up into wrist extension, then slowly lower the weight down over 4 seconds using the affected arm.',
+          cueZh: '只做「慢放」離心階段，上提階段由健側手代勞以減少肌腱刺激。',
+          cueEn: 'Focus purely on the slow 4-second lowering phase; assist the lift back up.',
+          precautionZh: '訓練後輕微痠軟屬正常，但疼痛不應超過 3/10 或持續至翌晨加劇。',
+          precautionEn: 'Mild discomfort ≤ 3/10 is acceptable, but pain should not worsen next morning.',
+          sets: 3, reps: 12, holdSec: 4, painLimit: 3,
+          freq: '每日 1 次 • Once daily', side: '患側 • Affected side'
+        }
+      ];
+
+      const PROTOCOLS = [
+        {
+          id: 'proto-neck',
+          region: 'cervical',
+          nameZh: '頸椎辦公室舒緩方案（3項）',
+          nameEn: 'Desk Neck & Posture Protocol',
+          ids: ['cerv-chin-tuck', 'cerv-upper-trap', 'cerv-thoracic-ext']
+        },
+        {
+          id: 'proto-shoulder',
+          region: 'shoulder',
+          nameZh: '肩袖肌腱穩定復康（3項）',
+          nameEn: 'Rotator Cuff Phase 2',
+          ids: ['shld-band-er', 'shld-wall-slide', 'shld-scap-retract']
+        },
+        {
+          id: 'proto-lumbar',
+          region: 'lumbar',
+          nameZh: '腰椎穩定核心方案（3項）',
+          nameEn: 'Lumbar Stabilization Core',
+          ids: ['lumb-bird-dog', 'lumb-dead-bug', 'lumb-curl-up']
+        },
+        {
+          id: 'proto-knee',
+          region: 'knee',
+          nameZh: '膝關節及臏股控制（3項）',
+          nameEn: 'Knee / Patellofemoral Control',
+          ids: ['knee-step-down', 'knee-tke-slr', 'hip-clamshell']
+        },
+        {
+          id: 'proto-ankle',
+          region: 'ankle',
+          nameZh: '足踝扭傷後強化平衡（2項）',
+          nameEn: 'Ankle Sprain Rehab',
+          ids: ['ankl-calf-raise', 'ankl-balance']
+        }
+      ];
+
+      /* ------------------------------------------------------------------ */
+      /* 3. Dual-Panel Start -> End Clinical SVG Line-Art Renderer          */
+      /* ------------------------------------------------------------------ */
+      function posePaths(pose, phase) {
+        var c1 = '#1E40AF';
+        var c2 = '#0D9488';
+        var floor = '<line x1="12" y1="92" x2="148" y2="92" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3"/>';
+        var isEnd = phase === 'end';
+        switch (pose) {
+          case 'chin-tuck':
+            return '<line x1="80" y1="14" x2="80" y2="94" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1.2"/>' +
+              '<line x1="76" y1="48" x2="76" y2="88" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<circle cx="' + (isEnd ? 78 : 92) + '" cy="30" r="10" fill="none" stroke="' + c1 + '" stroke-width="3.2"/>' +
+              (isEnd ? '<path d="M104 30 L90 30 M94 26 L90 30 L94 34" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-linecap="round"/>' : '');
+          case 'upper-trap':
+            return '<line x1="40" y1="88" x2="120" y2="88" stroke="#94A3B8" stroke-width="2"/>' +
+              '<line x1="80" y1="46" x2="80" y2="86" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<polyline points="56,56 80,50 104,56" fill="none" stroke="' + c1 + '" stroke-width="4" stroke-linecap="round"/>' +
+              '<circle cx="' + (isEnd ? 64 : 80) + '" cy="' + (isEnd ? 32 : 28) + '" r="10" fill="none" stroke="' + c1 + '" stroke-width="3.2"/>' +
+              (isEnd ? '<path d="M84 20 Q68 18 62 24" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-linecap="round"/>' : '');
+          case 'thoracic-ext':
+            return floor +
+              '<circle cx="76" cy="84" r="7" fill="none" stroke="' + c2 + '" stroke-width="2.5"/>' +
+              '<circle cx="' + (isEnd ? 40 : 42) + '" cy="' + (isEnd ? 78 : 66) + '" r="8" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<path d="M' + (isEnd ? '48 76 Q76 68 104 84' : '48 68 Q76 74 104 84') + '" fill="none" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<polyline points="104,84 122,64 134,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>';
+          case 'band-er':
+            return floor +
+              '<circle cx="72" cy="22" r="8" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="72" y1="31" x2="72" y2="66" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="70" y1="66" x2="66" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<line x1="74" y1="66" x2="80" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="75,38 76,56 ' + (isEnd ? '110,50' : '96,58') + '" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="' + (isEnd ? 110 : 96) + '" y1="' + (isEnd ? 50 : 58) + '" x2="138" y2="56" stroke="' + c2 + '" stroke-width="2" stroke-dasharray="3 3"/>';
+          case 'wall-slide':
+            return floor + '<line x1="118" y1="12" x2="118" y2="92" stroke="#94A3B8" stroke-width="3"/>' +
+              '<circle cx="84" cy="28" r="8" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="84" y1="37" x2="82" y2="68" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<line x1="82" y1="68" x2="78" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="86,42 112,' + (isEnd ? '30 112,14' : '44 112,30') + '" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>';
+          case 'scap-retract':
+            return floor +
+              '<circle cx="76" cy="24" r="8" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="76" y1="33" x2="76" y2="66" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<line x1="76" y1="66" x2="72" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="' + (isEnd ? '76,40 58,48 74,48' : '76,40 108,42 118,42') + '" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="' + (isEnd ? 74 : 118) + '" y1="45" x2="138" y2="45" stroke="' + c2 + '" stroke-width="2" stroke-dasharray="3 3"/>';
+          case 'pendulum':
+            return floor +
+              '<rect x="108" y="54" width="24" height="38" fill="none" stroke="#94A3B8" stroke-width="2"/>' +
+              '<circle cx="88" cy="36" r="8" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="48" y1="54" x2="84" y2="42" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<line x1="48" y1="54" x2="46" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<line x1="84" y1="44" x2="' + (isEnd ? 94 : 80) + '" y2="82" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>' +
+              (isEnd ? '<ellipse cx="86" cy="84" rx="14" ry="4" fill="none" stroke="' + c2 + '" stroke-width="1.8" stroke-dasharray="3 2"/>' : '');
+          case 'bird-dog':
+            return floor +
+              '<line x1="56" y1="56" x2="100" y2="56" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<circle cx="46" cy="48" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="60" y1="58" x2="60" y2="90" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="98,58 98,90 112,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              (isEnd
+                ? '<line x1="56" y1="56" x2="26" y2="50" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/><line x1="100" y1="56" x2="136" y2="50" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>'
+                : '<line x1="58" y1="58" x2="56" y2="90" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/><polyline points="102,58 102,90 116,90" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>');
+          case 'dead-bug':
+            return floor +
+              '<circle cx="38" cy="80" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="46" y1="84" x2="96" y2="84" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="54" y1="82" x2="' + (isEnd ? 24 : 54) + '" y2="' + (isEnd ? 76 : 48) + '" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>' +
+              '<polyline points="96,82 96,54 124,54" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              (isEnd ? '<line x1="98" y1="82" x2="136" y2="76" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>' : '');
+          case 'cat-cow':
+            return floor +
+              '<circle cx="44" cy="' + (isEnd ? 64 : 50) + '" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<path d="' + (isEnd ? 'M54 58 Q78 36 102 58' : 'M54 56 Q78 68 102 56') + '" fill="none" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="56" y1="58" x2="56" y2="90" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="100,58 100,90 114,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              (isEnd ? '<path d="M78 34 L78 22 M74 26 L78 22 L82 26" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-linecap="round"/>' : '');
+          case 'curl-up':
+            return floor +
+              '<circle cx="' + (isEnd ? 46 : 40) + '" cy="' + (isEnd ? 66 : 80) + '" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="' + (isEnd ? 54 : 48) + '" y1="' + (isEnd ? 70 : 84) + '" x2="96" y2="84" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<polyline points="96,84 114,58 128,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<line x1="96" y1="86" x2="138" y2="86" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>';
+          case 'glute-bridge':
+            return floor +
+              '<circle cx="38" cy="80" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="46" y1="84" x2="96" y2="' + (isEnd ? 58 : 84) + '" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<polyline points="96,' + (isEnd ? 58 : 84) + ' 118,56 128,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              (isEnd ? '<path d="M92 48 L92 34 M88 39 L92 34 L96 39" fill="none" stroke="' + c2 + '" stroke-width="2.2" stroke-linecap="round"/>' : '');
+          case 'clamshell':
+            return floor +
+              '<circle cx="42" cy="76" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="50" y1="80" x2="94" y2="80" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<polyline points="94,80 120,82 106,90" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="94,78 ' + (isEnd ? '116,56 106,90' : '118,78 106,90') + '" fill="none" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>';
+          case 'hip-flexor':
+            return floor +
+              '<circle cx="' + (isEnd ? 84 : 74) + '" cy="24" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="' + (isEnd ? 84 : 74) + '" y1="32" x2="' + (isEnd ? 82 : 74) + '" y2="62" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<polyline points="' + (isEnd ? '82,62 114,62 116,90' : '74,62 104,64 104,90') + '" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="' + (isEnd ? '82,62 66,90 48,90' : '74,62 72,90 54,90') + '" fill="none" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>';
+          case 'step-down':
+            return floor +
+              '<rect x="44" y="76" width="44" height="16" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>' +
+              '<circle cx="72" cy="' + (isEnd ? 28 : 18) + '" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="72" y1="' + (isEnd ? 36 : 26) + '" x2="70" y2="' + (isEnd ? 58 : 50) + '" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<polyline points="70,' + (isEnd ? '58 60,68 66,76' : '50 66,64 66,76') + '" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<line x1="72" y1="' + (isEnd ? 58 : 50) + '" x2="96" y2="' + (isEnd ? 90 : 76) + '" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>';
+          case 'tke':
+            return floor +
+              '<circle cx="72" cy="22" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="72" y1="30" x2="72" y2="58" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<line x1="72" y1="58" x2="64" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="' + (isEnd ? '74,58 76,74 76,92' : '74,58 86,74 78,92') + '" fill="none" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<line x1="30" y1="74" x2="' + (isEnd ? 76 : 86) + '" y2="74" stroke="' + c2 + '" stroke-width="2" stroke-dasharray="3 3"/>';
+          case 'split-squat':
+            return floor +
+              '<circle cx="76" cy="' + (isEnd ? 32 : 20) + '" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="76" y1="' + (isEnd ? 40 : 28) + '" x2="76" y2="' + (isEnd ? 64 : 54) + '" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<polyline points="76,' + (isEnd ? '64 104,64 104,92' : '54 96,74 102,92') + '" fill="none" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="76,' + (isEnd ? '64 60,86 48,92' : '54 58,76 50,92') + '" fill="none" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>';
+          case 'calf-raise':
+            return floor +
+              '<circle cx="76" cy="' + (isEnd ? 16 : 22) + '" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="76" y1="' + (isEnd ? 24 : 30) + '" x2="76" y2="' + (isEnd ? 56 : 62) + '" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<polyline points="76,' + (isEnd ? '56 76,82 88,92' : '62 76,90 90,90') + '" fill="none" stroke="' + c2 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="74,' + (isEnd ? '56 62,72' : '62 62,76') + '" fill="none" stroke="' + c1 + '" stroke-width="4" stroke-linecap="round"/>';
+          case 'sl-balance':
+            return floor +
+              '<circle cx="78" cy="22" r="7.5" fill="none" stroke="' + c1 + '" stroke-width="3"/>' +
+              '<line x1="78" y1="30" x2="78" y2="60" stroke="' + c1 + '" stroke-width="5.5" stroke-linecap="round"/>' +
+              '<line x1="78" y1="60" x2="78" y2="92" stroke="' + c1 + '" stroke-width="4.5" stroke-linecap="round"/>' +
+              '<polyline points="78,60 62,74 62,84" fill="none" stroke="' + c2 + '" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="56" y1="40" x2="100" y2="' + (isEnd ? 38 : 40) + '" stroke="' + c2 + '" stroke-width="3.5" stroke-linecap="round"/>';
+          case 'wrist-ext':
+            return '<rect x="28" y="64" width="60" height="28" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>' +
+              '<line x1="42" y1="60" x2="92" y2="60" stroke="' + c1 + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<line x1="92" y1="60" x2="' + (isEnd ? 114 : 114) + '" y2="' + (isEnd ? 76 : 48) + '" stroke="' + c2 + '" stroke-width="5" stroke-linecap="round"/>' +
+              '<circle cx="118" cy="' + (isEnd ? 78 : 46) + '" r="6" fill="' + c1 + '"/>' +
+              (isEnd ? '<path d="M128 52 L128 74 M124 69 L128 74 L132 69" fill="none" stroke="' + c2 + '" stroke-width="2" stroke-linecap="round"/>' : '');
+        }
+        return '';
+      }
+
+      function renderDualDiagram(ex, heightPx) {
+        var h = heightPx || 110;
+        var startLbl = state.lang === 'en' ? 'START' : state.lang === 'zh' ? '起始姿勢' : '起始 START';
+        var endLbl = state.lang === 'en' ? 'END' : state.lang === 'zh' ? '動作終點' : '終點 END';
+        return (
+          '<div style="display:grid; grid-template-columns:1fr 22px 1fr; align-items:center; background:#F8FAFF;">' +
+            '<div style="position:relative; height:' + h + 'px;">' +
+              '<svg viewBox="0 0 160 105" style="width:100%; height:100%; display:block;" aria-hidden="true">' + posePaths(ex.pose, 'start') + '</svg>' +
+              '<span style="position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#444653; background:rgba(255,255,255,0.88); padding:1px 5px; border-radius:4px;">' + startLbl + '</span>' +
+            '</div>' +
+            '<div style="text-align:center; color:#0D9488; font-weight:700; font-size:13px;">→</div>' +
+            '<div style="position:relative; height:' + h + 'px; border-left:1px dashed #d5d8e5;">' +
+              '<svg viewBox="0 0 160 105" style="width:100%; height:100%; display:block;" aria-hidden="true">' + posePaths(ex.pose, 'end') + '</svg>' +
+              '<span style="position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#006A61; background:rgba(255,255,255,0.88); padding:1px 5px; border-radius:4px;">' + endLbl + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* 4. Application State & Helpers                                     */
+      /* ------------------------------------------------------------------ */
+      var state = {
+        lang: 'bi',       // 'bi' | 'zh' | 'en'
+        tab: 'selector',  // 'selector' | 'handout'
+        compact: false,
+        autoPop: false,
+        spec: {
+          region: 'all',
+          goal: 'all',
+          position: 'all',
+          equipment: 'all',
+          query: ''
+        },
+        modalExId: null,
+        modalDraft: null,
+        handout: [
+          // Pre-seed empty or ready for immediate selection? Keep clean empty or 1-click add: let's start empty so the physio clearly builds from specs, with protocol buttons for 1-click fill.
+        ]
+      };
+
+      function t(zh, en) {
+        if (state.lang === 'zh') return zh;
+        if (state.lang === 'en') return en;
+        return zh + ' / ' + en;
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getFilteredExercises() {
+        var q = state.spec.query.trim().toLowerCase();
+        return EXERCISES.filter(function (ex) {
+          if (state.spec.region !== 'all' && ex.region !== state.spec.region) return false;
+          if (state.spec.goal !== 'all' && ex.goal !== state.spec.goal) return false;
+          if (state.spec.position !== 'all' && ex.position !== state.spec.position) return false;
+          if (state.spec.equipment !== 'all' && ex.equipment !== state.spec.equipment) return false;
+          if (!q) return true;
+          return (
+            ex.nameZh.toLowerCase().indexOf(q) !== -1 ||
+            ex.nameEn.toLowerCase().indexOf(q) !== -1 ||
+            ex.code.toLowerCase().indexOf(q) !== -1 ||
+            ex.muscleZh.toLowerCase().indexOf(q) !== -1 ||
+            ex.muscleEn.toLowerCase().indexOf(q) !== -1 ||
+            ex.actionZh.toLowerCase().indexOf(q) !== -1 ||
+            ex.actionEn.toLowerCase().indexOf(q) !== -1
+          );
+        });
+      }
+
+      function labelFor(list, id) {
+        var item = list.find(function (x) { return x.id === id; });
+        return item ? t(item.zh, item.en) : id;
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* 5. Render Functions                                                */
+      /* ------------------------------------------------------------------ */
+      function renderUI() {
+        // Update static labels by language
+        document.getElementById('app-title').textContent = t('Kinera 物理治療運動處方系統', 'Kinera Physio Exercise Selector');
+        document.getElementById('app-subtitle').textContent = t('選擇專科規格即彈出雙語圖解及處方參數', 'Select a spec to pop clinical exercise details & dosing');
+        document.getElementById('label-tab-selector').textContent = t('1. 篩選及瀏覽運動', '1. Select Specs & Browse');
+        document.getElementById('label-tab-handout').textContent = t('2. 運動處方箋', '2. Handout');
+        document.getElementById('label-download-tool').textContent = t('下載離線 HTML', 'Download HTML');
+        document.getElementById('handout-count-badge').textContent = String(state.handout.length);
+
+        ['bi', 'zh', 'en'].forEach(function (code) {
+          var btn = document.getElementById('lang-' + code);
+          btn.classList.toggle('active', state.lang === code);
+        });
+
+        document.getElementById('tab-selector').className = state.tab === 'selector' ? 'kp-btn kp-btn-primary' : 'kp-btn';
+        document.getElementById('tab-handout').className = state.tab === 'handout' ? 'kp-btn kp-btn-primary' : 'kp-btn';
+        document.getElementById('view-selector').style.display = state.tab === 'selector' ? 'block' : 'none';
+        document.getElementById('view-handout').style.display = state.tab === 'handout' ? 'block' : 'none';
+
+        document.getElementById('lbl-spec-region').textContent = t('步驟 A：選擇身體部位', 'Step A: Select Body Part');
+        document.getElementById('lbl-spec-goal').textContent = t('訓練目標', 'Exercise Goal');
+        document.getElementById('lbl-spec-quick').textContent = t('步驟 B：直接選擇運動即彈出詳情', 'Step B: Quick-Pop Exercise Details');
+        document.getElementById('lbl-pop-first').textContent = t('彈出首項詳情', 'Pop First Match');
+        document.getElementById('lbl-clear-specs').textContent = t('重設篩選', 'Reset');
+        document.getElementById('lbl-autopop').textContent = t('選取專科後自動彈出首項詳情', 'Auto-pop details on spec select');
+        document.getElementById('lbl-search-title').textContent = t('關鍵字搜尋', 'Keyword Search');
+        document.getElementById('lbl-pos-title').textContent = t('起始姿勢', 'Position');
+        document.getElementById('lbl-equip-title').textContent = t('所需器材', 'Equipment');
+        document.getElementById('lbl-protocol-title').textContent = t('常用臨床處方範本', 'Clinical Protocols');
+        document.getElementById('lbl-protocol-desc').textContent = t('一鍵篩選並將整套治療方案加入處方箋。', 'Apply a ready-made clinical bundle to your handout.');
+
+        renderSelectorsAndFilters();
+        renderExerciseGrid();
+        renderHandoutSheet();
+        renderModal();
+      }
+
+      function renderSelectorsAndFilters() {
+        var regionSel = document.getElementById('spec-region');
+        regionSel.innerHTML = REGIONS.map(function (r) {
+          var count = r.id === 'all' ? EXERCISES.length : EXERCISES.filter(function (e) { return e.region === r.id; }).length;
+          return '<option value="' + r.id + '"' + (state.spec.region === r.id ? ' selected' : '') + '>' + esc(t(r.zh, r.en)) + ' (' + count + ')</option>';
+        }).join('');
+
+        var goalSel = document.getElementById('spec-goal');
+        goalSel.innerHTML = GOALS.map(function (g) {
+          return '<option value="' + g.id + '"' + (state.spec.goal === g.id ? ' selected' : '') + '>' + esc(t(g.zh, g.en)) + '</option>';
+        }).join('');
+
+        var matches = getFilteredExercises();
+        var quickSel = document.getElementById('spec-quick-ex');
+        quickSel.innerHTML =
+          '<option value="">' + esc(t('— 選擇運動立即彈出詳情 (' + matches.length + ' 項) —', '— Pick exercise to pop details (' + matches.length + ') —')) + '</option>' +
+          matches.map(function (ex) {
+            return '<option value="' + ex.id + '">' + esc(ex.code + ' • ' + t(ex.nameZh, ex.nameEn)) + '</option>';
+          }).join('');
+
+        document.getElementById('filter-positions').innerHTML = POSITIONS.map(function (p) {
+          var active = state.spec.position === p.id;
+          return '<button type="button" class="kp-pill' + (active ? ' active' : '') + '" data-pos="' + p.id + '">' + esc(t(p.zh, p.en)) + '</button>';
+        }).join('');
+
+        document.getElementById('filter-equipment').innerHTML = EQUIPMENT.map(function (eq) {
+          var active = state.spec.equipment === eq.id;
+          return '<button type="button" class="kp-pill' + (active ? ' active-teal' : '') + '" data-equip="' + eq.id + '">' + esc(t(eq.zh, eq.en)) + '</button>';
+        }).join('');
+
+        document.getElementById('protocol-list').innerHTML = PROTOCOLS.map(function (pr) {
+          return (
+            '<div style="border:1px solid #dfe2ee; border-radius:10px; padding:10px; background:#fafbfe;">' +
+              '<div style="font-size:12px; font-weight:700; color:#1a1b22;">' + esc(t(pr.nameZh, pr.nameEn)) + '</div>' +
+              '<div style="display:flex; gap:6px; margin-top:8px;">' +
+                '<button type="button" class="kp-pill" style="flex:1; justify-content:center;" data-proto-filter="' + pr.id + '">' + esc(t('篩選檢視', 'Filter')) + '</button>' +
+                '<button type="button" class="kp-pill active-teal" style="flex:1; justify-content:center;" data-proto-add="' + pr.id + '">' + esc(t('+ 整套加入', '+ Add Bundle')) + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderExerciseGrid() {
+        var matches = getFilteredExercises();
+        document.getElementById('results-heading').textContent = t('符合規格之運動項目 (' + matches.length + ')', 'Matching Exercises (' + matches.length + ')');
+        document.getElementById('results-sub').textContent = t('點擊卡片即可彈出物理治療圖解與劑量視窗（像 Physiotools 一樣即時查閱）', 'Click any card to pop the clinical diagram, bilingual instructions, and dosing controls');
+
+        var grid = document.getElementById('exercise-grid');
+        if (matches.length === 0) {
+          grid.innerHTML =
+            '<div class="kp-card" style="grid-column:1/-1; padding:32px; text-align:center;">' +
+              '<div style="font-size:15px; font-weight:700;">' + esc(t('找不到符合條件的運動', 'No exercises match the selected spec')) + '</div>' +
+              '<button type="button" class="kp-btn kp-btn-primary" style="margin-top:12px;" onclick="document.getElementById(\'btn-clear-specs\').click()">' + esc(t('重設所有篩選', 'Reset filters')) + '</button>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = matches.map(function (ex) {
+          var inHandout = state.handout.some(function (h) { return h.exerciseId === ex.id; });
+          var regLabel = labelFor(REGIONS, ex.region);
+          var goalLabel = labelFor(GOALS, ex.goal);
+          var titleHtml = state.lang === 'bi'
+            ? '<div style="font-size:15px; font-weight:700; color:#1a1b22;">' + esc(ex.nameZh) + '</div><div style="font-size:12px; font-weight:600; color:#444653;">' + esc(ex.nameEn) + '</div>'
+            : '<div style="font-size:15px; font-weight:700; color:#1a1b22;">' + esc(state.lang === 'zh' ? ex.nameZh : ex.nameEn) + '</div>';
+
+          return (
+            '<article class="kp-ex-card' + (inHandout ? ' selected' : '') + '" data-open-ex="' + ex.id + '">' +
+              '<div>' +
+                '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">' +
+                  '<span class="kp-badge kp-badge-blue" style="font-family:monospace;">' + esc(ex.code) + '</span>' +
+                  '<div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+                    '<span class="kp-badge kp-badge-gray">' + esc(regLabel) + '</span>' +
+                    '<span class="kp-badge kp-badge-amber">' + esc(goalLabel) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="kp-diagram-box">' + renderDualDiagram(ex, 102) + '</div>' +
+                '<div style="margin-top:10px;">' + titleHtml + '</div>' +
+                '<div style="margin-top:6px; font-family:monospace; font-size:12px; font-weight:600; color:#00288e;" class="tabular-nums">' +
+                  ex.sets + ' sets × ' + ex.reps + ' reps' + (ex.holdSec ? ' • ' + ex.holdSec + 's hold' : '') + ' • VAS ≤ ' + ex.painLimit +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:8px; padding-top:8px; border-top:1px solid #eef0f7;">' +
+                '<button type="button" class="kp-btn" style="flex:1; font-size:12px; padding:6px 10px;" data-open-ex="' + ex.id + '">' +
+                  esc(t('彈出詳情', 'Pop Details')) +
+                '</button>' +
+                '<button type="button" class="kp-btn ' + (inHandout ? 'kp-btn-teal' : 'kp-btn-primary') + '" style="flex:1; font-size:12px; padding:6px 10px;" data-quick-toggle="' + ex.id + '">' +
+                  esc(inHandout ? t('✓ 已加入', '✓ Added') : t('+ 加入處方', '+ Add')) +
+                '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderModal() {
+        var backdrop = document.getElementById('detail-modal-backdrop');
+        if (!state.modalExId || !state.modalDraft) {
+          backdrop.classList.add('hidden');
+          return;
+        }
+        var ex = EXERCISES.find(function (e) { return e.id === state.modalExId; });
+        if (!ex) {
+          backdrop.classList.add('hidden');
+          return;
+        }
+        backdrop.classList.remove('hidden');
+
+        var regLabel = labelFor(REGIONS, ex.region);
+        var goalLabel = labelFor(GOALS, ex.goal);
+        var posLabel = labelFor(POSITIONS, ex.position);
+        var eqLabel = labelFor(EQUIPMENT, ex.equipment);
+
+        document.getElementById('modal-badges').innerHTML =
+          '<span class="kp-badge kp-badge-blue" style="font-family:monospace;">' + esc(ex.code) + '</span>' +
+          '<span class="kp-badge kp-badge-gray">' + esc(regLabel) + '</span>' +
+          '<span class="kp-badge kp-badge-teal">' + esc(goalLabel) + '</span>' +
+          '<span class="kp-badge kp-badge-gray">' + esc(posLabel) + ' • ' + esc(eqLabel) + '</span>';
+
+        document.getElementById('modal-ex-title').textContent = t(ex.nameZh, ex.nameEn);
+        document.getElementById('modal-ex-muscles').textContent = t('目標肌群：' + ex.muscleZh, 'Target: ' + ex.muscleEn);
+        document.getElementById('modal-diagram-wrap').innerHTML = renderDualDiagram(ex, 165);
+
+        function block(titleZh, titleEn, textZh, textEn, bg, border, titleColor) {
+          var body = state.lang === 'bi'
+            ? '<p style="margin:4px 0 0; font-size:13px; color:#1a1b22;">' + esc(textZh) + '</p><p style="margin:4px 0 0; font-size:12px; color:#444653;">' + esc(textEn) + '</p>'
+            : '<p style="margin:4px 0 0; font-size:13px; color:#1a1b22;">' + esc(state.lang === 'zh' ? textZh : textEn) + '</p>';
+          return (
+            '<div style="background:' + bg + '; border:1px solid ' + border + '; border-radius:10px; padding:11px;">' +
+              '<div style="font-size:11px; font-weight:700; text-transform:uppercase; color:' + titleColor + ';">' + esc(t(titleZh, titleEn)) + '</div>' +
+              body +
+            '</div>'
+          );
+        }
+
+        document.getElementById('modal-instructions').innerHTML =
+          block('起始姿勢', 'Starting Position', ex.startZh, ex.startEn, '#f4f2fc', '#dfe2ee', '#00288e') +
+          block('動作步驟', 'Action / Movement', ex.actionZh, ex.actionEn, '#f4f2fc', '#dfe2ee', '#00288e') +
+          block('治療師動作要點', 'Key Form Cue', ex.cueZh, ex.cueEn, '#e6f7f4', '#b8e8df', '#006a61') +
+          block('注意事項及停止準則', 'Precautions', ex.precautionZh, ex.precautionEn, '#fef3e2', '#f7d8a8', '#b45309');
+
+        document.getElementById('modal-dosing-heading').textContent = t('處方劑量設定', 'Exercise Dosing Parameters');
+        document.getElementById('lbl-step-sets').textContent = t('組數', 'Sets');
+        document.getElementById('lbl-step-reps').textContent = t('次數', 'Reps');
+        document.getElementById('lbl-step-hold').textContent = t('維持 (秒)', 'Hold (s)');
+        document.getElementById('lbl-step-vas').textContent = t('痛楚上限 VAS ≤', 'Pain VAS ≤');
+        document.getElementById('lbl-modal-freq').textContent = t('頻率', 'Frequency');
+        document.getElementById('lbl-modal-side').textContent = t('訓練側別', 'Side');
+        document.getElementById('lbl-modal-note').textContent = t('額外提示', 'Custom Note');
+
+        document.getElementById('val-sets').textContent = String(state.modalDraft.sets);
+        document.getElementById('val-reps').textContent = String(state.modalDraft.reps);
+        document.getElementById('val-hold').textContent = state.modalDraft.holdSec + 's';
+        document.getElementById('val-vas').textContent = String(state.modalDraft.painLimit);
+        document.getElementById('modal-freq').value = state.modalDraft.freq;
+        document.getElementById('modal-side').value = state.modalDraft.side;
+        document.getElementById('modal-custom-note').value = state.modalDraft.customNote || '';
+
+        var existingIdx = state.handout.findIndex(function (h) { return h.exerciseId === ex.id; });
+        var removeBtn = document.getElementById('modal-remove-btn');
+        var addBtn = document.getElementById('modal-add-btn');
+        removeBtn.style.display = existingIdx >= 0 ? 'inline-flex' : 'none';
+        removeBtn.textContent = t('從處方箋移除', 'Remove');
+        addBtn.textContent = existingIdx >= 0 ? t('✓ 更新處方劑量', '✓ Update in Handout') : t('＋ 加入處方箋', '+ Add to Handout');
+        document.getElementById('modal-cancel-btn').textContent = t('關閉', 'Close');
+      }
+
+      function renderHandoutSheet() {
+        var sheet = document.getElementById('print-sheet');
+        var clinic = document.getElementById('meta-clinic').value.trim();
+        var patient = document.getElementById('meta-patient').value.trim();
+        var physio = document.getElementById('meta-physio').value.trim();
+        var date = document.getElementById('meta-date').value.trim();
+        var advice = document.getElementById('meta-notes').value.trim();
+
+        var headerHtml =
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px; border-bottom:2px solid #00288e; padding-bottom:14px;">' +
+            '<div>' +
+              '<div style="font-size:19px; font-weight:700; color:#00288e;">' + esc(clinic) + '</div>' +
+              '<div style="font-size:12px; font-weight:600; color:#444653; margin-top:2px;">' + esc(t('物理治療家居運動處方箋', 'Home Exercise Prescription Sheet')) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right; font-size:12px; color:#444653;">' +
+              '<div><strong style="color:#1a1b22;">' + esc(t('病人：', 'Patient: ')) + '</strong>' + esc(patient) + '</div>' +
+              '<div><strong style="color:#1a1b22;">' + esc(t('治療師：', 'Physiotherapist: ')) + '</strong>' + esc(physio) + '</div>' +
+              '<div class="tabular-nums">' + esc(t('日期：', 'Date: ')) + esc(date) + '</div>' +
+            '</div>' +
+          '</div>';
+
+        var adviceHtml = advice
+          ? '<div style="margin-top:12px; background:#f4f2fc; border-left:3px solid #00288e; border-radius:6px; padding:10px 12px; font-size:12.5px; color:#1a1b22;"><strong>' + esc(t('安全指引：', 'Guidance: ')) + '</strong>' + esc(advice) + '</div>'
+          : '';
+
+        if (state.handout.length === 0) {
+          sheet.innerHTML =
+            headerHtml + adviceHtml +
+            '<div style="margin-top:24px; padding:36px; border:1px dashed #c4c5d5; border-radius:12px; text-align:center; color:#444653;">' +
+              '<p style="margin:0; font-size:15px; font-weight:700; color:#1a1b22;">' + esc(t('處方箋尚未加入任何運動', 'No exercises in handout yet')) + '</p>' +
+              '<p style="margin:6px 0 0; font-size:13px;">' + esc(t('請返回「篩選及瀏覽運動」選擇專科或套用臨床範本。', 'Return to Select Specs & Browse to pick exercises.')) + '</p>' +
+            '</div>';
+          return;
+        }
+
+        var itemsHtml = state.handout.map(function (item, idx) {
+          var ex = EXERCISES.find(function (e) { return e.id === item.exerciseId; });
+          if (!ex) return '';
+          var titleBlock = state.lang === 'bi'
+            ? '<div style="font-size:15px; font-weight:700; color:#1a1b22;">' + (idx + 1) + '. ' + esc(ex.nameZh) + '</div><div style="font-size:12px; font-weight:600; color:#444653;">' + esc(ex.nameEn) + '</div>'
+            : '<div style="font-size:15px; font-weight:700; color:#1a1b22;">' + (idx + 1) + '. ' + esc(state.lang === 'zh' ? ex.nameZh : ex.nameEn) + '</div>';
+
+          var startText = state.lang === 'bi' ? ex.startZh + ' / ' + ex.startEn : (state.lang === 'zh' ? ex.startZh : ex.startEn);
+          var actionText = state.lang === 'bi' ? ex.actionZh + ' / ' + ex.actionEn : (state.lang === 'zh' ? ex.actionZh : ex.actionEn);
+          var cueText = state.lang === 'bi' ? ex.cueZh + ' / ' + ex.cueEn : (state.lang === 'zh' ? ex.cueZh : ex.cueEn);
+
+          var dosingRow =
+            '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;" class="tabular-nums">' +
+              '<span class="kp-badge kp-badge-blue" style="font-family:monospace;">' + item.sets + ' ' + esc(t('組', 'sets')) + ' × ' + item.reps + ' ' + esc(t('次', 'reps')) + '</span>' +
+              (item.holdSec ? '<span class="kp-badge kp-badge-teal" style="font-family:monospace;">' + esc(t('維持 ', 'Hold ')) + item.holdSec + 's</span>' : '') +
+              '<span class="kp-badge kp-badge-gray">' + esc(item.freq) + '</span>' +
+              '<span class="kp-badge kp-badge-gray">' + esc(item.side) + '</span>' +
+              '<span class="kp-badge kp-badge-amber" style="font-family:monospace;">VAS ≤ ' + item.painLimit + '/10</span>' +
+            '</div>';
+
+          var controlsHtml =
+            '<div class="no-print" style="display:flex; gap:6px; flex-shrink:0;">' +
+              '<button type="button" class="kp-pill" data-open-ex="' + ex.id + '">' + esc(t('編輯劑量', 'Edit')) + '</button>' +
+              '<button type="button" class="kp-pill" style="color:#ba1a1a;" data-remove-handout="' + ex.id + '">✕</button>' +
+            '</div>';
+
+          var weekCheck =
+            '<div style="display:flex; align-items:center; gap:6px; margin-top:8px; padding-top:6px; border-top:1px solid #eef0f7; font-size:10px; font-weight:600; color:#444653;">' +
+              '<span>' + esc(t('每週打卡：', 'Log:')) + '</span>' +
+              ['一 M', '二 T', '三 W', '四 T', '五 F', '六 S', '日 S'].map(function (d) {
+                return '<span style="border:1px solid #c4c5d5; border-radius:4px; padding:1px 5px;">' + d + '</span>';
+              }).join('') +
+            '</div>';
+
+          if (state.compact) {
+            return (
+              '<div class="print-avoid-break" style="border:1px solid #d5d8e5; border-radius:10px; padding:12px;">' +
+                '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">' +
+                  '<div>' + titleBlock + '</div>' + controlsHtml +
+                '</div>' +
+                '<div class="kp-diagram-box" style="margin-top:8px;">' + renderDualDiagram(ex, 92) + '</div>' +
+                dosingRow +
+                '<p style="margin:8px 0 0; font-size:12px; color:#1a1b22;"><strong>' + esc(t('要點：', 'Cue: ')) + '</strong>' + esc(cueText) + '</p>' +
+                (item.customNote ? '<p style="margin:4px 0 0; font-size:12px; color:#006a61;"><strong>' + esc(t('備註：', 'Note: ')) + '</strong>' + esc(item.customNote) + '</p>' : '') +
+                weekCheck +
+              '</div>'
+            );
+          }
+
+          return (
+            '<div class="print-avoid-break" style="border:1px solid #d5d8e5; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">' +
+                '<div>' + titleBlock + '</div>' + controlsHtml +
+              '</div>' +
+              '<div style="display:grid; grid-template-columns:minmax(220px, 280px) 1fr; gap:14px; align-items:start;">' +
+                '<div class="kp-diagram-box">' + renderDualDiagram(ex, 108) + '</div>' +
+                '<div style="font-size:12.5px; color:#1a1b22;">' +
+                  dosingRow +
+                  '<p style="margin:8px 0 4px;"><strong>' + esc(t('起始：', 'Start: ')) + '</strong>' + esc(startText) + '</p>' +
+                  '<p style="margin:0 0 4px;"><strong>' + esc(t('動作：', 'Action: ')) + '</strong>' + esc(actionText) + '</p>' +
+                  '<p style="margin:0; color:#006a61;"><strong>' + esc(t('要點：', 'Cue: ')) + '</strong>' + esc(cueText) + '</p>' +
+                  (item.customNote ? '<p style="margin:4px 0 0; color:#00288e;"><strong>' + esc(t('治療師備註：', 'Note: ')) + '</strong>' + esc(item.customNote) + '</p>' : '') +
+                  weekCheck +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var containerStyle = state.compact
+          ? 'display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px; margin-top:16px;'
+          : 'display:flex; flex-direction:column; gap:12px; margin-top:16px;';
+
+        sheet.innerHTML = headerHtml + adviceHtml + '<div style="' + containerStyle + '">' + itemsHtml + '</div>';
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* 6. Modal & Handout Actions                                         */
+      /* ------------------------------------------------------------------ */
+      function openModal(exId) {
+        var ex = EXERCISES.find(function (e) { return e.id === exId; });
+        if (!ex) return;
+        var existing = state.handout.find(function (h) { return h.exerciseId === exId; });
+        state.modalExId = exId;
+        state.modalDraft = existing
+          ? Object.assign({}, existing)
+          : {
+              exerciseId: ex.id,
+              sets: ex.sets,
+              reps: ex.reps,
+              holdSec: ex.holdSec,
+              painLimit: ex.painLimit,
+              freq: ex.freq,
+              side: ex.side,
+              customNote: ''
+            };
+        renderModal();
+      }
+
+      function closeModal() {
+        state.modalExId = null;
+        state.modalDraft = null;
+        renderModal();
+      }
+
+      function stepModalExercise(dir) {
+        var list = getFilteredExercises();
+        if (list.length === 0) return;
+        var idx = list.findIndex(function (e) { return e.id === state.modalExId; });
+        var nextIdx = idx < 0 ? 0 : (idx + dir + list.length) % list.length;
+        openModal(list[nextIdx].id);
+      }
+
+      function toggleQuickAdd(exId) {
+        var idx = state.handout.findIndex(function (h) { return h.exerciseId === exId; });
+        if (idx >= 0) {
+          state.handout.splice(idx, 1);
+        } else {
+          var ex = EXERCISES.find(function (e) { return e.id === exId; });
+          if (!ex) return;
+          state.handout.push({
+            exerciseId: ex.id,
+            sets: ex.sets,
+            reps: ex.reps,
+            holdSec: ex.holdSec,
+            painLimit: ex.painLimit,
+            freq: ex.freq,
+            side: ex.side,
+            customNote: ''
+          });
+        }
+        renderUI();
+      }
+
+      function saveModalToHandout() {
+        if (!state.modalDraft) return;
+        state.modalDraft.freq = document.getElementById('modal-freq').value;
+        state.modalDraft.side = document.getElementById('modal-side').value;
+        state.modalDraft.customNote = document.getElementById('modal-custom-note').value.trim();
+        var idx = state.handout.findIndex(function (h) { return h.exerciseId === state.modalDraft.exerciseId; });
+        if (idx >= 0) {
+          state.handout[idx] = Object.assign({}, state.modalDraft);
+        } else {
+          state.handout.push(Object.assign({}, state.modalDraft));
+        }
+        closeModal();
+        renderUI();
+      }
+
+      function downloadFile(filename, htmlText) {
+        var blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportPatientHtml() {
+        renderHandoutSheet();
+        var sheetHtml = document.getElementById('print-sheet').innerHTML;
+        var patientName = document.getElementById('meta-patient').value.trim() || 'Patient';
+        var doc =
+          '<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/>' +
+          '<meta name="viewport" content="width=device-width,initial-scale=1.0"/>' +
+          '<title>' + esc(patientName) + ' — Kinera 運動處方箋</title>' +
+          '<style>body{margin:0;padding:20px;background:#f6f8fc;color:#1a1b22;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;line-height:1.5}.wrap{max-width:860px;margin:0 auto;background:#fff;border:1px solid #c4c5d5;border-radius:14px;padding:24px}.no-print{display:none!important}.kp-badge{display:inline-flex;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600}.kp-badge-blue{background:#e8eeff;color:#00288e}.kp-badge-teal{background:#d6f6f0;color:#006a61}.kp-badge-amber{background:#fef3e2;color:#b45309}.kp-badge-gray{background:#eeedf7;color:#444653}.kp-diagram-box{border:1px solid #dfe2ee;border-radius:10px;overflow:hidden;background:#f8faff}@media print{.wrap{border:none;padding:0}}</style>' +
+          '</head><body><div class="wrap">' + sheetHtml + '</div></body></html>';
+        downloadFile('kinera_patient_handout.html', doc);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /* 7. Event Wiring                                                    */
+      /* ------------------------------------------------------------------ */
+      document.getElementById('meta-date').value = new Date().toISOString().slice(0, 10);
+
+      ['bi', 'zh', 'en'].forEach(function (code) {
+        document.getElementById('lang-' + code).addEventListener('click', function () {
+          state.lang = code;
+          renderUI();
+        });
+      });
+
+      document.getElementById('tab-selector').addEventListener('click', function () {
+        state.tab = 'selector';
+        renderUI();
+      });
+      document.getElementById('tab-handout').addEventListener('click', function () {
+        state.tab = 'handout';
+        renderUI();
+      });
+      document.getElementById('btn-back-selector').addEventListener('click', function () {
+        state.tab = 'selector';
+        renderUI();
+      });
+      document.getElementById('btn-toggle-compact').addEventListener('click', function () {
+        state.compact = !state.compact;
+        renderHandoutSheet();
+      });
+      document.getElementById('btn-print-pdf').addEventListener('click', function () {
+        renderHandoutSheet();
+        window.print();
+      });
+      document.getElementById('btn-export-patient-html').addEventListener('click', exportPatientHtml);
+      document.getElementById('btn-download-tool').addEventListener('click', function () {
+        downloadFile('kinera_physiotools_standalone.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+      });
+
+      document.getElementById('spec-region').addEventListener('change', function (e) {
+        state.spec.region = e.target.value;
+        renderUI();
+        if (state.autoPop) {
+          var first = getFilteredExercises()[0];
+          if (first) openModal(first.id);
+        }
+      });
+
+      document.getElementById('spec-goal').addEventListener('change', function (e) {
+        state.spec.goal = e.target.value;
+        renderUI();
+        if (state.autoPop) {
+          var first = getFilteredExercises()[0];
+          if (first) openModal(first.id);
+        }
+      });
+
+      document.getElementById('spec-quick-ex').addEventListener('change', function (e) {
+        if (e.target.value) openModal(e.target.value);
+      });
+
+      document.getElementById('btn-pop-first').addEventListener('click', function () {
+        var first = getFilteredExercises()[0];
+        if (first) openModal(first.id);
+      });
+
+      document.getElementById('btn-clear-specs').addEventListener('click', function () {
+        state.spec = { region: 'all', goal: 'all', position: 'all', equipment: 'all', query: '' };
+        document.getElementById('spec-search').value = '';
+        renderUI();
+      });
+
+      document.getElementById('toggle-autopop').addEventListener('change', function (e) {
+        state.autoPop = !!e.target.checked;
+      });
+
+      document.getElementById('spec-search').addEventListener('input', function (e) {
+        state.spec.query = e.target.value;
+        renderExerciseGrid();
+        renderSelectorsAndFilters();
+      });
+
+      ['meta-clinic', 'meta-patient', 'meta-physio', 'meta-date', 'meta-notes'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderHandoutSheet);
+      });
+
+      // Delegated clicks for filter pills, cards, protocol buttons, and handout controls
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        var posBtn = target.closest('[data-pos]');
+        if (posBtn) {
+          state.spec.position = posBtn.getAttribute('data-pos');
+          renderUI();
+          if (state.autoPop) {
+            var m = getFilteredExercises()[0];
+            if (m) openModal(m.id);
+          }
+          return;
+        }
+        var eqBtn = target.closest('[data-equip]');
+        if (eqBtn) {
+          state.spec.equipment = eqBtn.getAttribute('data-equip');
+          renderUI();
+          if (state.autoPop) {
+            var m2 = getFilteredExercises()[0];
+            if (m2) openModal(m2.id);
+          }
+          return;
+        }
+        var protoFilter = target.closest('[data-proto-filter]');
+        if (protoFilter) {
+          var pf = PROTOCOLS.find(function (p) { return p.id === protoFilter.getAttribute('data-proto-filter'); });
+          if (pf) {
+            state.spec = { region: pf.region, goal: 'all', position: 'all', equipment: 'all', query: '' };
+            document.getElementById('spec-search').value = '';
+            renderUI();
+            var firstEx = getFilteredExercises()[0];
+            if (firstEx) openModal(firstEx.id);
+          }
+          return;
+        }
+        var protoAdd = target.closest('[data-proto-add]');
+        if (protoAdd) {
+          var pa = PROTOCOLS.find(function (p) { return p.id === protoAdd.getAttribute('data-proto-add'); });
+          if (pa) {
+            pa.ids.forEach(function (exId) {
+              if (!state.handout.some(function (h) { return h.exerciseId === exId; })) {
+                var ex = EXERCISES.find(function (x) { return x.id === exId; });
+                if (ex) {
+                  state.handout.push({
+                    exerciseId: ex.id,
+                    sets: ex.sets,
+                    reps: ex.reps,
+                    holdSec: ex.holdSec,
+                    painLimit: ex.painLimit,
+                    freq: ex.freq,
+                    side: ex.side,
+                    customNote: ''
+                  });
+                }
+              }
+            });
+            state.tab = 'handout';
+            renderUI();
+          }
+          return;
+        }
+        var quickToggle = target.closest('[data-quick-toggle]');
+        if (quickToggle) {
+          e.stopPropagation();
+          toggleQuickAdd(quickToggle.getAttribute('data-quick-toggle'));
+          return;
+        }
+        var removeHandout = target.closest('[data-remove-handout]');
+        if (removeHandout) {
+          var rid = removeHandout.getAttribute('data-remove-handout');
+          state.handout = state.handout.filter(function (h) { return h.exerciseId !== rid; });
+          renderUI();
+          return;
+        }
+        var openEx = target.closest('[data-open-ex]');
+        if (openEx) {
+          openModal(openEx.getAttribute('data-open-ex'));
+          return;
+        }
+        var stepBtn = target.closest('[data-dosing]');
+        if (stepBtn && state.modalDraft) {
+          var field = stepBtn.getAttribute('data-dosing');
+          var delta = parseInt(stepBtn.getAttribute('data-delta'), 10);
+          var bounds = { sets: [1, 10], reps: [1, 30], holdSec: [0, 60], painLimit: [0, 10] }[field];
+          if (bounds) {
+            state.modalDraft[field] = Math.min(bounds[1], Math.max(bounds[0], (state.modalDraft[field] || 0) + delta));
+            renderModal();
+          }
+        }
+      });
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-prev-btn').addEventListener('click', function () { stepModalExercise(-1); });
+      document.getElementById('modal-next-btn').addEventListener('click', function () { stepModalExercise(1); });
+      document.getElementById('modal-add-btn').addEventListener('click', saveModalToHandout);
+      document.getElementById('modal-remove-btn').addEventListener('click', function () {
+        if (!state.modalExId) return;
+        state.handout = state.handout.filter(function (h) { return h.exerciseId !== state.modalExId; });
+        closeModal();
+        renderUI();
+      });
+      document.getElementById('detail-modal-backdrop').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && state.modalExId) closeModal();
+      });
+
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
