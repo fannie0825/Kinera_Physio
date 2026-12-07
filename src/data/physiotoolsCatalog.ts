@@ -104,7 +104,7 @@ export const BILINGUAL_EXERCISES: BilingualExercise[] = [
   makeEx('shld-push', 'SHLD-05', 'shoulder', 'stability', 'wall-pushup', '靠牆前鋸肌推牆', 'Wall Push-Up Plus', 3, 12, 2, '1x', 'both'),
   makeEx('shld-wand', 'SHLD-06', 'shoulder', 'mobility', 'wand-flex', '仰臥木棒前舉伸展', 'Supine Wand Flexion', 2, 10, 5, '2x', 'affected'),
 
-  // Lumbar & Core (6)
+  // Lumbar & Core (7)
   makeEx('lumb-bird', 'LUMB-01', 'lumbar', 'stability', 'bird-dog', '鳥狗式核心穩定', 'Bird-Dog Hold', 3, 10, 6, '1x', 'alt'),
   makeEx('lumb-bug', 'LUMB-02', 'lumbar', 'stability', 'dead-bug', '仰臥死蟲式', 'Dead Bug', 2, 8, 3, '1x', 'alt'),
   makeEx('lumb-cat', 'LUMB-03', 'lumbar', 'mobility', 'cat-cow', '貓牛式脊柱活動', 'Cat-Cow Mobility', 2, 10, 3, '2x', 'both'),

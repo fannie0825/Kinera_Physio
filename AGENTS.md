@@ -16,6 +16,7 @@ Run `npm run typecheck`, `npm run lint`, and `npm run build` before declaring an
 ## Architecture & Routing
 
 - **Router**: `react-router-dom` (`BrowserRouter`) configured in `src/App.tsx`, with Vercel SPA rewrites in `vercel.json`.
+- **Primary Quick Selector (`/`)**: `PhysiotoolsPage` — bilingual HK Traditional Chinese (`香港繁體中文`) & English "Pic + Amount" selector and printable A4 exercise sheet backed by `src/components/AnatomicalDiagram.tsx` and `src/data/physiotoolsCatalog.ts`. Mirrors the zero-dependency offline single-file copies at `kinera_physiotools_standalone.html` and `public/kinera_physiotools_standalone.html` (keep both HTML copies identical and free of external scripts).
 - **4-Step Clinician Workflow**:
   1. **Clients** (`/clients`)
   2. **Exercise Library** (`/clients/:id/library`) — left region/modality/favourites filters, protocol quick-apply, sticky bottom selection tray

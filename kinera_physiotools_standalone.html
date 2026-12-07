@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kinera Physio — 物理治療運動圖表 (HK / EN Standalone)</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -498,16 +497,18 @@
         return out + '</svg>';
       }
 
+      var svgSeq = 0;
       function renderDualDiagram(pose, hPx) {
+        var seq = ++svgSeq;
         var pair = POSE_MAP[pose] || POSE_MAP['bird-dog'];
         var sLbl = state.lang === 'en' ? 'START' : state.lang === 'zh' ? '起始' : '起始 START';
         var eLbl = state.lang === 'en' ? 'END' : state.lang === 'zh' ? '終點' : '終點 END';
         var h = hPx || 108;
         return '<div class="kp-diagram">' +
-          '<div style="position:relative; height:' + h + 'px;">' + renderMannequinSvg(pair.start, false, 'a-' + pose + '-s') +
+          '<div style="position:relative; height:' + h + 'px;">' + renderMannequinSvg(pair.start, false, 'a-' + pose + '-s-' + seq) +
             '<span style="position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#444653; background:rgba(255,255,255,0.9); padding:1px 5px; border-radius:4px;">' + sLbl + '</span></div>' +
           '<div style="text-align:center; color:#0D9488; font-weight:700; font-size:12px;">→</div>' +
-          '<div style="position:relative; height:' + h + 'px; border-left:1px dashed #d5d8e5;">' + renderMannequinSvg(pair.end, true, 'a-' + pose + '-e') +
+          '<div style="position:relative; height:' + h + 'px; border-left:1px dashed #d5d8e5;">' + renderMannequinSvg(pair.end, true, 'a-' + pose + '-e-' + seq) +
             '<span style="position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#006A61; background:rgba(255,255,255,0.9); padding:1px 5px; border-radius:4px;">' + eLbl + '</span></div>' +
         '</div>';
       }

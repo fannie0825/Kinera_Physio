@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export type LangMode = 'bi' | 'zh' | 'en';
 
 export type Pt = [number, number];
@@ -911,6 +913,7 @@ export interface AnatomicalDiagramProps {
 }
 
 export function AnatomicalDiagram({ pose, lang, heightClass = 'h-28' }: AnatomicalDiagramProps) {
+  const uid = useId().replace(/:/g, '');
   const pair = POSE_MAP[pose] ?? POSE_MAP['bird-dog'];
   const startLabel = lang === 'en' ? 'START' : lang === 'zh' ? '起始' : '起始 START';
   const endLabel = lang === 'en' ? 'END' : lang === 'zh' ? '終點' : '終點 END';
@@ -918,14 +921,14 @@ export function AnatomicalDiagram({ pose, lang, heightClass = 'h-28' }: Anatomic
   return (
     <div className="grid grid-cols-[1fr_20px_1fr] items-center overflow-hidden rounded-md border border-outline-variant/60 bg-[#F8FAFF]">
       <div className={`relative ${heightClass}`}>
-        <MannequinSvg frame={pair.start} isEnd={false} uid={`arr-${pose}-s`} />
+        <MannequinSvg frame={pair.start} isEnd={false} uid={`arr-${uid}-s`} />
         <span className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-on-surface-variant">
           {startLabel}
         </span>
       </div>
       <div className="text-center text-xs font-bold text-accent">→</div>
       <div className={`relative border-l border-dashed border-outline-variant/70 ${heightClass}`}>
-        <MannequinSvg frame={pair.end} isEnd={true} uid={`arr-${pose}-e`} />
+        <MannequinSvg frame={pair.end} isEnd={true} uid={`arr-${uid}-e`} />
         <span className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-secondary">
           {endLabel}
         </span>
