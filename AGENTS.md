@@ -4,6 +4,7 @@ This is a web-first React + Vite + Tailwind CSS + TypeScript PWA for outpatient 
 
 ```bash
 npm install          # Install dependencies
+npm run sync:db      # Validate NHS JSON DB, regenerate MD reference & sync standalone HTML
 npm run dev          # Start Vite dev server
 npm run build        # Typecheck and build production bundle into dist/
 npm run preview      # Preview production build
@@ -16,6 +17,7 @@ Run `npm run typecheck`, `npm run lint`, and `npm run build` before declaring an
 ## Architecture & Routing
 
 - **Router**: `react-router-dom` (`BrowserRouter`) configured in `src/App.tsx`, with Vercel SPA rewrites in `vercel.json`.
+- **NHS Protocol & Pose Database (`database/`)**: `database/nhs_exercise_database.json` (15 NHS sources, 14 clinical protocols, 52 HK/EN exercises), `database/nhs_pose_library.json` (52 articulated mannequin poses), and auto-generated `database/NHS_EXERCISE_PROTOCOLS.md`. Run `npm run sync:db` after editing database JSON to keep `public/nhs_exercise_database.json`, Markdown docs, and the embedded JSON inside standalone HTML files in sync.
 - **Primary Quick Selector (`/`)**: `PhysiotoolsPage` — bilingual HK Traditional Chinese (`香港繁體中文`) & English "Pic + Amount" selector and printable A4 exercise sheet backed by `src/components/AnatomicalDiagram.tsx` and `src/data/physiotoolsCatalog.ts`. Mirrors the zero-dependency offline single-file copies at `kinera_physiotools_standalone.html` and `public/kinera_physiotools_standalone.html` (keep both HTML copies identical and free of external scripts).
 - **4-Step Clinician Workflow**:
   1. **Clients** (`/clients`)

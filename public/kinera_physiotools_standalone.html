@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinera Physio — 物理治療運動圖表 (HK / EN Standalone)</title>
+  <title>Kinera × NHS 物理治療運動圖表 (HK / EN Standalone)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -30,6 +30,7 @@
       border: 1px solid #c4c5d5; background: #fff; color: #1a1b22; border-radius: 9px;
       padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
     .kp-btn:hover { background: #f4f2fc; }
     .kp-btn-primary { background: #00288e; border-color: #00288e; color: #fff; }
@@ -82,6 +83,12 @@
       width: 28px; height: 28px; border-radius: 7px; border: 1px solid #c4c5d5;
       background: #fff; font-weight: 700; cursor: pointer;
     }
+    .kp-notice {
+      margin-bottom: 12px; padding: 8px 12px; border-radius: 9px;
+      background: #d6f6f0; border: 1px solid #0d9488; color: #004e47;
+      font-size: 12px; font-weight: 600; display: none; align-items: center; justify-content: space-between;
+    }
+    .kp-notice.show { display: flex; }
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff !important; }
@@ -99,10 +106,13 @@
         <div style="width:36px; height:36px; border-radius:9px; background:#00288e; color:#fff; display:flex; align-items:center; justify-content:center;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         </div>
-        <div style="font-size:16px; font-weight:700;" id="app-title">Kinera 物理治療運動圖表</div>
+        <div>
+          <div style="font-size:15px; font-weight:700;" id="app-title">Kinera × NHS 物理治療運動圖表</div>
+          <div style="font-size:11px; color:#444653;" class="tabular-nums" id="app-sub">NHS MSK Protocols</div>
+        </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
         <div style="display:inline-flex; background:#eeedf7; padding:3px; border-radius:9px; gap:2px;">
           <button type="button" class="kp-pill active" style="border:none;" id="lang-bi">中英雙語</button>
           <button type="button" class="kp-pill" style="border:none;" id="lang-zh">香港繁中</button>
@@ -113,15 +123,36 @@
           <span id="lbl-tab-sheet">2. 處方圖表 Sheet</span>
           <span class="kp-badge kp-b-teal tabular-nums" id="sheet-count">0</span>
         </button>
+        <button type="button" class="kp-btn" id="btn-dl-json" title="Export NHS JSON Database">JSON</button>
+        <label class="kp-btn" style="margin:0;">
+          <span id="lbl-load-json">載入 JSON</span>
+          <input type="file" id="file-load-json" accept=".json,application/json" style="display:none;" />
+        </label>
         <button type="button" class="kp-btn" id="btn-dl-self">離線 HTML</button>
       </div>
     </div>
   </header>
 
   <main class="kp-shell">
+    <div id="db-notice" class="kp-notice no-print">
+      <span id="db-notice-text"></span>
+      <button type="button" class="kp-pill" id="db-notice-close" style="padding:2px 8px;">✕</button>
+    </div>
+
     <!-- VIEW 1: SPEC SELECTOR + PIC/AMOUNT GRID -->
     <div id="view-selector">
       <section class="kp-card no-print" style="padding:14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #eef0f7;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span id="lbl-proto" style="font-size:12px; font-weight:700; color:#00288e;">NHS 臨床方案</span>
+            <select id="proto-select" class="kp-input" style="max-width:420px; font-weight:600;"></select>
+          </div>
+          <div id="proto-actions" style="display:none; flex-wrap:wrap; align-items:center; gap:8px;">
+            <a id="proto-src-link" href="#" target="_blank" rel="noopener noreferrer" class="kp-btn" style="color:#00288e;">NHS Source ↗</a>
+            <button type="button" class="kp-btn kp-btn-teal" id="btn-apply-proto"></button>
+          </div>
+        </div>
+
         <div id="region-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid #eef0f7; margin-top:10px; padding-top:10px;">
           <div id="goal-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
@@ -223,235 +254,27 @@
     </div>
   </div>
 
+  <!-- EMBEDDED NHS DATABASE & POSE LIBRARY (Synced by scripts/sync-nhs-db.mjs) -->
+  <script id="nhs-exercise-db" type="application/json">{"version":"2.1.0","updatedAt":"2026-12-07","nameZh":"Kinera × NHS 肌肉骨骼物理治療運動處方資料庫","nameEn":"Kinera × NHS MSK Physiotherapy Exercise Protocol Database","dosageGuidelines":{"painRuleZh":"運動期間痛楚應維持於 VAS 0–5 分（輕微至可接受不適）；若超過 5 分或引發新疼痛，應減慢速度、減少次數或增加組間休息。","painRuleEn":"Keep discomfort within VAS 0–5/10 during exercise; reduce speed, reps, or rest longer if pain exceeds 5/10 or provokes new symptoms.","stretchingZh":"伸展運動：先短暫維持數秒適應，逐步延長至每下維持 20–30 秒，重複 2–3 組，每日 2–3 次。","stretchingEn":"Stretching: build gradually from short holds up to 20–30 seconds × 2–3 sets, 2–3 times daily.","strengtheningZh":"肌力與肌腱負荷：每組 8–15 次，做 2–3 組，按耐受度每數天漸進增加次數或阻力。","strengtheningEn":"Strengthening: 8–15 controlled reps × 2–3 sets; progress repetitions or load every few days as tolerated.","earlyMobilityZh":"急性期首 24–48 小時：在痛楚容許下保持日常活動，清醒時每小時輕柔活動 10–20 秒。","earlyMobilityEn":"First 24–48h early stage: maintain gentle movement within pain limits for 10–20 seconds every waking hour."},"sources":{"nhs-inform-neck":{"id":"nhs-inform-neck","org":"NHS inform","titleZh":"NHS inform：頸椎退化及頸痛運動指南","titleEn":"NHS inform: Exercises for cervical spondylosis","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-cervical-spondylosis"},"nhs-inform-back":{"id":"nhs-inform-back","org":"NHS inform","titleZh":"NHS inform：下背痛舒緩及核心運動","titleEn":"NHS inform: Exercises to help with back pain","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-back-pain/"},"nhs-inform-shoulder":{"id":"nhs-inform-shoulder","org":"NHS inform","titleZh":"NHS inform：肩關節肌肉及關節問題運動","titleEn":"NHS inform: Exercises for shoulder problems","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-shoulder-problems/"},"nhs-inform-elbow":{"id":"nhs-inform-elbow","org":"NHS inform","titleZh":"NHS inform：手肘問題復康運動","titleEn":"NHS inform: Exercises for elbow problems","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-elbow-problems/"},"nhs-inform-tennis-elbow":{"id":"nhs-inform-tennis-elbow","org":"NHS inform","titleZh":"NHS inform：網球肘護理及活動指引","titleEn":"NHS inform: Tennis elbow guidance","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/tennis-elbow/"},"nhs-inform-golfers-elbow":{"id":"nhs-inform-golfers-elbow","org":"NHS inform","titleZh":"NHS inform：高爾夫球肘復康運動","titleEn":"NHS inform: Exercises for golfers elbow","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-golfers-elbow"},"nhs-inform-hand-oa":{"id":"nhs-inform-hand-oa","org":"NHS inform","titleZh":"NHS inform：手腕及手部關節活動運動","titleEn":"NHS inform: Exercises for osteoarthritis of the hand","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/arm-shoulder-and-hand-problems-and-conditions/exercises-for-osteoarthritis-of-the-hand/"},"nhs-inform-gtps":{"id":"nhs-inform-gtps","org":"NHS inform","titleZh":"NHS inform：大轉子疼痛綜合症 (GTPS) 運動","titleEn":"NHS inform: Exercises for greater trochanteric pain syndrome","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/leg-and-foot-problems-and-conditions/exercises-for-greater-trochanteric-pain-syndrome/"},"nhs-inform-thigh":{"id":"nhs-inform-thigh","org":"NHS inform","titleZh":"NHS inform：大腿肌肉及筋腱伸展運動","titleEn":"NHS inform: Exercises for thigh problems","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/leg-and-foot-problems-and-conditions/exercises-for-thigh-problems/"},"nhs-inform-knee":{"id":"nhs-inform-knee","org":"NHS inform","titleZh":"NHS inform：膝關節復康及強化運動","titleEn":"NHS inform: Exercises for knee problems","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/leg-and-foot-problems-and-conditions/exercises-for-knee-problems/"},"nhs-inform-ankle":{"id":"nhs-inform-ankle","org":"NHS inform","titleZh":"NHS inform：小腿及足踝關節問題運動","titleEn":"NHS inform: Exercises for calf and ankle problems","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/leg-and-foot-problems-and-conditions/exercises-for-calf-and-ankle-problems/"},"nhs-inform-foot":{"id":"nhs-inform-foot","org":"NHS inform","titleZh":"NHS inform：足部及足底強化伸展運動","titleEn":"NHS inform: Exercises for foot conditions","url":"https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/leg-and-foot-problems-and-conditions/exercises-for-foot-conditions"},"nhs-uk-strength":{"id":"nhs-uk-strength","org":"NHS.uk Live Well","titleZh":"NHS Live Well：居家肌力訓練運動","titleEn":"NHS Live Well: Strength exercises","url":"https://www.nhs.uk/live-well/exercise/strength-exercises/"},"nhs-uk-flexibility":{"id":"nhs-uk-flexibility","org":"NHS.uk Live Well","titleZh":"NHS Live Well：全身柔韌性及伸展運動","titleEn":"NHS Live Well: Flexibility exercises","url":"https://www.nhs.uk/live-well/exercise/flexibility-exercises/"},"nhs-uk-balance":{"id":"nhs-uk-balance","org":"NHS.uk Live Well","titleZh":"NHS Live Well：防跌及站立平衡訓練","titleEn":"NHS Live Well: Balance exercises","url":"https://www.nhs.uk/live-well/exercise/balance-exercises/"}},"regions":[{"id":"all","zh":"全部部位","en":"All Parts"},{"id":"cervical","zh":"頸部 / 胸椎","en":"Neck & Upper Back"},{"id":"shoulder","zh":"肩關節","en":"Shoulder"},{"id":"lumbar","zh":"腰背部 / 核心","en":"Lumbar & Core"},{"id":"hip","zh":"髖關節","en":"Hip"},{"id":"knee","zh":"膝關節","en":"Knee"},{"id":"ankle","zh":"足踝及小腿","en":"Ankle & Foot"},{"id":"elbow","zh":"手肘及手腕","en":"Elbow & Wrist"}],"goals":[{"id":"all","zh":"全部類別","en":"All Goals"},{"id":"mobility","zh":"伸展及活動","en":"Mobility / Stretch"},{"id":"strength","zh":"肌力訓練","en":"Strength"},{"id":"stability","zh":"穩定控制","en":"Stability"},{"id":"balance","zh":"平衡訓練","en":"Balance"}],"frequencies":{"1x":{"zh":"每日 1 次","en":"1× / day"},"2x":{"zh":"每日 2 次","en":"2× / day"},"3x":{"zh":"每日 3 次","en":"3× / day"},"alt":{"zh":"隔日 1 次","en":"Alt days"},"3wk":{"zh":"每週 3 次","en":"3× / week"}},"sides":{"both":{"zh":"雙側","en":"Both sides"},"affected":{"zh":"患側","en":"Affected side"},"left":{"zh":"左側","en":"Left side"},"right":{"zh":"右側","en":"Right side"},"alt":{"zh":"左右交替","en":"Alternating"}},"protocols":[{"id":"nhs-cervical-spondylosis","code":"NHS-P01","region":"cervical","nameZh":"頸椎退化及頸痛方案","nameEn":"NHS Cervical Spondylosis & Neck Pain","sourceId":"nhs-inform-neck","exerciseIds":["cerv-chin","cerv-rot","cerv-tilt","cerv-flex","shld-er"]},{"id":"nhs-posture-upper-back","code":"NHS-P02","region":"cervical","nameZh":"姿勢及上背伸展方案","nameEn":"NHS Posture & Upper Back Mobility","sourceId":"nhs-uk-flexibility","exerciseIds":["cerv-chin","cerv-chest","cerv-thor","shld-row"]},{"id":"nhs-shoulder-mobility","code":"NHS-P03","region":"shoulder","nameZh":"五十肩及肩關節活動方案","nameEn":"NHS Shoulder Mobility & Frozen Shoulder","sourceId":"nhs-inform-shoulder","exerciseIds":["shld-pend","shld-wand","shld-wall"]},{"id":"nhs-rotator-cuff","code":"NHS-P04","region":"shoulder","nameZh":"肩峰下疼痛及旋轉肌強化","nameEn":"NHS Subacromial & Rotator Cuff Rehab","sourceId":"nhs-inform-shoulder","exerciseIds":["shld-wall","shld-er","shld-side-er","shld-row","shld-push"]},{"id":"nhs-low-back-pain","code":"NHS-P05","region":"lumbar","nameZh":"下背痛及坐骨神經活動方案","nameEn":"NHS Low Back Pain & Sciatica Mobility","sourceId":"nhs-inform-back","exerciseIds":["lumb-tilt","lumb-roll","lumb-k2c","lumb-dk2c","lumb-cat","lumb-mck"]},{"id":"nhs-lumbar-core","code":"NHS-P06","region":"lumbar","nameZh":"腰椎核心穩定控制方案","nameEn":"NHS Lumbar Core Stability","sourceId":"nhs-inform-back","exerciseIds":["lumb-tilt","lumb-bird","lumb-bug","lumb-plank","hip-bridge"]},{"id":"nhs-hip-gtps","code":"NHS-P07","region":"hip","nameZh":"大轉子疼痛綜合症 (GTPS) 及外側髖痛","nameEn":"NHS Lateral Hip Pain (GTPS)","sourceId":"nhs-inform-gtps","exerciseIds":["hip-bridge","hip-abd","ankl-stepup","hip-clam"]},{"id":"nhs-hip-thigh-mobility","code":"NHS-P08","region":"hip","nameZh":"髖關節及大腿伸展強化方案","nameEn":"NHS Hip & Thigh Flexibility / Strength","sourceId":"nhs-inform-thigh","exerciseIds":["hip-flex","hip-ham","hip-stand-abd","hip-bridge","hip-rdl"]},{"id":"nhs-knee-rehab","code":"NHS-P09","region":"knee","nameZh":"膝關節退化及早期復康方案","nameEn":"NHS Knee Pain & Early Knee OA","sourceId":"nhs-inform-knee","exerciseIds":["knee-slide","knee-sq","knee-slr","knee-saq"]},{"id":"nhs-lower-limb-strength","code":"NHS-P10","region":"knee","nameZh":"下肢功能肌力訓練方案","nameEn":"NHS Functional Knee & Quad Strength","sourceId":"nhs-uk-strength","exerciseIds":["knee-sts","knee-mini","knee-step","knee-split","knee-wsit"]},{"id":"nhs-calf-ankle","code":"NHS-P11","region":"ankle","nameZh":"小腿及足踝扭傷復康方案","nameEn":"NHS Calf & Ankle Rehab","sourceId":"nhs-inform-ankle","exerciseIds":["ankl-pump","ankl-gastroc","ankl-sit-calf","ankl-calf","ankl-bal"]},{"id":"nhs-foot-plantar","code":"NHS-P12","region":"ankle","nameZh":"足底筋膜炎及足部強化方案","nameEn":"NHS Foot Conditions & Plantar Heel","sourceId":"nhs-inform-foot","exerciseIds":["ankl-gastroc","ankl-soleus","ankl-sit-calf","ankl-calf"]},{"id":"nhs-falls-balance","code":"NHS-P13","region":"ankle","nameZh":"長者防跌及平衡訓練方案","nameEn":"NHS Balance & Falls Prevention","sourceId":"nhs-uk-balance","exerciseIds":["ankl-bal","ankl-tandem","ankl-stepup","hip-stand-abd","knee-sts"]},{"id":"nhs-elbow-wrist","code":"NHS-P14","region":"elbow","nameZh":"網球肘、高爾夫球肘及手腕方案","nameEn":"NHS Tennis / Golfer's Elbow & Wrist","sourceId":"nhs-inform-elbow","exerciseIds":["elbw-bicep","elbw-ext-ecc","elbw-flex-ecc","elbw-ext-str","elbw-flex-str","elbw-sup-pro"]}],"exercises":[{"id":"cerv-chin","code":"CERV-01","region":"cervical","goal":"stability","pose":"chin-tuck","nameZh":"收下巴運動 (仰臥/坐姿)","nameEn":"Cervical Chin Tuck","sets":3,"reps":10,"holdSec":5,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-neck","protocolIds":["nhs-cervical-spondylosis","nhs-posture-upper-back"]},{"id":"cerv-tilt","code":"CERV-02","region":"cervical","goal":"mobility","pose":"neck-tilt","nameZh":"頸部側屈伸展 (上斜方肌)","nameEn":"Lateral Neck Tilt Stretch","sets":2,"reps":3,"holdSec":20,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-neck","protocolIds":["nhs-cervical-spondylosis"]},{"id":"cerv-rot","code":"CERV-03","region":"cervical","goal":"mobility","pose":"neck-rot","nameZh":"頸椎左右轉動活動","nameEn":"Cervical Rotation Mobility","sets":2,"reps":10,"holdSec":5,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-neck","protocolIds":["nhs-cervical-spondylosis"]},{"id":"cerv-thor","code":"CERV-04","region":"cervical","goal":"mobility","pose":"thoracic-roller","nameZh":"胸椎泡沫軸伸展","nameEn":"Thoracic Roller Extension","sets":2,"reps":10,"holdSec":3,"freqKey":"1x","sideKey":"both","sourceId":"nhs-uk-flexibility","protocolIds":["nhs-posture-upper-back"]},{"id":"cerv-flex","code":"CERV-05","region":"cervical","goal":"mobility","pose":"neck-flex","nameZh":"頸椎前屈低頭活動","nameEn":"Cervical Flexion Mobility","sets":2,"reps":8,"holdSec":2,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-neck","protocolIds":["nhs-cervical-spondylosis"]},{"id":"cerv-chest","code":"CERV-06","region":"cervical","goal":"mobility","pose":"chest-stretch","nameZh":"坐姿擴胸姿勢伸展","nameEn":"Seated Posture Chest Stretch","sets":2,"reps":3,"holdSec":20,"freqKey":"2x","sideKey":"both","sourceId":"nhs-uk-flexibility","protocolIds":["nhs-posture-upper-back"]},{"id":"shld-er","code":"SHLD-01","region":"shoulder","goal":"strength","pose":"band-er","nameZh":"屈肘肩關節外旋 (彈力帶)","nameEn":"Shoulder External Rotation (90°)","sets":3,"reps":12,"holdSec":2,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-neck","protocolIds":["nhs-cervical-spondylosis","nhs-rotator-cuff"]},{"id":"shld-wall","code":"SHLD-02","region":"shoulder","goal":"mobility","pose":"wall-slide","nameZh":"貼牆手臂上滑","nameEn":"Shoulder Wall Slides","sets":3,"reps":10,"holdSec":2,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-shoulder","protocolIds":["nhs-shoulder-mobility","nhs-rotator-cuff"]},{"id":"shld-row","code":"SHLD-03","region":"shoulder","goal":"strength","pose":"scap-row","nameZh":"彈力帶肩胛後收划船","nameEn":"Scapular Band Row","sets":3,"reps":12,"holdSec":3,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-shoulder","protocolIds":["nhs-posture-upper-back","nhs-rotator-cuff"]},{"id":"shld-pend","code":"SHLD-04","region":"shoulder","goal":"mobility","pose":"pendulum","nameZh":"鐘擺運動 (前後/左右/畫圈)","nameEn":"Pendulum Arm Swings & Circles","sets":2,"reps":15,"holdSec":0,"freqKey":"3x","sideKey":"affected","sourceId":"nhs-inform-shoulder","protocolIds":["nhs-shoulder-mobility"]},{"id":"shld-push","code":"SHLD-05","region":"shoulder","goal":"stability","pose":"wall-pushup","nameZh":"靠牆掌上壓 (前鋸肌穩定)","nameEn":"Wall Press-Up Plus","sets":3,"reps":10,"holdSec":2,"freqKey":"1x","sideKey":"both","sourceId":"nhs-uk-strength","protocolIds":["nhs-rotator-cuff"]},{"id":"shld-wand","code":"SHLD-06","region":"shoulder","goal":"mobility","pose":"wand-flex","nameZh":"仰臥輔助舉手過頭伸展","nameEn":"Supine Overhead Shoulder Flexion","sets":2,"reps":10,"holdSec":5,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-shoulder","protocolIds":["nhs-shoulder-mobility"]},{"id":"shld-side-er","code":"SHLD-07","region":"shoulder","goal":"strength","pose":"side-lying-er","nameZh":"側臥肩外旋肌力 (輕啞鈴)","nameEn":"Side-Lying External Rotation w/ Weight","sets":3,"reps":12,"holdSec":2,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-shoulder","protocolIds":["nhs-rotator-cuff"]},{"id":"lumb-bird","code":"LUMB-01","region":"lumbar","goal":"stability","pose":"bird-dog","nameZh":"鳥狗式對側手腳延伸","nameEn":"Bird-Dog Core Hold","sets":3,"reps":10,"holdSec":6,"freqKey":"1x","sideKey":"alt","sourceId":"nhs-inform-back","protocolIds":["nhs-lumbar-core"]},{"id":"lumb-bug","code":"LUMB-02","region":"lumbar","goal":"stability","pose":"dead-bug","nameZh":"仰臥死蟲式核心控制","nameEn":"Dead Bug Core Control","sets":2,"reps":8,"holdSec":3,"freqKey":"1x","sideKey":"alt","sourceId":"nhs-inform-back","protocolIds":["nhs-lumbar-core"]},{"id":"lumb-cat","code":"LUMB-03","region":"lumbar","goal":"mobility","pose":"cat-cow","nameZh":"貓牛式背脊活動 (四點跪)","nameEn":"Cat-Cow Spinal Mobility","sets":2,"reps":10,"holdSec":3,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain"]},{"id":"lumb-plank","code":"LUMB-04","region":"lumbar","goal":"stability","pose":"side-plank","nameZh":"改良側平板核心支撐","nameEn":"Modified Side Plank Hold","sets":3,"reps":5,"holdSec":10,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-lumbar-core"]},{"id":"lumb-mck","code":"LUMB-05","region":"lumbar","goal":"mobility","pose":"prone-pressup","nameZh":"俯臥撐腰伸展 (McKenzie)","nameEn":"Prone Press-Up Extension","sets":2,"reps":10,"holdSec":3,"freqKey":"3x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain"]},{"id":"lumb-k2c","code":"LUMB-06","region":"lumbar","goal":"mobility","pose":"knee-to-chest","nameZh":"仰臥單膝抱胸拉腰","nameEn":"Single Knee-to-Chest Stretch","sets":2,"reps":3,"holdSec":20,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain"]},{"id":"lumb-tilt","code":"LUMB-07","region":"lumbar","goal":"mobility","pose":"pelvic-tilt","nameZh":"仰臥骨盆前後傾運動","nameEn":"Supine Pelvic Tilt","sets":2,"reps":10,"holdSec":2,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain","nhs-lumbar-core"]},{"id":"lumb-roll","code":"LUMB-08","region":"lumbar","goal":"mobility","pose":"knee-rolls","nameZh":"仰臥左右擺膝鬆腰","nameEn":"Lumbar Knee Rolls","sets":2,"reps":10,"holdSec":3,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain"]},{"id":"lumb-dk2c","code":"LUMB-09","region":"lumbar","goal":"mobility","pose":"double-knee-hug","nameZh":"仰臥雙膝抱胸伸展","nameEn":"Double Knee-to-Chest Hug","sets":2,"reps":3,"holdSec":20,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-back","protocolIds":["nhs-low-back-pain"]},{"id":"hip-bridge","code":"HIP-01","region":"hip","goal":"strength","pose":"glute-bridge","nameZh":"仰臥雙腿臀橋運動","nameEn":"Supine Glute Bridging","sets":3,"reps":12,"holdSec":4,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-gtps","protocolIds":["nhs-lumbar-core","nhs-hip-gtps","nhs-hip-thigh-mobility"]},{"id":"hip-clam","code":"HIP-02","region":"hip","goal":"strength","pose":"clamshell","nameZh":"側臥屈膝蚌式開合","nameEn":"Side-Lying Clamshell","sets":3,"reps":15,"holdSec":2,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-gtps","protocolIds":["nhs-hip-gtps"]},{"id":"hip-flex","code":"HIP-03","region":"hip","goal":"mobility","pose":"hip-flexor","nameZh":"單膝跪髖屈肌伸展","nameEn":"Half-Kneeling Hip Flexor Stretch","sets":2,"reps":3,"holdSec":30,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-thigh","protocolIds":["nhs-hip-thigh-mobility"]},{"id":"hip-rdl","code":"HIP-04","region":"hip","goal":"strength","pose":"standing-rdl","nameZh":"單腳羅馬尼亞硬舉","nameEn":"Single-Leg RDL Hinge","sets":3,"reps":8,"holdSec":3,"freqKey":"3wk","sideKey":"both","sourceId":"nhs-inform-thigh","protocolIds":["nhs-hip-thigh-mobility"]},{"id":"hip-abd","code":"HIP-05","region":"hip","goal":"strength","pose":"side-leg-lift","nameZh":"側臥枕頭直腿側抬 (GTPS)","nameEn":"Side-Lying Leg Lift w/ Pillow","sets":3,"reps":12,"holdSec":3,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-gtps","protocolIds":["nhs-hip-gtps"]},{"id":"hip-stand-abd","code":"HIP-06","region":"hip","goal":"strength","pose":"standing-abd","nameZh":"扶椅站立側踢腿外展","nameEn":"Standing Sideways Leg Lift","sets":3,"reps":10,"holdSec":2,"freqKey":"3wk","sideKey":"both","sourceId":"nhs-uk-strength","protocolIds":["nhs-hip-thigh-mobility","nhs-falls-balance"]},{"id":"hip-ham","code":"HIP-07","region":"hip","goal":"mobility","pose":"hamstring-stretch","nameZh":"仰臥抱膝後拉膕繩肌伸展","nameEn":"Supine Hamstring Stretch","sets":2,"reps":3,"holdSec":20,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-thigh","protocolIds":["nhs-hip-thigh-mobility"]},{"id":"knee-slide","code":"KNEE-01","region":"knee","goal":"mobility","pose":"heel-slide","nameZh":"仰臥屈膝滑腳跟活動","nameEn":"Lying Knee Bend (Heel Slide)","sets":2,"reps":10,"holdSec":2,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-knee","protocolIds":["nhs-knee-rehab"]},{"id":"knee-sq","code":"KNEE-02","region":"knee","goal":"strength","pose":"static-quad","nameZh":"捲毛巾壓膝股四頭肌等長收縮","nameEn":"Static Quad & Inner-Range Lift","sets":3,"reps":10,"holdSec":10,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-knee","protocolIds":["nhs-knee-rehab"]},{"id":"knee-slr","code":"KNEE-03","region":"knee","goal":"strength","pose":"supine-slr","nameZh":"仰臥直腿抬高訓練","nameEn":"Lying Straight Leg Raise","sets":3,"reps":10,"holdSec":5,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-knee","protocolIds":["nhs-knee-rehab"]},{"id":"knee-saq","code":"KNEE-04","region":"knee","goal":"strength","pose":"seated-knee-ext","nameZh":"坐姿伸直膝蓋訓練","nameEn":"Seated Knee Extension","sets":3,"reps":12,"holdSec":5,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-knee","protocolIds":["nhs-knee-rehab"]},{"id":"knee-sts","code":"KNEE-05","region":"knee","goal":"strength","pose":"sit-to-stand","nameZh":"無扶手坐站起身訓練","nameEn":"Chair Sit-to-Stand","sets":3,"reps":8,"holdSec":0,"freqKey":"3wk","sideKey":"both","sourceId":"nhs-uk-strength","protocolIds":["nhs-lower-limb-strength","nhs-falls-balance"]},{"id":"knee-mini","code":"KNEE-06","region":"knee","goal":"strength","pose":"mini-squat","nameZh":"扶椅微蹲膝蓋對準訓練","nameEn":"Supported Mini-Squats","sets":3,"reps":10,"holdSec":2,"freqKey":"3wk","sideKey":"both","sourceId":"nhs-uk-strength","protocolIds":["nhs-lower-limb-strength"]},{"id":"knee-step","code":"KNEE-07","region":"knee","goal":"strength","pose":"step-down","nameZh":"梯級控制落級訓練","nameEn":"Controlled Lateral Step-Down","sets":3,"reps":10,"holdSec":3,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-gtps","protocolIds":["nhs-lower-limb-strength"]},{"id":"knee-split","code":"KNEE-08","region":"knee","goal":"strength","pose":"split-squat","nameZh":"前後分腿蹲訓練","nameEn":"Forward Split Squat","sets":3,"reps":10,"holdSec":2,"freqKey":"3wk","sideKey":"both","sourceId":"nhs-uk-strength","protocolIds":["nhs-lower-limb-strength"]},{"id":"knee-wsit","code":"KNEE-09","region":"knee","goal":"strength","pose":"wall-sit","nameZh":"靠牆無影凳等長訓練","nameEn":"Wall Sit Isometric Hold","sets":3,"reps":4,"holdSec":30,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-knee","protocolIds":["nhs-lower-limb-strength"]},{"id":"ankl-pump","code":"ANKL-01","region":"ankle","goal":"mobility","pose":"ankle-pump","nameZh":"坐姿足踝上下泵動活動","nameEn":"Ankle Pumps (Dorsi / Plantar)","sets":2,"reps":15,"holdSec":2,"freqKey":"3x","sideKey":"affected","sourceId":"nhs-inform-ankle","protocolIds":["nhs-calf-ankle"]},{"id":"ankl-gastroc","code":"ANKL-02","region":"ankle","goal":"mobility","pose":"wall-calf-stretch","nameZh":"直膝靠牆腓腸肌伸展","nameEn":"Wall Calf Stretch (Gastrocnemius)","sets":2,"reps":3,"holdSec":30,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-foot","protocolIds":["nhs-calf-ankle","nhs-foot-plantar"]},{"id":"ankl-soleus","code":"ANKL-03","region":"ankle","goal":"mobility","pose":"bent-calf-stretch","nameZh":"屈膝靠牆比目魚肌伸展","nameEn":"Bent-Knee Calf Stretch (Soleus)","sets":2,"reps":3,"holdSec":30,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-foot","protocolIds":["nhs-foot-plantar"]},{"id":"ankl-sit-calf","code":"ANKL-04","region":"ankle","goal":"strength","pose":"seated-heel-raise","nameZh":"坐姿踮腳提踵訓練","nameEn":"Seated Heel Raise","sets":3,"reps":15,"holdSec":2,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-foot","protocolIds":["nhs-calf-ankle","nhs-foot-plantar"]},{"id":"ankl-calf","code":"ANKL-05","region":"ankle","goal":"strength","pose":"calf-raise","nameZh":"扶牆雙腳/單腳提踵","nameEn":"Standing Double/Single Calf Raise","sets":3,"reps":15,"holdSec":2,"freqKey":"1x","sideKey":"both","sourceId":"nhs-inform-ankle","protocolIds":["nhs-calf-ankle","nhs-foot-plantar"]},{"id":"ankl-bal","code":"ANKL-06","region":"ankle","goal":"balance","pose":"sl-balance","nameZh":"單腳站立平衡訓練","nameEn":"Single-Leg Balance Stand","sets":3,"reps":3,"holdSec":10,"freqKey":"2x","sideKey":"both","sourceId":"nhs-uk-balance","protocolIds":["nhs-calf-ankle","nhs-falls-balance"]},{"id":"ankl-tandem","code":"ANKL-07","region":"ankle","goal":"balance","pose":"tandem-walk","nameZh":"腳跟貼腳尖直線步行","nameEn":"Heel-to-Toe Tandem Walk","sets":3,"reps":10,"holdSec":0,"freqKey":"1x","sideKey":"both","sourceId":"nhs-uk-balance","protocolIds":["nhs-falls-balance"]},{"id":"ankl-stepup","code":"ANKL-08","region":"ankle","goal":"balance","pose":"step-up","nameZh":"穩步登級及盆骨控制 (GTPS)","nameEn":"Step-Up Stability Control","sets":3,"reps":10,"holdSec":2,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-gtps","protocolIds":["nhs-hip-gtps","nhs-falls-balance"]},{"id":"elbw-bicep","code":"ELBW-01","region":"elbow","goal":"strength","pose":"biceps-curl","nameZh":"手肘屈伸活動及二頭肌彎舉","nameEn":"Elbow Bend / Biceps Curl","sets":3,"reps":10,"holdSec":2,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-elbow","protocolIds":["nhs-elbow-wrist"]},{"id":"elbw-ext-ecc","code":"ELBW-02","region":"elbow","goal":"strength","pose":"wrist-curl","nameZh":"伸腕肌離心負重 (網球肘)","nameEn":"Eccentric Wrist Extension (Tennis Elbow)","sets":3,"reps":12,"holdSec":4,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-tennis-elbow","protocolIds":["nhs-elbow-wrist"]},{"id":"elbw-flex-ecc","code":"ELBW-03","region":"elbow","goal":"strength","pose":"wrist-curl","nameZh":"屈腕肌離心負重 (高爾夫球肘)","nameEn":"Eccentric Wrist Flexion (Golfer's Elbow)","sets":3,"reps":12,"holdSec":4,"freqKey":"1x","sideKey":"affected","sourceId":"nhs-inform-golfers-elbow","protocolIds":["nhs-elbow-wrist"]},{"id":"elbw-ext-str","code":"ELBW-04","region":"elbow","goal":"mobility","pose":"wrist-stretch","nameZh":"前臂伸腕肌群伸展","nameEn":"Wrist Extensor Stretch","sets":2,"reps":3,"holdSec":25,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-elbow","protocolIds":["nhs-elbow-wrist"]},{"id":"elbw-flex-str","code":"ELBW-05","region":"elbow","goal":"mobility","pose":"wrist-stretch","nameZh":"前臂屈腕肌群伸展","nameEn":"Wrist Flexor Stretch","sets":2,"reps":3,"holdSec":25,"freqKey":"2x","sideKey":"both","sourceId":"nhs-inform-golfers-elbow","protocolIds":["nhs-elbow-wrist"]},{"id":"elbw-sup-pro","code":"ELBW-06","region":"elbow","goal":"mobility","pose":"forearm-rot","nameZh":"前臂掌心翻上翻下旋轉","nameEn":"Forearm Pronation & Supination","sets":2,"reps":10,"holdSec":2,"freqKey":"2x","sideKey":"affected","sourceId":"nhs-inform-hand-oa","protocolIds":["nhs-elbow-wrist"]}]}</script>
+  <script id="nhs-pose-db" type="application/json">{"chin-tuck":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[88,22],"face":"r","armF":[[76,43],[78,59],[94,64]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[78,59],[94,64]],"arrow":"M103,22 L90,22"}},"neck-tilt":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[78,22],"face":"f","armB":[[66,42],[62,62],[64,74]],"armF":[[88,42],[92,60],[88,72]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[66,24],"face":"f","armB":[[66,42],[62,62],[64,74]],"armF":[[88,42],[92,30],[74,18]],"arrow":"M82,14 Q68,12 60,20"}},"neck-rot":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"f","armF":[[78,43],[80,60],[95,65]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"l","armF":[[78,43],[80,60],[95,65]],"arrow":"M90,15 Q76,10 62,16"}},"neck-flex":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[78,59],[94,64]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[85,29],"face":"d","armF":[[76,43],[78,59],[94,64]],"arrow":"M86,14 Q96,20 94,32"}},"chest-stretch":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armB":[[74,42],[92,46],[108,46]],"armF":[[78,42],[94,48],[110,48]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[74,21],"face":"r","spineCtrl":[80,54],"armB":[[74,42],[60,46],[46,48]],"armF":[[78,42],[62,50],[46,52]],"arrow":"M96,36 L54,36"}},"thoracic-roller":{"start":{"head":[48,70],"face":"u","sh":[64,74],"hip":[104,88],"armF":[[64,74],[52,60],[46,66]],"legF":[[104,88],[126,68],[138,98],[146,98]],"prop":"roller"},"end":{"head":[42,86],"face":"u","sh":[64,76],"hip":[104,88],"spineCtrl":[82,72],"armF":[[64,76],[50,70],[40,82]],"legF":[[104,88],[126,68],[138,98],[146,98]],"prop":"roller","arrow":"M52,64 Q40,72 38,82"}},"band-er":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armB":[[82,41],[80,56],[82,66]],"armF":[[86,41],[86,57],[104,57]],"prop":"band-r"},"end":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armB":[[82,41],[80,56],[82,66]],"armF":[[86,41],[86,57],[118,46]],"prop":"band-r","arrow":"M106,62 Q122,56 122,44"}},"side-lying-er":{"start":{"head":[42,76],"face":"f","sh":[56,80],"hip":[98,82],"armB":[[54,82],[42,92],[56,94]],"armF":[[58,76],[72,82],[74,95]],"legB":[[98,82],[122,86],[140,94]],"legF":[[98,80],[122,84],[140,92]],"prop":"mat"},"end":{"head":[42,76],"face":"f","sh":[56,80],"hip":[98,82],"armB":[[54,82],[42,92],[56,94]],"armF":[[58,76],[72,82],[74,56]],"legB":[[98,82],[122,86],[140,94]],"legF":[[98,80],[122,84],[140,92]],"prop":"mat","arrow":"M84,90 Q88,70 80,54"}},"wall-slide":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[86,21],"face":"r","armF":[[86,40],[108,48],[116,30]],"prop":"wall"},"end":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[86,21],"face":"r","armF":[[86,40],[110,26],[116,12]],"prop":"wall","arrow":"M128,44 L128,16"}},"scap-row":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armF":[[86,40],[106,41],[124,42]],"prop":"band-r"},"end":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armF":[[86,40],[66,50],[88,50]],"prop":"band-r","arrow":"M112,34 L76,34"}},"pendulum":{"start":{"head":[98,38],"face":"d","sh":[88,44],"hip":[58,56],"armB":[[88,44],[106,50],[118,56]],"armF":[[88,46],[88,66],[88,86]],"legF":[[58,56],[56,78],[56,100],[64,100]],"prop":"table"},"end":{"head":[98,38],"face":"d","sh":[88,44],"hip":[58,56],"armB":[[88,44],[106,50],[118,56]],"armF":[[88,46],[96,65],[104,83]],"legF":[[58,56],[56,78],[56,100],[64,100]],"prop":"table","arrow":"M76,84 Q88,92 102,84"}},"wall-pushup":{"start":{"head":[78,22],"face":"r","sh":[74,39],"hip":[66,68],"armF":[[76,41],[96,41],[116,41]],"legF":[[66,68],[62,85],[58,101],[66,101]],"prop":"wall"},"end":{"head":[92,24],"face":"r","sh":[88,40],"hip":[74,68],"armF":[[88,42],[104,48],[116,41]],"legF":[[74,68],[66,85],[58,101],[66,101]],"prop":"wall","arrow":"M72,32 L92,32"}},"wand-flex":{"start":{"head":[40,84],"face":"u","sh":[56,88],"hip":[102,88],"armF":[[56,86],[76,86],[96,86]],"legF":[[102,88],[122,68],[136,98],[144,98]],"prop":"wand"},"end":{"head":[40,84],"face":"u","sh":[56,88],"hip":[102,88],"armF":[[56,86],[42,66],[30,50]],"legF":[[102,88],[122,68],[136,98],[144,98]],"prop":"wand","arrow":"M86,74 Q58,42 36,48"}},"pelvic-tilt":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"spineCtrl":[77,78],"armF":[[54,88],[76,94],[96,94]],"legF":[[100,88],[118,60],[132,97],[140,97]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,90],"spineCtrl":[77,92],"armF":[[54,88],[76,94],[96,94]],"legF":[[100,90],[118,60],[132,97],[140,97]],"prop":"mat","arrow":"M78,66 L78,82"}},"knee-rolls":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[66,95],[84,96]],"legB":[[100,88],[116,58],[130,97],[138,97]],"legF":[[100,88],[120,60],[134,97],[142,97]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[66,95],[84,96]],"legB":[[100,88],[124,74],[136,97],[144,97]],"legF":[[100,88],[128,78],[140,98],[148,98]],"prop":"mat","arrow":"M112,48 Q130,52 134,68"}},"double-knee-hug":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armF":[[54,86],[72,90],[90,90]],"legB":[[102,88],[116,62],[130,96],[138,96]],"legF":[[102,88],[120,64],[134,97],[142,97]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[98,84],"spineCtrl":[76,92],"armF":[[54,86],[70,66],[84,56]],"legB":[[98,84],[78,56],[100,66]],"legF":[[98,84],[82,58],[104,68]],"prop":"mat","arrow":"M110,56 Q92,46 78,52"}},"bird-dog":{"start":{"head":[44,44],"face":"d","sh":[58,54],"hip":[108,54],"armB":[[60,54],[60,76],[60,98]],"armF":[[56,54],[56,76],[56,98]],"legB":[[110,54],[110,78],[110,98],[122,98]],"legF":[[106,54],[106,78],[106,98],[118,98]],"prop":"mat"},"end":{"head":[44,44],"face":"d","sh":[58,54],"hip":[108,54],"armB":[[60,54],[60,76],[60,98]],"armF":[[56,54],[38,49],[20,46]],"legB":[[110,54],[110,78],[110,98],[122,98]],"legF":[[108,54],[132,50],[156,48],[158,41]],"prop":"mat","arrow":"M34,38 L18,38 M142,40 L158,40"}},"dead-bug":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armB":[[56,86],[56,68],[56,50]],"armF":[[54,86],[54,68],[54,50]],"legB":[[102,86],[104,62],[132,62]],"legF":[[100,86],[100,60],[128,60]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armB":[[56,86],[56,68],[56,50]],"armF":[[54,86],[36,82],[20,80]],"legB":[[102,86],[104,62],[132,62]],"legF":[[102,86],[126,83],[150,82],[152,75]],"prop":"mat","arrow":"M44,62 Q28,66 22,74 M134,68 Q146,72 150,78"}},"cat-cow":{"start":{"head":[44,42],"face":"r","sh":[58,54],"hip":[108,54],"spineCtrl":[84,66],"armF":[[58,54],[58,76],[58,98]],"legF":[[108,54],[108,78],[108,98],[120,98]],"prop":"mat"},"end":{"head":[46,60],"face":"d","sh":[58,54],"hip":[108,54],"spineCtrl":[84,30],"armF":[[58,54],[58,76],[58,98]],"legF":[[108,54],[108,78],[108,98],[120,98]],"prop":"mat","arrow":"M84,38 L84,22"}},"curl-up":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[76,94],[96,93]],"legB":[[100,88],[126,92],[150,95],[152,88]],"legF":[[100,88],[116,62],[130,97],[138,97]],"prop":"mat"},"end":{"head":[46,68],"face":"r","sh":[60,74],"hip":[100,88],"armF":[[60,74],[76,94],[96,93]],"legB":[[100,88],[126,92],[150,95],[152,88]],"legF":[[100,88],[116,62],[130,97],[138,97]],"prop":"mat","arrow":"M42,74 Q44,62 52,58"}},"side-plank":{"start":{"head":[46,66],"face":"f","sh":[60,72],"hip":[102,86],"armF":[[60,72],[58,95],[76,95]],"legF":[[102,86],[132,84],[118,96]],"prop":"mat"},"end":{"head":[48,50],"face":"f","sh":[60,58],"hip":[104,68],"armF":[[60,58],[58,95],[76,95]],"legF":[[104,68],[136,80],[118,96]],"prop":"mat","arrow":"M102,60 L102,44"}},"prone-pressup":{"start":{"head":[132,82],"face":"d","sh":[116,88],"hip":[66,90],"armF":[[116,88],[108,96],[128,96]],"legF":[[66,90],[42,92],[20,94],[18,99]],"prop":"mat"},"end":{"head":[128,42],"face":"r","sh":[116,52],"hip":[66,88],"spineCtrl":[94,78],"armF":[[116,52],[116,74],[118,96]],"legF":[[66,88],[42,91],[20,94],[18,99]],"prop":"mat","arrow":"M122,68 L122,48"}},"knee-to-chest":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armF":[[54,86],[72,90],[88,90]],"legB":[[102,88],[128,92],[150,95]],"legF":[[102,88],[118,64],[132,96],[139,96]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armF":[[54,86],[70,68],[86,56]],"legB":[[102,88],[128,92],[150,95]],"legF":[[102,88],[82,56],[104,68]],"prop":"mat","arrow":"M106,56 Q90,48 78,54"}},"glute-bridge":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[76,94],[96,94]],"legF":[[100,88],[118,60],[132,97],[140,97]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[98,62],"armF":[[54,88],[76,94],[96,94]],"legF":[[98,62],[120,60],[132,97],[140,97]],"prop":"mat","arrow":"M98,54 L98,36"}},"clamshell":{"start":{"head":[42,76],"face":"f","sh":[56,80],"hip":[98,82],"armF":[[56,80],[42,68],[46,76]],"legB":[[98,82],[124,83],[108,95]],"legF":[[98,80],[124,81],[108,94]],"prop":"mat"},"end":{"head":[42,76],"face":"f","sh":[56,80],"hip":[98,82],"armF":[[56,80],[42,68],[46,76]],"legB":[[98,82],[124,83],[108,95]],"legF":[[98,80],[118,56],[108,94]],"prop":"mat","arrow":"M126,74 Q128,58 116,52"}},"side-leg-lift":{"start":{"head":[38,76],"face":"f","sh":[54,80],"hip":[96,82],"armF":[[54,80],[42,68],[46,76]],"legB":[[96,84],[120,86],[108,96]],"legF":[[96,80],[124,81],[150,82],[152,75]],"prop":"mat"},"end":{"head":[38,76],"face":"f","sh":[54,80],"hip":[96,82],"armF":[[54,80],[42,68],[46,76]],"legB":[[96,84],[120,86],[108,96]],"legF":[[96,80],[122,64],[146,48],[144,41]],"prop":"mat","arrow":"M146,74 Q152,58 148,44"}},"standing-abd":{"start":{"head":[104,21],"face":"f","sh":[104,38],"hip":[104,65],"armB":[[98,40],[92,52],[86,68]],"armF":[[110,40],[114,56],[112,70]],"legB":[[100,65],[100,84],[100,102],[94,102]],"legF":[[108,65],[108,84],[108,102],[114,102]],"prop":"chair"},"end":{"head":[104,21],"face":"f","sh":[104,38],"hip":[104,65],"armB":[[98,40],[92,52],[86,68]],"armF":[[110,40],[114,56],[112,70]],"legB":[[100,65],[100,84],[100,102],[94,102]],"legF":[[108,65],[124,78],[140,90],[146,86]],"prop":"chair","arrow":"M118,96 Q134,94 142,82"}},"hamstring-stretch":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armF":[[54,86],[72,88],[88,88]],"legB":[[102,88],[128,92],[152,95],[154,88]],"legF":[[102,88],[118,64],[132,97],[140,97]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[102,88],"armF":[[54,86],[74,70],[92,62]],"legB":[[102,88],[128,92],[152,95],[154,88]],"legF":[[102,88],[94,58],[88,28],[80,30]],"prop":"mat","arrow":"M114,48 Q102,32 92,26"}},"hip-flexor":{"start":{"head":[78,22],"face":"r","sh":[78,38],"hip":[78,64],"armF":[[78,41],[82,54],[78,62]],"legB":[[78,64],[74,96],[56,96]],"legF":[[78,64],[106,66],[106,98],[114,98]],"prop":"mat"},"end":{"head":[92,22],"face":"r","sh":[92,38],"hip":[92,64],"armF":[[92,41],[96,54],[92,62]],"legB":[[92,64],[72,96],[54,96]],"legF":[[92,64],[116,65],[116,98],[124,98]],"prop":"mat","arrow":"M78,48 L96,48"}},"standing-rdl":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armF":[[84,41],[86,58],[88,72]]},"end":{"head":[128,46],"face":"d","sh":[116,52],"hip":[78,60],"armF":[[116,52],[114,70],[112,86]],"legB":[[78,60],[56,58],[34,56]],"legF":[[78,60],[80,81],[80,102],[88,102]],"arrow":"M98,28 Q120,30 128,42"}},"heel-slide":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[74,94],[92,94]],"legB":[[100,88],[126,92],[152,96],[154,89]],"legF":[[100,88],[126,91],[152,96],[155,89]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[74,94],[92,94]],"legB":[[100,88],[126,92],[152,96],[154,89]],"legF":[[100,88],[116,58],[128,96],[136,96]],"prop":"mat","arrow":"M154,82 L132,82"}},"static-quad":{"start":{"head":[28,54],"face":"r","sh":[34,68],"hip":[50,88],"armF":[[34,70],[30,86],[26,96]],"legB":[[50,88],[66,64],[76,96]],"legF":[[52,88],[80,78],[112,96],[116,89]],"prop":"roller"},"end":{"head":[28,54],"face":"r","sh":[34,68],"hip":[50,88],"armF":[[34,70],[30,86],[26,96]],"legB":[[50,88],[66,64],[76,96]],"legF":[[52,88],[80,83],[116,82],[118,74]],"prop":"roller","arrow":"M80,62 L80,76 M124,94 L124,78"}},"supine-slr":{"start":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[74,94],[92,94]],"legB":[[100,88],[116,62],[130,97],[138,97]],"legF":[[100,88],[126,92],[152,96],[154,89]],"prop":"mat"},"end":{"head":[38,84],"face":"u","sh":[54,88],"hip":[100,88],"armF":[[54,88],[74,94],[92,94]],"legB":[[100,88],[116,62],[130,97],[138,97]],"legF":[[100,88],[124,70],[148,52],[146,44]],"prop":"mat","arrow":"M152,84 Q156,66 152,50"}},"sit-to-stand":{"start":{"head":[82,24],"face":"r","sh":[80,41],"hip":[76,68],"armF":[[80,44],[94,56],[104,58]],"legB":[[76,68],[98,69],[96,98],[103,98]],"legF":[[78,68],[102,70],[100,99],[107,99]],"prop":"chair"},"end":{"head":[100,18],"face":"r","sh":[100,35],"hip":[100,62],"armF":[[100,39],[108,52],[114,56]],"legB":[[98,62],[98,82],[98,100],[105,100]],"legF":[[102,62],[102,82],[102,101],[109,101]],"prop":"chair","arrow":"M78,52 Q86,30 94,24"}},"mini-squat":{"start":{"head":[36,21],"face":"r","sh":[36,38],"hip":[36,65],"armF":[[38,40],[48,44],[58,40]],"legB":[[34,65],[34,84],[34,102],[41,102]],"legF":[[38,65],[38,84],[38,102],[45,102]],"prop":"chair"},"end":{"head":[38,31],"face":"r","sh":[36,47],"hip":[28,73],"armF":[[38,49],[48,46],[58,40]],"legB":[[28,73],[42,86],[36,102],[43,102]],"legF":[[30,73],[46,87],[40,102],[47,102]],"prop":"chair","arrow":"M20,44 L20,66"}},"step-down":{"start":{"head":[78,18],"face":"r","sh":[78,34],"hip":[78,58],"armF":[[78,38],[86,50],[78,56]],"legB":[[76,58],[76,72],[76,84],[84,84]],"legF":[[82,58],[88,70],[92,84]],"prop":"step"},"end":{"head":[80,28],"face":"r","sh":[78,42],"hip":[74,65],"armF":[[78,45],[86,55],[78,62]],"legB":[[74,65],[82,74],[76,84],[84,84]],"legF":[[76,65],[90,82],[96,101],[103,101]],"prop":"step","arrow":"M102,78 L102,96"}},"band-tke":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"head":[84,21],"face":"r","armF":[[84,41],[82,56],[84,68]],"legF":[[86,65],[98,82],[90,102],[98,102]],"prop":"band-l"},"end":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"head":[84,21],"face":"r","armF":[[84,41],[82,56],[84,68]],"legF":[[86,65],[86,84],[86,102],[94,102]],"prop":"band-l","arrow":"M102,82 L88,82"}},"split-squat":{"start":{"head":[84,20],"face":"r","sh":[84,36],"hip":[84,62],"armF":[[84,40],[88,52],[84,60]],"legB":[[82,62],[68,80],[58,98],[64,101]],"legF":[[86,62],[102,80],[104,102],[112,102]]},"end":{"head":[84,32],"face":"r","sh":[84,48],"hip":[84,72],"armF":[[84,52],[88,62],[84,70]],"legB":[[82,72],[68,94],[54,98],[58,102]],"legF":[[86,72],[110,74],[110,102],[118,102]],"arrow":"M68,26 L68,46"}},"wall-sit":{"start":{"head":[74,21],"face":"r","sh":[72,38],"hip":[72,66],"armF":[[72,42],[74,56],[76,68]],"legF":[[74,66],[80,84],[84,102],[92,102]],"prop":"wall"},"end":{"head":[74,42],"face":"r","sh":[72,56],"hip":[72,78],"armF":[[72,60],[74,72],[78,80]],"legF":[[74,78],[98,78],[98,102],[106,102]],"prop":"wall","arrow":"M86,38 L86,60"}},"seated-knee-ext":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[78,59],[92,65]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[78,59],[92,65]],"legF":[[78,68],[102,68],[128,68],[130,61]],"arrow":"M106,92 Q126,86 130,72"}},"calf-raise":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,22],"face":"r","armF":[[86,40],[102,42],[116,42]],"prop":"wall"},"end":{"head":[84,16],"face":"r","sh":[84,32],"hip":[84,59],"armF":[[86,34],[102,38],[116,38]],"legB":[[82,59],[80,78],[80,94],[88,102]],"legF":[[86,59],[86,78],[86,94],[93,102]],"prop":"wall","arrow":"M68,38 L68,20"}},"seated-heel-raise":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[82,58],[96,64]]},"end":{"sh":[76,40],"hip":[76,68],"head":[76,22],"face":"r","armF":[[76,43],[82,58],[96,64]],"legB":[[76,68],[98,64],[98,90],[106,98]],"legF":[[78,68],[102,65],[102,91],[110,99]],"prop":"chair","arrow":"M116,98 L116,84"}},"ankle-pump":{"start":{"sh":[76,40],"hip":[76,68],"head":[76,22],"face":"r","armF":[[76,43],[80,58],[90,66]],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[104,72],[128,88],[138,93]],"prop":"chair"},"end":{"sh":[76,40],"hip":[76,68],"head":[76,22],"face":"r","armF":[[76,43],[80,58],[90,66]],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[104,72],[128,88],[132,78]],"prop":"chair","arrow":"M142,92 Q144,80 136,74"}},"wall-calf-stretch":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armF":[[86,40],[102,42],[116,42]],"prop":"wall"},"end":{"head":[96,25],"face":"r","sh":[92,40],"hip":[80,66],"armF":[[92,42],[104,44],[116,44]],"legB":[[80,66],[66,84],[54,102],[62,102]],"legF":[[82,66],[98,82],[98,102],[106,102]],"prop":"wall","arrow":"M78,34 L94,38"}},"bent-calf-stretch":{"start":{"head":[82,21],"face":"r","sh":[82,38],"hip":[80,64],"armF":[[84,40],[100,44],[116,42]],"legB":[[78,64],[64,83],[50,101],[58,101]],"legF":[[82,64],[96,82],[96,101],[104,101]],"prop":"wall"},"end":{"head":[92,25],"face":"r","sh":[90,42],"hip":[86,68],"armF":[[90,44],[104,46],[116,42]],"legB":[[84,68],[74,88],[54,101],[62,101]],"legF":[[88,68],[104,83],[98,101],[106,101]],"prop":"wall","arrow":"M64,74 L74,84"}},"sl-balance":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"f","armB":[[70,40],[64,56],[62,70]],"armF":[[98,40],[104,56],[106,70]]},"end":{"head":[84,21],"face":"f","sh":[84,38],"hip":[84,65],"armB":[[70,40],[54,44],[40,44]],"armF":[[98,40],[114,44],[128,44]],"legB":[[78,65],[64,76],[64,92],[58,94]],"legF":[[88,65],[88,84],[88,102],[95,102]],"arrow":"M52,80 Q54,68 62,64"}},"tandem-walk":{"start":{"head":[72,21],"face":"r","sh":[72,38],"hip":[72,65],"armB":[[70,40],[56,50],[44,54]],"armF":[[74,40],[88,50],[100,54]],"legB":[[70,65],[66,84],[64,101],[73,101]],"legF":[[74,65],[76,84],[75,101],[84,101]]},"end":{"head":[84,21],"face":"r","sh":[84,38],"hip":[84,65],"armB":[[82,40],[68,50],[56,54]],"armF":[[86,40],[100,50],[112,54]],"legB":[[82,65],[76,84],[75,101],[84,101]],"legF":[[86,65],[88,84],[86,101],[95,101]],"arrow":"M98,94 L114,94"}},"step-up":{"start":{"head":[42,22],"face":"r","sh":[42,39],"hip":[42,66],"armF":[[44,41],[52,54],[48,64]],"legB":[[40,66],[38,84],[36,101],[44,101]],"legF":[[44,66],[62,68],[64,85],[72,85]],"prop":"step"},"end":{"head":[66,14],"face":"r","sh":[66,30],"hip":[66,56],"armF":[[68,33],[74,46],[68,54]],"legB":[[64,56],[64,70],[64,85],[72,85]],"legF":[[68,56],[68,70],[68,85],[76,85]],"prop":"step","arrow":"M46,34 Q52,18 60,16"}},"biceps-curl":{"start":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armB":[[82,41],[80,56],[82,68]],"armF":[[86,41],[88,56],[92,70]]},"end":{"sh":[84,38],"hip":[84,65],"legB":[[82,65],[80,84],[78,102],[85,102]],"legF":[[86,65],[86,84],[86,102],[93,102]],"head":[84,21],"face":"r","armB":[[82,41],[80,56],[82,68]],"armF":[[86,41],[88,57],[96,42]],"arrow":"M102,68 Q110,54 102,40"}},"wrist-curl":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[88,62],[114,54]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"dumbbell","head":[76,22],"face":"r","armF":[[76,43],[88,62],[114,70]],"arrow":"M126,50 L126,72"}},"wrist-stretch":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[96,44],[114,44]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armB":[[74,43],[94,50],[114,52]],"armF":[[76,43],[96,44],[114,54]],"arrow":"M122,38 Q126,48 120,58"}},"forearm-rot":{"start":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[80,58],[100,58]]},"end":{"sh":[76,40],"hip":[76,68],"legB":[[76,68],[98,69],[98,98],[105,98]],"legF":[[78,68],[102,70],[102,99],[109,99]],"prop":"chair","head":[76,22],"face":"r","armF":[[76,43],[80,58],[102,60]],"arrow":"M104,48 Q116,58 104,68"}}}</script>
+
   <script>
     (function () {
       'use strict';
 
-      var REGIONS = [
-        { id: 'all', zh: '全部部位', en: 'All Parts' },
-        { id: 'cervical', zh: '頸部 / 胸椎', en: 'Neck & Upper Back' },
-        { id: 'shoulder', zh: '肩關節', en: 'Shoulder' },
-        { id: 'lumbar', zh: '腰背部 / 核心', en: 'Lumbar & Core' },
-        { id: 'hip', zh: '髖關節', en: 'Hip' },
-        { id: 'knee', zh: '膝關節', en: 'Knee' },
-        { id: 'ankle', zh: '足踝及小腿', en: 'Ankle & Foot' },
-        { id: 'elbow', zh: '手肘及手腕', en: 'Elbow & Wrist' }
-      ];
+      var DB = JSON.parse(document.getElementById('nhs-exercise-db').textContent || '{}');
+      var POSE_MAP = JSON.parse(document.getElementById('nhs-pose-db').textContent || '{}');
 
-      var GOALS = [
-        { id: 'all', zh: '全部類別', en: 'All Goals' },
-        { id: 'mobility', zh: '伸展及活動', en: 'Mobility / Stretch' },
-        { id: 'strength', zh: '肌力訓練', en: 'Strength' },
-        { id: 'stability', zh: '穩定控制', en: 'Stability' },
-        { id: 'balance', zh: '平衡訓練', en: 'Balance' }
-      ];
-
-      var FREQ = {
-        '1x': { zh: '每日 1 次', en: '1× / day' },
-        '2x': { zh: '每日 2 次', en: '2× / day' },
-        '3x': { zh: '每日 3 次', en: '3× / day' },
-        alt: { zh: '隔日 1 次', en: 'Alt days' },
-        '3wk': { zh: '每週 3 次', en: '3× / week' }
-      };
-
-      var SIDE = {
-        both: { zh: '雙側', en: 'Both sides' },
-        affected: { zh: '患側', en: 'Affected side' },
-        left: { zh: '左側', en: 'Left side' },
-        right: { zh: '右側', en: 'Right side' },
-        alt: { zh: '左右交替', en: 'Alternating' }
-      };
-
-      function mk(id, code, region, goal, pose, nameZh, nameEn, sets, reps, holdSec, freqKey, sideKey) {
-        return { id: id, code: code, region: region, goal: goal, pose: pose, nameZh: nameZh, nameEn: nameEn, sets: sets, reps: reps, holdSec: holdSec, freqKey: freqKey, sideKey: sideKey };
-      }
-
-      var EXERCISES = [
-        mk('cerv-chin', 'CERV-01', 'cervical', 'stability', 'chin-tuck', '收下巴運動', 'Cervical Chin Tuck', 3, 10, 5, '2x', 'both'),
-        mk('cerv-trap', 'CERV-02', 'cervical', 'mobility', 'neck-tilt', '上斜方肌伸展', 'Upper Trapezius Stretch', 2, 3, 30, '2x', 'both'),
-        mk('cerv-rot', 'CERV-03', 'cervical', 'mobility', 'neck-rot', '頸椎左右轉動活動', 'Cervical Rotation Mobility', 2, 10, 2, '2x', 'both'),
-        mk('cerv-thor', 'CERV-04', 'cervical', 'mobility', 'thoracic-roller', '胸椎泡沫軸伸展', 'Thoracic Roller Extension', 2, 10, 3, '1x', 'both'),
-        mk('cerv-lev', 'CERV-05', 'cervical', 'mobility', 'neck-tilt', '提肩胛肌伸展', 'Levator Scapulae Stretch', 2, 3, 30, '2x', 'both'),
-
-        mk('shld-er', 'SHLD-01', 'shoulder', 'strength', 'band-er', '彈力帶肩外旋', 'Band External Rotation', 3, 12, 2, '1x', 'affected'),
-        mk('shld-wall', 'SHLD-02', 'shoulder', 'mobility', 'wall-slide', '貼牆手臂上滑', 'Shoulder Wall Slides', 3, 10, 2, '2x', 'both'),
-        mk('shld-row', 'SHLD-03', 'shoulder', 'strength', 'scap-row', '彈力帶肩胛後收', 'Scapular Band Row', 3, 12, 3, '1x', 'both'),
-        mk('shld-pend', 'SHLD-04', 'shoulder', 'mobility', 'pendulum', '鐘擺運動 (Codman)', 'Pendulum Exercise', 2, 15, 0, '3x', 'affected'),
-        mk('shld-push', 'SHLD-05', 'shoulder', 'stability', 'wall-pushup', '靠牆前鋸肌推牆', 'Wall Push-Up Plus', 3, 12, 2, '1x', 'both'),
-        mk('shld-wand', 'SHLD-06', 'shoulder', 'mobility', 'wand-flex', '仰臥木棒前舉伸展', 'Supine Wand Flexion', 2, 10, 5, '2x', 'affected'),
-
-        mk('lumb-bird', 'LUMB-01', 'lumbar', 'stability', 'bird-dog', '鳥狗式核心穩定', 'Bird-Dog Hold', 3, 10, 6, '1x', 'alt'),
-        mk('lumb-bug', 'LUMB-02', 'lumbar', 'stability', 'dead-bug', '仰臥死蟲式', 'Dead Bug', 2, 8, 3, '1x', 'alt'),
-        mk('lumb-cat', 'LUMB-03', 'lumbar', 'mobility', 'cat-cow', '貓牛式脊柱活動', 'Cat-Cow Mobility', 2, 10, 3, '2x', 'both'),
-        mk('lumb-curl', 'LUMB-04', 'lumbar', 'stability', 'curl-up', '麥吉爾改良捲腹', 'McGill Curl-Up', 3, 6, 8, '1x', 'both'),
-        mk('lumb-plank', 'LUMB-05', 'lumbar', 'stability', 'side-plank', '改良側平板支撐', 'Modified Side Plank', 3, 5, 10, '1x', 'both'),
-        mk('lumb-mck', 'LUMB-06', 'lumbar', 'mobility', 'prone-pressup', '俯臥撐腰伸展 (McKenzie)', 'Prone Press-Up Extension', 2, 10, 3, '3x', 'both'),
-        mk('lumb-k2c', 'LUMB-07', 'lumbar', 'mobility', 'knee-to-chest', '仰臥抱膝拉腰伸展', 'Single Knee-to-Chest', 2, 3, 30, '2x', 'both'),
-
-        mk('hip-bridge', 'HIP-01', 'hip', 'strength', 'glute-bridge', '雙腿臀橋運動', 'Glute Bridge', 3, 12, 4, '1x', 'both'),
-        mk('hip-clam', 'HIP-02', 'hip', 'strength', 'clamshell', '側臥蚌式開合', 'Side-Lying Clamshell', 3, 15, 2, '1x', 'both'),
-        mk('hip-flex', 'HIP-03', 'hip', 'mobility', 'hip-flexor', '單膝跪髖屈肌伸展', 'Half-Kneeling Hip Stretch', 2, 3, 30, '2x', 'both'),
-        mk('hip-rdl', 'HIP-04', 'hip', 'strength', 'standing-rdl', '單腳羅馬尼亞硬舉', 'Single-Leg RDL Hinge', 3, 8, 3, '3wk', 'both'),
-        mk('hip-abd', 'HIP-05', 'hip', 'strength', 'clamshell', '側臥直腿抬髖', 'Side-Lying Hip Abduction', 3, 12, 2, '1x', 'both'),
-
-        mk('knee-step', 'KNEE-01', 'knee', 'strength', 'step-down', '側向落級控制訓練', 'Lateral Step-Down', 3, 10, 3, '1x', 'both'),
-        mk('knee-tke', 'KNEE-02', 'knee', 'strength', 'band-tke', '彈力帶終末伸膝', 'Band Terminal Knee Ext', 3, 15, 3, '2x', 'affected'),
-        mk('knee-split', 'KNEE-03', 'knee', 'strength', 'split-squat', '靜態分腿蹲', 'Split Squat', 3, 10, 2, '3wk', 'both'),
-        mk('knee-wsit', 'KNEE-04', 'knee', 'strength', 'wall-sit', '靠牆無影凳等長訓練', 'Wall Sit Isometric', 3, 4, 30, '1x', 'both'),
-        mk('knee-saq', 'KNEE-05', 'knee', 'strength', 'seated-knee-ext', '坐姿伸直膝蓋訓練', 'Seated Knee Extension', 3, 12, 3, '2x', 'affected'),
-        mk('knee-slr', 'KNEE-06', 'knee', 'strength', 'curl-up', '仰臥直腿抬高訓練', 'Straight Leg Raise', 3, 12, 3, '2x', 'affected'),
-
-        mk('ankl-calf', 'ANKL-01', 'ankle', 'strength', 'calf-raise', '單腳提踵運動', 'Single-Leg Calf Raise', 3, 15, 2, '1x', 'both'),
-        mk('ankl-bal', 'ANKL-02', 'ankle', 'balance', 'sl-balance', '單腳站立平衡訓練', 'Single-Leg Balance', 3, 3, 30, '2x', 'affected'),
-        mk('ankl-stretch', 'ANKL-03', 'ankle', 'mobility', 'wall-calf-stretch', '靠牆小腿腓腸肌伸展', 'Wall Calf Stretch', 2, 3, 30, '2x', 'both'),
-        mk('ankl-soleus', 'ANKL-04', 'ankle', 'strength', 'calf-raise', '屈膝比目魚肌提踵', 'Bent-Knee Calf Raise', 3, 15, 2, '1x', 'both'),
-
-        mk('elbw-ext', 'ELBW-01', 'elbow', 'strength', 'wrist-curl', '伸腕肌離心訓練 (網球肘)', 'Eccentric Wrist Ext', 3, 12, 4, '1x', 'affected'),
-        mk('elbw-flex', 'ELBW-02', 'elbow', 'strength', 'wrist-curl', '屈腕肌離心訓練 (高爾夫球肘)', 'Eccentric Wrist Flex', 3, 12, 4, '1x', 'affected'),
-        mk('elbw-stretch', 'ELBW-03', 'elbow', 'mobility', 'wrist-stretch', '前臂伸腕肌群伸展', 'Wrist Extensor Stretch', 2, 3, 30, '2x', 'both')
-      ];
-
-      var standingBase = { sh: [84,38], hip: [84,65], legB: [[82,65],[80,84],[78,102],[85,102]], legF: [[86,65],[86,84],[86,102],[93,102]] };
-      var sittingBase = { sh: [76,40], hip: [76,68], legB: [[76,68],[98,69],[98,98],[105,98]], legF: [[78,68],[102,70],[102,99],[109,99]], prop: 'chair' };
-      function clone(o, extra) { return Object.assign({}, o, extra); }
-
-      var POSE_MAP = {
-        'chin-tuck': {
-          start: clone(sittingBase, { head:[88,22], face:'r', armF:[[76,43],[78,59],[94,64]] }),
-          end: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[78,59],[94,64]], arrow:'M103,22 L90,22' })
-        },
-        'neck-tilt': {
-          start: clone(sittingBase, { head:[78,22], face:'f', armB:[[66,42],[62,62],[64,74]], armF:[[88,42],[92,60],[88,72]] }),
-          end: clone(sittingBase, { head:[66,24], face:'f', armB:[[66,42],[62,62],[64,74]], armF:[[88,42],[92,30],[74,18]], arrow:'M82,14 Q68,12 60,20' })
-        },
-        'neck-rot': {
-          start: clone(sittingBase, { head:[76,22], face:'f', armF:[[78,43],[80,60],[95,65]] }),
-          end: clone(sittingBase, { head:[76,22], face:'l', armF:[[78,43],[80,60],[95,65]], arrow:'M90,15 Q76,10 62,16' })
-        },
-        'thoracic-roller': {
-          start: { head:[48,70], face:'u', sh:[64,74], hip:[104,88], armF:[[64,74],[52,60],[46,66]], legF:[[104,88],[126,68],[138,98],[146,98]], prop:'roller' },
-          end: { head:[42,86], face:'u', sh:[64,76], hip:[104,88], spineCtrl:[82,72], armF:[[64,76],[50,70],[40,82]], legF:[[104,88],[126,68],[138,98],[146,98]], prop:'roller', arrow:'M52,64 Q40,72 38,82' }
-        },
-        'band-er': {
-          start: clone(standingBase, { head:[84,21], face:'r', armB:[[82,41],[80,56],[82,66]], armF:[[86,41],[86,57],[104,57]], prop:'band-r' }),
-          end: clone(standingBase, { head:[84,21], face:'r', armB:[[82,41],[80,56],[82,66]], armF:[[86,41],[86,57],[118,46]], prop:'band-r', arrow:'M106,62 Q122,56 122,44' })
-        },
-        'wall-slide': {
-          start: clone(standingBase, { head:[86,21], face:'r', armF:[[86,40],[108,48],[116,30]], prop:'wall' }),
-          end: clone(standingBase, { head:[86,21], face:'r', armF:[[86,40],[110,26],[116,12]], prop:'wall', arrow:'M128,44 L128,16' })
-        },
-        'scap-row': {
-          start: clone(standingBase, { head:[84,21], face:'r', armF:[[86,40],[106,41],[124,42]], prop:'band-r' }),
-          end: clone(standingBase, { head:[84,21], face:'r', armF:[[86,40],[66,50],[88,50]], prop:'band-r', arrow:'M112,34 L76,34' })
-        },
-        'pendulum': {
-          start: { head:[98,38], face:'d', sh:[88,44], hip:[58,56], armB:[[88,44],[106,50],[118,56]], armF:[[88,46],[88,66],[88,86]], legF:[[58,56],[56,78],[56,100],[64,100]], prop:'table' },
-          end: { head:[98,38], face:'d', sh:[88,44], hip:[58,56], armB:[[88,44],[106,50],[118,56]], armF:[[88,46],[96,65],[104,83]], legF:[[58,56],[56,78],[56,100],[64,100]], prop:'table', arrow:'M76,84 Q88,92 102,84' }
-        },
-        'wall-pushup': {
-          start: { head:[78,22], face:'r', sh:[74,39], hip:[66,68], armF:[[76,41],[96,41],[116,41]], legF:[[66,68],[62,85],[58,101],[66,101]], prop:'wall' },
-          end: { head:[92,24], face:'r', sh:[88,40], hip:[74,68], armF:[[88,42],[104,48],[116,41]], legF:[[74,68],[66,85],[58,101],[66,101]], prop:'wall', arrow:'M72,32 L92,32' }
-        },
-        'wand-flex': {
-          start: { head:[40,84], face:'u', sh:[56,88], hip:[102,88], armF:[[56,86],[76,86],[96,86]], legF:[[102,88],[122,68],[136,98],[144,98]], prop:'wand' },
-          end: { head:[40,84], face:'u', sh:[56,88], hip:[102,88], armF:[[56,86],[42,66],[30,50]], legF:[[102,88],[122,68],[136,98],[144,98]], prop:'wand', arrow:'M86,74 Q58,42 36,48' }
-        },
-        'bird-dog': {
-          start: { head:[44,44], face:'d', sh:[58,54], hip:[108,54], armB:[[60,54],[60,76],[60,98]], armF:[[56,54],[56,76],[56,98]], legB:[[110,54],[110,78],[110,98],[122,98]], legF:[[106,54],[106,78],[106,98],[118,98]], prop:'mat' },
-          end: { head:[44,44], face:'d', sh:[58,54], hip:[108,54], armB:[[60,54],[60,76],[60,98]], armF:[[56,54],[38,49],[20,46]], legB:[[110,54],[110,78],[110,98],[122,98]], legF:[[108,54],[132,50],[156,48],[158,41]], prop:'mat', arrow:'M34,38 L18,38 M142,40 L158,40' }
-        },
-        'dead-bug': {
-          start: { head:[38,84], face:'u', sh:[54,88], hip:[102,88], armB:[[56,86],[56,68],[56,50]], armF:[[54,86],[54,68],[54,50]], legB:[[102,86],[104,62],[132,62]], legF:[[100,86],[100,60],[128,60]], prop:'mat' },
-          end: { head:[38,84], face:'u', sh:[54,88], hip:[102,88], armB:[[56,86],[56,68],[56,50]], armF:[[54,86],[36,82],[20,80]], legB:[[102,86],[104,62],[132,62]], legF:[[102,86],[126,83],[150,82],[152,75]], prop:'mat', arrow:'M44,62 Q28,66 22,74 M134,68 Q146,72 150,78' }
-        },
-        'cat-cow': {
-          start: { head:[44,42], face:'r', sh:[58,54], hip:[108,54], spineCtrl:[84,66], armF:[[58,54],[58,76],[58,98]], legF:[[108,54],[108,78],[108,98],[120,98]], prop:'mat' },
-          end: { head:[46,60], face:'d', sh:[58,54], hip:[108,54], spineCtrl:[84,30], armF:[[58,54],[58,76],[58,98]], legF:[[108,54],[108,78],[108,98],[120,98]], prop:'mat', arrow:'M84,38 L84,22' }
-        },
-        'curl-up': {
-          start: { head:[38,84], face:'u', sh:[54,88], hip:[100,88], armF:[[54,88],[76,94],[96,93]], legB:[[100,88],[126,92],[150,95],[152,88]], legF:[[100,88],[116,62],[130,97],[138,97]], prop:'mat' },
-          end: { head:[46,68], face:'r', sh:[60,74], hip:[100,88], armF:[[60,74],[76,94],[96,93]], legB:[[100,88],[126,92],[150,95],[152,88]], legF:[[100,88],[116,62],[130,97],[138,97]], prop:'mat', arrow:'M42,74 Q44,62 52,58' }
-        },
-        'side-plank': {
-          start: { head:[46,66], face:'f', sh:[60,72], hip:[102,86], armF:[[60,72],[58,95],[76,95]], legF:[[102,86],[132,84],[118,96]], prop:'mat' },
-          end: { head:[48,50], face:'f', sh:[60,58], hip:[104,68], armF:[[60,58],[58,95],[76,95]], legF:[[104,68],[136,80],[118,96]], prop:'mat', arrow:'M102,60 L102,44' }
-        },
-        'prone-pressup': {
-          start: { head:[132,82], face:'d', sh:[116,88], hip:[66,90], armF:[[116,88],[108,96],[128,96]], legF:[[66,90],[42,92],[20,94],[18,99]], prop:'mat' },
-          end: { head:[128,42], face:'r', sh:[116,52], hip:[66,88], spineCtrl:[94,78], armF:[[116,52],[116,74],[118,96]], legF:[[66,88],[42,91],[20,94],[18,99]], prop:'mat', arrow:'M122,68 L122,48' }
-        },
-        'knee-to-chest': {
-          start: { head:[38,84], face:'u', sh:[54,88], hip:[102,88], armF:[[54,86],[72,90],[88,90]], legB:[[102,88],[128,92],[150,95]], legF:[[102,88],[118,64],[132,96],[139,96]], prop:'mat' },
-          end: { head:[38,84], face:'u', sh:[54,88], hip:[102,88], armF:[[54,86],[70,68],[86,56]], legB:[[102,88],[128,92],[150,95]], legF:[[102,88],[82,56],[104,68]], prop:'mat', arrow:'M106,56 Q90,48 78,54' }
-        },
-        'glute-bridge': {
-          start: { head:[38,84], face:'u', sh:[54,88], hip:[100,88], armF:[[54,88],[76,94],[96,94]], legF:[[100,88],[118,60],[132,97],[140,97]], prop:'mat' },
-          end: { head:[38,84], face:'u', sh:[54,88], hip:[98,62], armF:[[54,88],[76,94],[96,94]], legF:[[98,62],[120,60],[132,97],[140,97]], prop:'mat', arrow:'M98,54 L98,36' }
-        },
-        'clamshell': {
-          start: { head:[42,76], face:'f', sh:[56,80], hip:[98,82], armF:[[56,80],[42,68],[46,76]], legB:[[98,82],[124,83],[108,95]], legF:[[98,80],[124,81],[108,94]], prop:'mat' },
-          end: { head:[42,76], face:'f', sh:[56,80], hip:[98,82], armF:[[56,80],[42,68],[46,76]], legB:[[98,82],[124,83],[108,95]], legF:[[98,80],[118,56],[108,94]], prop:'mat', arrow:'M126,74 Q128,58 116,52' }
-        },
-        'hip-flexor': {
-          start: { head:[78,22], face:'r', sh:[78,38], hip:[78,64], armF:[[78,41],[82,54],[78,62]], legB:[[78,64],[74,96],[56,96]], legF:[[78,64],[106,66],[106,98],[114,98]], prop:'mat' },
-          end: { head:[92,22], face:'r', sh:[92,38], hip:[92,64], armF:[[92,41],[96,54],[92,62]], legB:[[92,64],[72,96],[54,96]], legF:[[92,64],[116,65],[116,98],[124,98]], prop:'mat', arrow:'M78,48 L96,48' }
-        },
-        'standing-rdl': {
-          start: clone(standingBase, { head:[84,21], face:'r', armF:[[84,41],[86,58],[88,72]] }),
-          end: { head:[128,46], face:'d', sh:[116,52], hip:[78,60], armF:[[116,52],[114,70],[112,86]], legB:[[78,60],[56,58],[34,56]], legF:[[78,60],[80,81],[80,102],[88,102]], arrow:'M98,28 Q120,30 128,42' }
-        },
-        'step-down': {
-          start: { head:[78,18], face:'r', sh:[78,34], hip:[78,58], armF:[[78,38],[86,50],[78,56]], legB:[[76,58],[76,72],[76,84],[84,84]], legF:[[82,58],[88,70],[92,84]], prop:'step' },
-          end: { head:[80,28], face:'r', sh:[78,42], hip:[74,65], armF:[[78,45],[86,55],[78,62]], legB:[[74,65],[82,74],[76,84],[84,84]], legF:[[76,65],[90,82],[96,101],[103,101]], prop:'step', arrow:'M102,78 L102,96' }
-        },
-        'band-tke': {
-          start: clone(standingBase, { head:[84,21], face:'r', armF:[[84,41],[82,56],[84,68]], legF:[[86,65],[98,82],[90,102],[98,102]], prop:'band-l' }),
-          end: clone(standingBase, { head:[84,21], face:'r', armF:[[84,41],[82,56],[84,68]], legF:[[86,65],[86,84],[86,102],[94,102]], prop:'band-l', arrow:'M102,82 L88,82' })
-        },
-        'split-squat': {
-          start: { head:[84,20], face:'r', sh:[84,36], hip:[84,62], armF:[[84,40],[88,52],[84,60]], legB:[[82,62],[68,80],[58,98],[64,101]], legF:[[86,62],[102,80],[104,102],[112,102]] },
-          end: { head:[84,32], face:'r', sh:[84,48], hip:[84,72], armF:[[84,52],[88,62],[84,70]], legB:[[82,72],[68,94],[54,98],[58,102]], legF:[[86,72],[110,74],[110,102],[118,102]], arrow:'M68,26 L68,46' }
-        },
-        'wall-sit': {
-          start: { head:[74,21], face:'r', sh:[72,38], hip:[72,66], armF:[[72,42],[74,56],[76,68]], legF:[[74,66],[80,84],[84,102],[92,102]], prop:'wall' },
-          end: { head:[74,42], face:'r', sh:[72,56], hip:[72,78], armF:[[72,60],[74,72],[78,80]], legF:[[74,78],[98,78],[98,102],[106,102]], prop:'wall', arrow:'M86,38 L86,60' }
-        },
-        'seated-knee-ext': {
-          start: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[78,59],[92,65]] }),
-          end: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[78,59],[92,65]], legF:[[78,68],[102,68],[128,68],[130,61]], arrow:'M106,92 Q126,86 130,72' })
-        },
-        'calf-raise': {
-          start: clone(standingBase, { head:[84,22], face:'r', armF:[[86,40],[102,42],[116,42]], prop:'wall' }),
-          end: { head:[84,16], face:'r', sh:[84,32], hip:[84,59], armF:[[86,34],[102,38],[116,38]], legB:[[82,59],[80,78],[80,94],[88,102]], legF:[[86,59],[86,78],[86,94],[93,102]], prop:'wall', arrow:'M68,38 L68,20' }
-        },
-        'wall-calf-stretch': {
-          start: clone(standingBase, { head:[84,21], face:'r', armF:[[86,40],[102,42],[116,42]], prop:'wall' }),
-          end: { head:[96,25], face:'r', sh:[92,40], hip:[80,66], armF:[[92,42],[104,44],[116,44]], legB:[[80,66],[66,84],[54,102],[62,102]], legF:[[82,66],[98,82],[98,102],[106,102]], prop:'wall', arrow:'M78,34 L94,38' }
-        },
-        'sl-balance': {
-          start: clone(standingBase, { head:[84,21], face:'f', armB:[[70,40],[64,56],[62,70]], armF:[[98,40],[104,56],[106,70]] }),
-          end: { head:[84,21], face:'f', sh:[84,38], hip:[84,65], armB:[[70,40],[54,44],[40,44]], armF:[[98,40],[114,44],[128,44]], legB:[[78,65],[64,76],[64,92],[58,94]], legF:[[88,65],[88,84],[88,102],[95,102]], arrow:'M52,80 Q54,68 62,64' }
-        },
-        'wrist-curl': {
-          start: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[88,62],[114,54]], prop:'dumbbell' }),
-          end: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[88,62],[114,70]], prop:'dumbbell', arrow:'M126,50 L126,72' })
-        },
-        'wrist-stretch': {
-          start: clone(sittingBase, { head:[76,22], face:'r', armF:[[76,43],[96,44],[114,44]] }),
-          end: clone(sittingBase, { head:[76,22], face:'r', armB:[[74,43],[94,50],[114,52]], armF:[[76,43],[96,44],[114,54]], arrow:'M122,38 Q126,48 120,58' })
-        }
-      };
-
-      function renderPropSvg(prop, f) {
-        if (prop === 'chair') return '<g stroke="#94A3B8" stroke-width="2.2" fill="none" stroke-linecap="round"><line x1="58" y1="36" x2="58" y2="99"/><line x1="58" y1="73" x2="90" y2="73"/><line x1="88" y1="73" x2="88" y2="99"/></g>';
-        if (prop === 'wall') return '<line x1="118" y1="10" x2="118" y2="103" stroke="#94A3B8" stroke-width="3.5"/>';
-        if (prop === 'step') return '<rect x="48" y="85" width="42" height="17" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>';
-        if (prop === 'roller') return '<circle cx="80" cy="91" r="7.5" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>';
-        if (prop === 'table') return '<rect x="112" y="56" width="28" height="45" rx="2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2"/>';
-        if (prop === 'band-r') return '<line x1="' + f.armF[2][0] + '" y1="' + f.armF[2][1] + '" x2="150" y2="' + (f.armF[2][1] + 2) + '" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="3 3"/>';
-        if (prop === 'band-l') return '<line x1="24" y1="82" x2="' + f.legF[1][0] + '" y2="' + f.legF[1][1] + '" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="3 3"/>';
-        if (prop === 'wand') return '<line x1="' + (f.armF[2][0] - 8) + '" y1="' + (f.armF[2][1] + 6) + '" x2="' + (f.armF[2][0] + 10) + '" y2="' + (f.armF[2][1] - 8) + '" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>';
-        if (prop === 'dumbbell') return '<rect x="82" y="66" width="24" height="8" rx="2" fill="#E2E8F0"/><circle cx="' + (f.armF[2][0] + 2) + '" cy="' + f.armF[2][1] + '" r="5" fill="#0D9488"/>';
+      function renderProp(p, f) {
+        if (p === 'chair') return '<g stroke="#94A3B8" stroke-width="2.2" fill="none" stroke-linecap="round"><line x1="58" y1="36" x2="58" y2="99"/><line x1="58" y1="73" x2="90" y2="73"/><line x1="88" y1="73" x2="88" y2="99"/></g>';
+        if (p === 'wall') return '<line x1="118" y1="10" x2="118" y2="103" stroke="#94A3B8" stroke-width="3.5"/>';
+        if (p === 'step') return '<rect x="48" y="85" width="42" height="17" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>';
+        if (p === 'roller') return '<circle cx="80" cy="91" r="7.5" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>';
+        if (p === 'table') return '<rect x="112" y="56" width="28" height="45" rx="2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2"/>';
+        if (p === 'band-r') return '<line x1="' + f.armF[2][0] + '" y1="' + f.armF[2][1] + '" x2="150" y2="' + (f.armF[2][1] + 2) + '" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="3 3"/>';
+        if (p === 'band-l') return '<line x1="24" y1="82" x2="' + f.legF[1][0] + '" y2="' + f.legF[1][1] + '" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="3 3"/>';
+        if (p === 'wand') return '<line x1="' + (f.armF[2][0] - 8) + '" y1="' + (f.armF[2][1] + 6) + '" x2="' + (f.armF[2][0] + 10) + '" y2="' + (f.armF[2][1] - 8) + '" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>';
+        if (p === 'dumbbell') return '<g><rect x="82" y="66" width="24" height="8" rx="2" fill="#E2E8F0"/><circle cx="' + (f.armF[2][0] + 2) + '" cy="' + f.armF[2][1] + '" r="5" fill="#0D9488"/></g>';
         return '';
       }
 
@@ -459,23 +282,23 @@
         var cTorso = '#1E40AF', cDistal = '#0D9488', cBack = '#94A3B8';
         var hx = f.head[0], hy = f.head[1], sx = f.sh[0], sy = f.sh[1], px = f.hip[0], py = f.hip[1];
         var spineD = f.spineCtrl ? ('M' + sx + ',' + sy + ' Q' + f.spineCtrl[0] + ',' + f.spineCtrl[1] + ' ' + px + ',' + py) : ('M' + sx + ',' + sy + ' L' + px + ',' + py);
-        var neckX = sx + (hx - sx) * 0.35, neckY = sy + (hy - sy) * 0.35;
+        var nx = sx + (hx - sx) * 0.35, ny = sy + (hy - sy) * 0.35;
         var fdx = f.face === 'r' ? 8 : f.face === 'l' ? -8 : 0;
         var fdy = f.face === 'u' ? -8 : f.face === 'd' ? 8 : 0;
+
         var out = '<svg viewBox="0 0 180 112" style="width:100%;height:100%;display:block;" aria-hidden="true">' +
           '<defs><marker id="' + uid + '" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0.5 L5,3 L0,5.5 Z" fill="#0D9488"/></marker></defs>' +
-          '<line x1="14" y1="102" x2="166" y2="102" stroke="' + (f.prop === 'mat' ? '#94A3B8' : '#CBD5E1') + '" stroke-width="' + (f.prop === 'mat' ? '2.5' : '1.5') + '" ' + (f.prop === 'mat' ? '' : 'stroke-dasharray="3 3"') + '/>' +
-          renderPropSvg(f.prop, f);
+          '<line x1="14" y1="102" x2="166" y2="102" stroke="' + (f.prop === 'mat' ? '#94A3B8' : '#CBD5E1') + '" stroke-width="' + (f.prop === 'mat' ? '2.5' : '1.5') + '"' + (f.prop === 'mat' ? '' : ' stroke-dasharray="3 3"') + '/>' +
+          renderProp(f.prop, f);
 
         if (f.legB) {
           out += '<polyline points="' + f.legB.map(function (pt) { return pt[0] + ',' + pt[1]; }).join(' ') + '" fill="none" stroke="' + cBack + '" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>';
         }
         if (f.armB) {
-          out += '<polyline points="' + f.armB.map(function (pt) { return pt[0] + ',' + pt[1]; }).join(' ') + '" fill="none" stroke="' + cBack + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-            '<circle cx="' + f.armB[2][0] + '" cy="' + f.armB[2][1] + '" r="2.8" fill="' + cBack + '"/>';
+          out += '<polyline points="' + f.armB.map(function (pt) { return pt[0] + ',' + pt[1]; }).join(' ') + '" fill="none" stroke="' + cBack + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + f.armB[2][0] + '" cy="' + f.armB[2][1] + '" r="2.8" fill="' + cBack + '"/>';
         }
 
-        out += '<line x1="' + sx + '" y1="' + sy + '" x2="' + neckX + '" y2="' + neckY + '" stroke="' + cTorso + '" stroke-width="5.5" stroke-linecap="round"/>' +
+        out += '<line x1="' + sx + '" y1="' + sy + '" x2="' + nx + '" y2="' + ny + '" stroke="' + cTorso + '" stroke-width="5.5" stroke-linecap="round"/>' +
           '<path d="' + spineD + '" fill="none" stroke="' + cTorso + '" stroke-width="10.5" stroke-linecap="round"/>' +
           '<circle cx="' + px + '" cy="' + py + '" r="5.5" fill="' + cTorso + '"/>' +
           '<circle cx="' + hx + '" cy="' + hy + '" r="8.2" fill="#E8EEFF" stroke="' + cTorso + '" stroke-width="2.8"/>';
@@ -501,6 +324,7 @@
       function renderDualDiagram(pose, hPx) {
         var seq = ++svgSeq;
         var pair = POSE_MAP[pose] || POSE_MAP['bird-dog'];
+        if (!pair) return '';
         var sLbl = state.lang === 'en' ? 'START' : state.lang === 'zh' ? '起始' : '起始 START';
         var eLbl = state.lang === 'en' ? 'END' : state.lang === 'zh' ? '終點' : '終點 END';
         var h = hPx || 108;
@@ -518,6 +342,7 @@
         tab: 'selector',
         cols: 2,
         autoPop: false,
+        protocolId: 'all',
         region: 'all',
         goal: 'all',
         query: '',
@@ -527,9 +352,16 @@
 
       function t(zh, en) { return state.lang === 'zh' ? zh : state.lang === 'en' ? en : zh + ' / ' + en; }
       function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function showNotice(msg) {
+        var box = document.getElementById('db-notice');
+        document.getElementById('db-notice-text').textContent = msg;
+        box.classList.add('show');
+      }
 
       function fmtAmt(sets, reps, holdSec, freqKey, sideKey) {
-        var f = FREQ[freqKey] || FREQ['1x'], s = SIDE[sideKey] || SIDE.both;
+        var FREQ = DB.frequencies || {}, SIDE = DB.sides || {};
+        var f = FREQ[freqKey] || FREQ['1x'] || { zh: '每日 1 次', en: '1× / day' };
+        var s = SIDE[sideKey] || SIDE.both || { zh: '雙側', en: 'Both sides' };
         return {
           setsReps: state.lang === 'zh' ? sets + ' 組 × ' + reps + ' 次' : state.lang === 'en' ? sets + ' sets × ' + reps + ' reps' : sets + ' 組 × ' + reps + ' 次 (' + sets + '×' + reps + ')',
           hold: holdSec > 0 ? (state.lang === 'zh' ? '維持 ' + holdSec + ' 秒' : state.lang === 'en' ? holdSec + 's hold' : '維持 ' + holdSec + 's') : '',
@@ -538,37 +370,90 @@
         };
       }
 
+      function getActiveProtocol() {
+        if (state.protocolId === 'all') return null;
+        return (DB.protocols || []).find(function (p) { return p.id === state.protocolId; }) || null;
+      }
+
       function getFiltered() {
         var q = state.query.trim().toLowerCase();
-        return EXERCISES.filter(function (ex) {
+        var proto = getActiveProtocol();
+        var orderMap = null;
+        if (proto) {
+          orderMap = {};
+          proto.exerciseIds.forEach(function (id, idx) { orderMap[id] = idx; });
+        }
+        var list = (DB.exercises || []).filter(function (ex) {
+          if (orderMap && typeof orderMap[ex.id] !== 'number') return false;
           if (state.region !== 'all' && ex.region !== state.region) return false;
           if (state.goal !== 'all' && ex.goal !== state.goal) return false;
           if (!q) return true;
           return ex.nameZh.toLowerCase().indexOf(q) !== -1 || ex.nameEn.toLowerCase().indexOf(q) !== -1 || ex.code.toLowerCase().indexOf(q) !== -1;
         });
+        if (orderMap) {
+          list.sort(function (a, b) { return orderMap[a.id] - orderMap[b.id]; });
+        }
+        return list;
+      }
+
+      function renderProtocolBar() {
+        var sel = document.getElementById('proto-select');
+        var protocols = DB.protocols || [];
+        var exercises = DB.exercises || [];
+        document.getElementById('lbl-proto').textContent = t('NHS 臨床方案', 'NHS Protocol');
+        var opts = ['<option value="all">' + esc(t('全部運動 (' + exercises.length + ')', 'All Exercises (' + exercises.length + ')')) + '</option>'];
+        protocols.forEach(function (p) {
+          opts.push('<option value="' + esc(p.id) + '">[' + esc(p.code) + '] ' + esc(t(p.nameZh, p.nameEn)) + ' (' + p.exerciseIds.length + ')</option>');
+        });
+        sel.innerHTML = opts.join('');
+        sel.value = state.protocolId;
+
+        var activeProto = getActiveProtocol();
+        var actWrap = document.getElementById('proto-actions');
+        if (activeProto) {
+          actWrap.style.display = 'flex';
+          var src = (DB.sources || {})[activeProto.sourceId];
+          var linkEl = document.getElementById('proto-src-link');
+          if (src && src.url) {
+            linkEl.href = src.url;
+            linkEl.textContent = src.org + ' ↗';
+            linkEl.style.display = 'inline-flex';
+          } else {
+            linkEl.style.display = 'none';
+          }
+          document.getElementById('btn-apply-proto').textContent = '＋ ' + t('套用整套方案 (' + activeProto.exerciseIds.length + ')', 'Apply Protocol (' + activeProto.exerciseIds.length + ')');
+        } else {
+          actWrap.style.display = 'none';
+        }
       }
 
       function render() {
-        document.getElementById('app-title').textContent = t('Kinera 物理治療運動圖表', 'Kinera Physio Exercise Sheet');
+        var protos = DB.protocols || [], exs = DB.exercises || [];
+        document.getElementById('app-title').textContent = t('Kinera × NHS 物理治療運動圖表', 'Kinera × NHS Physio Exercise Sheet');
+        document.getElementById('app-sub').textContent = 'NHS MSK Protocols (' + protos.length + ') • ' + exs.length + ' ' + t('組運動', 'Exercises');
         document.getElementById('tab-selector').textContent = t('1. 選擇運動', '1. Select Spec');
         document.getElementById('lbl-tab-sheet').textContent = t('2. 處方圖表', '2. Sheet');
         document.getElementById('sheet-count').textContent = String(state.handout.length);
+        document.getElementById('lbl-load-json').textContent = t('載入 JSON', 'Load JSON');
         document.getElementById('btn-dl-self').textContent = t('離線 HTML', 'Offline HTML');
         document.getElementById('lbl-autopop').textContent = t('自動彈出', 'Auto-pop');
 
         ['bi','zh','en'].forEach(function (c) { document.getElementById('lang-' + c).classList.toggle('active', state.lang === c); });
         document.getElementById('tab-selector').className = state.tab === 'selector' ? 'kp-btn kp-btn-primary' : 'kp-btn';
-        document.getElementById('tab-sheet').className = state.tab === 'sheet' ? 'kp-btn kp-btn-primary' : 'kp-btn';
+        document.getElementById('tab-sheet').className = state.tab === 'handout' || state.tab === 'sheet' ? 'kp-btn kp-btn-primary' : 'kp-btn';
         document.getElementById('view-selector').style.display = state.tab === 'selector' ? 'block' : 'none';
-        document.getElementById('view-sheet').style.display = state.tab === 'sheet' ? 'block' : 'none';
+        document.getElementById('view-sheet').style.display = state.tab === 'selector' ? 'none' : 'block';
 
-        document.getElementById('region-pills').innerHTML = REGIONS.map(function (r) {
-          var cnt = r.id === 'all' ? EXERCISES.length : EXERCISES.filter(function (e) { return e.region === r.id; }).length;
-          return '<button type="button" class="kp-pill' + (state.region === r.id ? ' active' : '') + '" data-reg="' + r.id + '">' + esc(t(r.zh, r.en)) + ' (' + cnt + ')</button>';
+        renderProtocolBar();
+
+        var hasProto = !!getActiveProtocol();
+        document.getElementById('region-pills').innerHTML = (DB.regions || []).map(function (r) {
+          var cnt = r.id === 'all' ? exs.length : exs.filter(function (e) { return e.region === r.id; }).length;
+          return '<button type="button" class="kp-pill' + (state.region === r.id && !hasProto ? ' active' : '') + '" data-reg="' + esc(r.id) + '">' + esc(t(r.zh, r.en)) + ' (' + cnt + ')</button>';
         }).join('');
 
-        document.getElementById('goal-pills').innerHTML = GOALS.map(function (g) {
-          return '<button type="button" class="kp-pill' + (state.goal === g.id ? ' active-teal' : '') + '" data-goal="' + g.id + '">' + esc(t(g.zh, g.en)) + '</button>';
+        document.getElementById('goal-pills').innerHTML = (DB.goals || []).map(function (g) {
+          return '<button type="button" class="kp-pill' + (state.goal === g.id ? ' active-teal' : '') + '" data-goal="' + esc(g.id) + '">' + esc(t(g.zh, g.en)) + '</button>';
         }).join('');
 
         renderGrid();
@@ -584,7 +469,7 @@
           var title = state.lang === 'bi'
             ? '<div style="font-size:14px;font-weight:700;">' + esc(ex.nameZh) + '</div><div style="font-size:12px;color:#444653;">' + esc(ex.nameEn) + '</div>'
             : '<div style="font-size:14px;font-weight:700;">' + esc(state.lang === 'zh' ? ex.nameZh : ex.nameEn) + '</div>';
-          return '<article class="kp-ex-card' + (saved ? ' selected' : '') + '" data-open="' + ex.id + '">' +
+          return '<article class="kp-ex-card' + (saved ? ' selected' : '') + '" data-open="' + esc(ex.id) + '">' +
             '<div>' +
               renderDualDiagram(ex.pose, 108) +
               '<div style="margin-top:8px;">' + title + '</div>' +
@@ -595,8 +480,8 @@
               '</div>' +
             '</div>' +
             '<div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid #eef0f7;">' +
-              '<button type="button" class="kp-btn" style="flex:1;" data-open="' + ex.id + '">' + esc(t('調校數量', 'Adjust')) + '</button>' +
-              '<button type="button" class="kp-btn ' + (saved ? 'kp-btn-teal' : 'kp-btn-primary') + '" style="flex:1;" data-qadd="' + ex.id + '">' + esc(saved ? t('✓ 已選', '✓ Added') : t('+ 選取', '+ Add')) + '</button>' +
+              '<button type="button" class="kp-btn" style="flex:1;" data-open="' + esc(ex.id) + '">' + esc(t('調校數量', 'Adjust')) + '</button>' +
+              '<button type="button" class="kp-btn ' + (saved ? 'kp-btn-teal' : 'kp-btn-primary') + '" style="flex:1;" data-qadd="' + esc(ex.id) + '">' + esc(saved ? t('✓ 已選', '✓ Added') : t('+ 選取', '+ Add')) + '</button>' +
             '</div>' +
           '</article>';
         }).join('');
@@ -626,7 +511,7 @@
         }
 
         var cards = state.handout.map(function (item, idx) {
-          var ex = EXERCISES.find(function (e) { return e.id === item.exerciseId; });
+          var ex = (DB.exercises || []).find(function (e) { return e.id === item.exerciseId; });
           if (!ex) return '';
           var amt = fmtAmt(item.sets, item.reps, item.holdSec, item.freqKey, item.sideKey);
           var title = state.lang === 'bi'
@@ -636,8 +521,8 @@
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px;">' +
               '<div>' + title + '</div>' +
               '<div class="no-print" style="display:flex;gap:4px;">' +
-                '<button type="button" class="kp-pill" data-open="' + ex.id + '">' + esc(t('改', 'Edit')) + '</button>' +
-                '<button type="button" class="kp-pill" style="color:#ba1a1a;" data-rem="' + ex.id + '">✕</button>' +
+                '<button type="button" class="kp-pill" data-open="' + esc(ex.id) + '">' + esc(t('改', 'Edit')) + '</button>' +
+                '<button type="button" class="kp-pill" style="color:#ba1a1a;" data-rem="' + esc(ex.id) + '">✕</button>' +
               '</div>' +
             '</div>' +
             renderDualDiagram(ex.pose, 108) +
@@ -656,7 +541,7 @@
       function renderModal() {
         var bg = document.getElementById('modal-bg');
         if (!state.modalDraft) { bg.classList.add('hidden'); return; }
-        var ex = EXERCISES.find(function (e) { return e.id === state.modalDraft.exerciseId; });
+        var ex = (DB.exercises || []).find(function (e) { return e.id === state.modalDraft.exerciseId; });
         if (!ex) { bg.classList.add('hidden'); return; }
         bg.classList.remove('hidden');
 
@@ -674,11 +559,12 @@
         document.getElementById('val-reps').textContent = String(state.modalDraft.reps);
         document.getElementById('val-hold').textContent = state.modalDraft.holdSec + 's';
 
+        var FREQ = DB.frequencies || {}, SIDE = DB.sides || {};
         document.getElementById('m-freq-pills').innerHTML = Object.keys(FREQ).map(function (fk) {
-          return '<button type="button" class="kp-pill' + (state.modalDraft.freqKey === fk ? ' active' : '') + '" data-mfreq="' + fk + '">' + esc(t(FREQ[fk].zh, FREQ[fk].en)) + '</button>';
+          return '<button type="button" class="kp-pill' + (state.modalDraft.freqKey === fk ? ' active' : '') + '" data-mfreq="' + esc(fk) + '">' + esc(t(FREQ[fk].zh, FREQ[fk].en)) + '</button>';
         }).join('');
         document.getElementById('m-side-pills').innerHTML = Object.keys(SIDE).map(function (sk) {
-          return '<button type="button" class="kp-pill' + (state.modalDraft.sideKey === sk ? ' active-teal' : '') + '" data-mside="' + sk + '">' + esc(t(SIDE[sk].zh, SIDE[sk].en)) + '</button>';
+          return '<button type="button" class="kp-pill' + (state.modalDraft.sideKey === sk ? ' active-teal' : '') + '" data-mside="' + esc(sk) + '">' + esc(t(SIDE[sk].zh, SIDE[sk].en)) + '</button>';
         }).join('');
 
         var exists = state.handout.some(function (h) { return h.exerciseId === ex.id; });
@@ -689,7 +575,7 @@
       }
 
       function openModal(id) {
-        var ex = EXERCISES.find(function (e) { return e.id === id; });
+        var ex = (DB.exercises || []).find(function (e) { return e.id === id; });
         if (!ex) return;
         var saved = state.handout.find(function (h) { return h.exerciseId === id; });
         state.modalDraft = saved ? Object.assign({}, saved) : {
@@ -698,8 +584,8 @@
         renderModal();
       }
 
-      function dl(filename, text) {
-        var blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+      function dl(filename, text, mime) {
+        var blob = new Blob([text], { type: mime || 'text/html;charset=utf-8' });
         var u = URL.createObjectURL(blob);
         var a = document.createElement('a'); a.href = u; a.download = filename;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
@@ -714,18 +600,80 @@
       document.getElementById('btn-back').addEventListener('click', function () { state.tab = 'selector'; render(); });
       document.getElementById('btn-cols').addEventListener('click', function () { state.cols = state.cols === 2 ? 3 : 2; renderSheet(); });
       document.getElementById('btn-print').addEventListener('click', function () { renderSheet(); window.print(); });
+      document.getElementById('db-notice-close').addEventListener('click', function () { document.getElementById('db-notice').classList.remove('show'); });
+
+      document.getElementById('proto-select').addEventListener('change', function (e) {
+        state.protocolId = e.target.value;
+        if (state.protocolId !== 'all') {
+          state.region = 'all';
+          state.goal = 'all';
+          render();
+          if (state.autoPop) { var m = getFiltered()[0]; if (m) openModal(m.id); }
+        } else {
+          render();
+        }
+      });
+
+      document.getElementById('btn-apply-proto').addEventListener('click', function () {
+        var p = getActiveProtocol();
+        if (!p) return;
+        p.exerciseIds.forEach(function (eid) {
+          if (state.handout.some(function (h) { return h.exerciseId === eid; })) return;
+          var ex = (DB.exercises || []).find(function (x) { return x.id === eid; });
+          if (ex) {
+            state.handout.push({ exerciseId: ex.id, sets: ex.sets, reps: ex.reps, holdSec: ex.holdSec, freqKey: ex.freqKey, sideKey: ex.sideKey });
+          }
+        });
+        render();
+      });
+
+      document.getElementById('btn-dl-json').addEventListener('click', function () {
+        dl('nhs_exercise_database.json', JSON.stringify(DB, null, 2), 'application/json;charset=utf-8');
+      });
+
+      document.getElementById('file-load-json').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var next = JSON.parse(String(reader.result || ''));
+            if (!next || !Array.isArray(next.exercises) || !Array.isArray(next.protocols)) {
+              throw new Error('Invalid JSON structure');
+            }
+            DB = Object.assign({}, DB, next);
+            state.protocolId = 'all';
+            state.region = 'all';
+            state.goal = 'all';
+            state.handout = state.handout.filter(function (h) { return DB.exercises.some(function (x) { return x.id === h.exerciseId; }); });
+            render();
+            showNotice(t('已載入 ' + file.name + ' (' + DB.protocols.length + ' 方案 / ' + DB.exercises.length + ' 運動)', 'Loaded ' + file.name + ' (' + DB.protocols.length + ' protocols / ' + DB.exercises.length + ' exercises)'));
+          } catch (err) {
+            showNotice('JSON Error: ' + (err && err.message ? err.message : 'Invalid file'));
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
       document.getElementById('btn-export-html').addEventListener('click', function () {
         renderSheet();
         var body = document.getElementById('print-sheet').innerHTML;
         dl('kinera_exercise_sheet.html', '<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Kinera 運動處方</title><style>body{margin:0;padding:16px;background:#f6f8fc;color:#1a1b22;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans HK","PingFang HK",sans-serif}.wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid #c4c5d5;border-radius:14px;padding:24px}.no-print{display:none!important}.kp-diagram{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;border:1px solid #dfe2ee;border-radius:10px;overflow:hidden;background:#f8faff}.kp-badge{display:inline-flex;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}.kp-b-blue{background:#e8eeff;color:#00288e}.kp-b-teal{background:#d6f6f0;color:#006a61}.kp-b-gray{background:#eeedf7;color:#444653}@media print{.wrap{border:none;padding:0}}</style></head><body><div class="wrap">' + body + '</div></body></html>');
       });
+
       document.getElementById('btn-dl-self').addEventListener('click', function () {
+        var dbTag = document.getElementById('nhs-exercise-db');
+        if (dbTag) dbTag.textContent = JSON.stringify(DB).replace(/<\//g, '<\\/');
         dl('kinera_physiotools_standalone.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
       });
+
       document.getElementById('chk-autopop').addEventListener('change', function (e) { state.autoPop = !!e.target.checked; });
       document.getElementById('search-input').addEventListener('input', function (e) { state.query = e.target.value; renderGrid(); });
       document.getElementById('btn-reset').addEventListener('click', function () {
-        state.region = 'all'; state.goal = 'all'; state.query = ''; document.getElementById('search-input').value = ''; render();
+        state.protocolId = 'all'; state.region = 'all'; state.goal = 'all'; state.query = '';
+        document.getElementById('search-input').value = '';
+        render();
       });
       ['meta-patient','meta-physio','meta-date'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', renderSheet);
@@ -735,7 +683,9 @@
         var tg = e.target;
         var reg = tg.closest('[data-reg]');
         if (reg) {
-          state.region = reg.getAttribute('data-reg'); render();
+          state.region = reg.getAttribute('data-reg');
+          state.protocolId = 'all';
+          render();
           if (state.autoPop) { var m = getFiltered()[0]; if (m) openModal(m.id); }
           return;
         }
@@ -748,7 +698,7 @@
           var idx = state.handout.findIndex(function (h) { return h.exerciseId === id; });
           if (idx >= 0) state.handout.splice(idx, 1);
           else {
-            var ex = EXERCISES.find(function (x) { return x.id === id; });
+            var ex = (DB.exercises || []).find(function (x) { return x.id === id; });
             if (ex) state.handout.push({ exerciseId: ex.id, sets: ex.sets, reps: ex.reps, holdSec: ex.holdSec, freqKey: ex.freqKey, sideKey: ex.sideKey });
           }
           render(); return;
@@ -803,6 +753,19 @@
       });
 
       render();
+
+      // When served over HTTP/HTTPS, check external JSON file for live updates
+      if ((location.protocol === 'http:' || location.protocol === 'https:') && typeof fetch === 'function') {
+        fetch('./nhs_exercise_database.json', { cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (remoteDb) {
+            if (remoteDb && Array.isArray(remoteDb.exercises) && Array.isArray(remoteDb.protocols)) {
+              DB = remoteDb;
+              render();
+            }
+          })
+          .catch(function () {});
+      }
     })();
   </script>
 </body>

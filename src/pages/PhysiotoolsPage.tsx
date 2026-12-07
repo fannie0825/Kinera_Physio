@@ -2,32 +2,34 @@ import {
   Activity,
   ChevronLeft,
   ChevronRight,
+  Database,
   Download,
+  ExternalLink,
   FileDown,
   FileText,
+  Layers,
   Minus,
   Plus,
   Printer,
   RotateCcw,
   Search,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ChangeEvent, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnatomicalDiagram } from '@/components/AnatomicalDiagram';
 import {
-  BILINGUAL_EXERCISES,
+  DEFAULT_NHS_DATABASE,
   formatAmountParts,
-  FREQ_LABELS,
-  GOAL_SPECS,
-  REGION_SPECS,
-  SIDE_LABELS,
+  parseCustomNhsDatabase,
   type BilingualExercise,
   type FreqKey,
   type GoalSpec,
   type LangMode,
+  type NhsExerciseDatabase,
   type RegionSpec,
   type SideKey,
 } from '@/data/physiotoolsCatalog';
@@ -47,7 +49,22 @@ function t(lang: LangMode, zh: string, en: string) {
   return `${zh} / ${en}`;
 }
 
+function triggerBlobDownload(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export function PhysiotoolsPage() {
+  const [db, setDb] = useState<NhsExerciseDatabase>(DEFAULT_NHS_DATABASE);
+  const [dbStatus, setDbStatus] = useState<string | null>(null);
+
   const [lang, setLang] = useState<LangMode>('bi');
   const [tab, setTab] = useState<'selector' | 'handout'>('selector');
   const [cols, setCols] = useState<2 | 3>(2);
@@ -55,6 +72,7 @@ export function PhysiotoolsPage() {
 
   const [region, setRegion] = useState<RegionSpec>('all');
   const [goal, setGoal] = useState<GoalSpec>('all');
+  const [protocolId, setProtocolId] = useState<string>('all');
   const [query, setQuery] = useState('');
 
   const [handout, setHandout] = useState<HandoutItem[]>([]);
@@ -64,9 +82,21 @@ export function PhysiotoolsPage() {
   const [physioName, setPhysioName] = useState('林思雅 物理治療師 / Dr. Maya Lin, PT');
   const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10));
 
+  const activeProtocol = useMemo(
+    () => (protocolId === 'all' ? null : db.protocols.find((p) => p.id === protocolId) ?? null),
+    [db.protocols, protocolId],
+  );
+
+  const activeProtocolSource = activeProtocol ? db.sources[activeProtocol.sourceId] ?? null : null;
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return BILINGUAL_EXERCISES.filter((ex) => {
+    const orderMap = activeProtocol
+      ? new Map(activeProtocol.exerciseIds.map((eid, idx) => [eid, idx]))
+      : null;
+
+    const list = db.exercises.filter((ex) => {
+      if (orderMap && !orderMap.has(ex.id)) return false;
       if (region !== 'all' && ex.region !== region) return false;
       if (goal !== 'all' && ex.goal !== goal) return false;
       if (!q) return true;
@@ -76,7 +106,12 @@ export function PhysiotoolsPage() {
         ex.code.toLowerCase().includes(q)
       );
     });
-  }, [region, goal, query]);
+
+    if (orderMap) {
+      return [...list].sort((a, b) => (orderMap.get(a.id) ?? 999) - (orderMap.get(b.id) ?? 999));
+    }
+    return list;
+  }, [db.exercises, activeProtocol, region, goal, query]);
 
   const openModal = (ex: BilingualExercise) => {
     const existing = handout.find((h) => h.exerciseId === ex.id);
@@ -96,12 +131,51 @@ export function PhysiotoolsPage() {
 
   const handleSelectRegion = (next: RegionSpec) => {
     setRegion(next);
+    setProtocolId('all');
     if (autoPop) {
-      const first = BILINGUAL_EXERCISES.find(
+      const first = db.exercises.find(
         (ex) => (next === 'all' || ex.region === next) && (goal === 'all' || ex.goal === goal),
       );
       if (first) openModal(first);
     }
+  };
+
+  const handleSelectProtocol = (nextId: string) => {
+    setProtocolId(nextId);
+    if (nextId !== 'all') {
+      const proto = db.protocols.find((p) => p.id === nextId);
+      if (proto) {
+        setRegion('all');
+        setGoal('all');
+        if (autoPop) {
+          const firstEx = db.exercises.find((e) => e.id === proto.exerciseIds[0]);
+          if (firstEx) openModal(firstEx);
+        }
+      }
+    }
+  };
+
+  const applyActiveProtocol = () => {
+    if (!activeProtocol) return;
+    setHandout((prev) => {
+      const existingIds = new Set(prev.map((h) => h.exerciseId));
+      const additions: HandoutItem[] = [];
+      for (const eid of activeProtocol.exerciseIds) {
+        if (existingIds.has(eid)) continue;
+        const ex = db.exercises.find((e) => e.id === eid);
+        if (ex) {
+          additions.push({
+            exerciseId: ex.id,
+            sets: ex.sets,
+            reps: ex.reps,
+            holdSec: ex.holdSec,
+            freqKey: ex.freqKey,
+            sideKey: ex.sideKey,
+          });
+        }
+      }
+      return [...prev, ...additions];
+    });
   };
 
   const toggleQuickAdd = (ex: BilingualExercise) => {
@@ -142,23 +216,46 @@ export function PhysiotoolsPage() {
     openModal(filtered[nextIdx]);
   };
 
+  const handleLoadJsonDb = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const nextDb = parseCustomNhsDatabase(String(reader.result ?? ''));
+        setDb(nextDb);
+        setProtocolId('all');
+        setRegion('all');
+        setGoal('all');
+        setHandout((prev) => prev.filter((h) => nextDb.exercises.some((ex) => ex.id === h.exerciseId)));
+        setDbStatus(
+          t(
+            lang,
+            `已載入 ${file.name} (${nextDb.protocols.length} 方案 / ${nextDb.exercises.length} 運動)`,
+            `Loaded ${file.name} (${nextDb.protocols.length} protocols / ${nextDb.exercises.length} exercises)`,
+          ),
+        );
+      } catch (err) {
+        setDbStatus(err instanceof Error ? err.message : 'Invalid JSON database file');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  const handleDownloadJsonDb = () => {
+    triggerBlobDownload('nhs_exercise_database.json', JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
+  };
+
   const handleExportPatientHtml = () => {
     const el = document.getElementById('pic-amount-print-sheet');
     if (!el) return;
     const doc = `<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>${patientName} — 運動處方</title><script src="https://cdn.tailwindcss.com"></script><style>.no-print{display:none!important}@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff}}</style></head><body class="bg-slate-50 p-4 text-slate-900"><div class="mx-auto max-w-4xl rounded-xl border border-slate-300 bg-white p-6">${el.innerHTML}</div></body></html>`;
-    const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'kinera_exercise_sheet.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    triggerBlobDownload('kinera_exercise_sheet.html', doc, 'text/html;charset=utf-8');
   };
 
   const modalExercise = modalDraft
-    ? BILINGUAL_EXERCISES.find((e) => e.id === modalDraft.exerciseId) ?? null
+    ? db.exercises.find((e) => e.id === modalDraft.exerciseId) ?? null
     : null;
 
   return (
@@ -172,8 +269,12 @@ export function PhysiotoolsPage() {
             </span>
             <div>
               <h1 className="font-headline text-base font-bold text-on-surface">
-                {t(lang, 'Kinera 物理治療運動圖表', 'Kinera Physio Exercise Sheet')}
+                {t(lang, 'Kinera × NHS 物理治療運動圖表', 'Kinera × NHS Physio Exercise Sheet')}
               </h1>
+              <p className="text-[11px] font-medium text-on-surface-variant tabular-nums">
+                NHS MSK Protocols ({db.protocols.length}) • {db.exercises.length}{' '}
+                {t(lang, '組運動', 'Exercises')}
+              </p>
             </div>
           </div>
 
@@ -227,6 +328,26 @@ export function PhysiotoolsPage() {
               </span>
             </button>
 
+            <button
+              type="button"
+              onClick={handleDownloadJsonDb}
+              className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface hover:border-primary"
+              title="Download NHS JSON Database">
+              <Database className="h-3.5 w-3.5 text-primary" />
+              <span>JSON</span>
+            </button>
+
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface hover:border-primary">
+              <Upload className="h-3.5 w-3.5 text-secondary" />
+              <span>{t(lang, '載入', 'Load')}</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleLoadJsonDb}
+                className="sr-only"
+              />
+            </label>
+
             <a
               href="/kinera_physiotools_standalone.html"
               download="kinera_physiotools_standalone.html"
@@ -246,23 +367,82 @@ export function PhysiotoolsPage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+        {dbStatus ? (
+          <div className="no-print mb-3 flex items-center justify-between rounded-md border border-secondary/40 bg-secondary-container/40 px-3 py-2 text-xs font-semibold text-on-secondary-container">
+            <span>{dbStatus}</span>
+            <button type="button" onClick={() => setDbStatus(null)} aria-label="Dismiss">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : null}
+
         {tab === 'selector' ? (
           <>
             {/* Compact Spec Selector */}
             <section className="no-print space-y-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
+              {/* NHS Clinical Protocol Selector Row */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-outline-variant/40 pb-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
+                    <Layers className="h-3.5 w-3.5" />
+                    {t(lang, 'NHS 臨床方案', 'NHS Protocol')}
+                  </span>
+                  <select
+                    aria-label="NHS Clinical Protocol"
+                    value={protocolId}
+                    onChange={(e) => handleSelectProtocol(e.target.value)}
+                    className="max-w-full rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:border-primary focus:outline-none">
+                    <option value="all">
+                      {t(lang, `全部運動 (${db.exercises.length})`, `All Exercises (${db.exercises.length})`)}
+                    </option>
+                    {db.protocols.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        [{p.code}] {t(lang, p.nameZh, p.nameEn)} ({p.exerciseIds.length})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {activeProtocol ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {activeProtocolSource ? (
+                      <a
+                        href={activeProtocolSource.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 text-xs font-semibold text-primary hover:border-primary">
+                        <span>{activeProtocolSource.org}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={applyActiveProtocol}
+                      className="inline-flex items-center gap-1 rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary shadow-sm hover:opacity-95">
+                      ＋{' '}
+                      {t(
+                        lang,
+                        `套用整套方案 (${activeProtocol.exerciseIds.length})`,
+                        `Apply Protocol (${activeProtocol.exerciseIds.length})`,
+                      )}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="flex flex-wrap items-center gap-1.5">
-                {REGION_SPECS.map((r) => {
+                {db.regions.map((r) => {
                   const cnt =
                     r.id === 'all'
-                      ? BILINGUAL_EXERCISES.length
-                      : BILINGUAL_EXERCISES.filter((ex) => ex.region === r.id).length;
+                      ? db.exercises.length
+                      : db.exercises.filter((ex) => ex.region === r.id).length;
                   return (
                     <button
                       key={r.id}
                       type="button"
                       onClick={() => handleSelectRegion(r.id)}
                       className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                        region === r.id
+                        region === r.id && !activeProtocol
                           ? 'bg-primary text-on-primary shadow-sm'
                           : 'border border-outline-variant/80 bg-surface-container-low text-on-surface-variant hover:border-primary/40 hover:text-on-surface'
                       }`}>
@@ -274,7 +454,7 @@ export function PhysiotoolsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant/40 pt-3">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {GOAL_SPECS.map((g) => (
+                  {db.goals.map((g) => (
                     <button
                       key={g.id}
                       type="button"
@@ -314,6 +494,7 @@ export function PhysiotoolsPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      setProtocolId('all');
                       setRegion('all');
                       setGoal('all');
                       setQuery('');
@@ -335,7 +516,16 @@ export function PhysiotoolsPage() {
                 const holdSec = saved?.holdSec ?? ex.holdSec;
                 const freqKey = saved?.freqKey ?? ex.freqKey;
                 const sideKey = saved?.sideKey ?? ex.sideKey;
-                const amt = formatAmountParts(sets, reps, holdSec, freqKey, sideKey, lang);
+                const amt = formatAmountParts(
+                  sets,
+                  reps,
+                  holdSec,
+                  freqKey,
+                  sideKey,
+                  lang,
+                  db.frequencies,
+                  db.sides,
+                );
                 const isAdded = !!saved;
 
                 return (
@@ -496,7 +686,7 @@ export function PhysiotoolsPage() {
                     cols === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
                   }`}>
                   {handout.map((item, idx) => {
-                    const ex = BILINGUAL_EXERCISES.find((e) => e.id === item.exerciseId);
+                    const ex = db.exercises.find((e) => e.id === item.exerciseId);
                     if (!ex) return null;
                     const amt = formatAmountParts(
                       item.sets,
@@ -505,6 +695,8 @@ export function PhysiotoolsPage() {
                       item.freqKey,
                       item.sideKey,
                       lang,
+                      db.frequencies,
+                      db.sides,
                     );
                     return (
                       <div
@@ -674,7 +866,7 @@ export function PhysiotoolsPage() {
                     {t(lang, '頻率 Frequency', 'Frequency')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {(Object.keys(FREQ_LABELS) as FreqKey[]).map((fk) => (
+                    {(Object.keys(db.frequencies) as FreqKey[]).map((fk) => (
                       <button
                         key={fk}
                         type="button"
@@ -684,7 +876,7 @@ export function PhysiotoolsPage() {
                             ? 'bg-primary text-on-primary'
                             : 'border border-outline-variant bg-surface-container-low text-on-surface-variant'
                         }`}>
-                        {t(lang, FREQ_LABELS[fk].zh, FREQ_LABELS[fk].en)}
+                        {t(lang, db.frequencies[fk].zh, db.frequencies[fk].en)}
                       </button>
                     ))}
                   </div>
@@ -695,7 +887,7 @@ export function PhysiotoolsPage() {
                     {t(lang, '側別 Side', 'Side')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {(Object.keys(SIDE_LABELS) as SideKey[]).map((sk) => (
+                    {(Object.keys(db.sides) as SideKey[]).map((sk) => (
                       <button
                         key={sk}
                         type="button"
@@ -705,7 +897,7 @@ export function PhysiotoolsPage() {
                             ? 'bg-secondary text-on-secondary'
                             : 'border border-outline-variant bg-surface-container-low text-on-surface-variant'
                         }`}>
-                        {t(lang, SIDE_LABELS[sk].zh, SIDE_LABELS[sk].en)}
+                        {t(lang, db.sides[sk].zh, db.sides[sk].en)}
                       </button>
                     ))}
                   </div>
