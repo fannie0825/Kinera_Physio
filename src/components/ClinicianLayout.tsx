@@ -89,7 +89,7 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
                 <span className="block font-headline text-base font-semibold text-on-surface">
                   Kinera Physio
                 </span>
-                <span className="block text-[11px] font-medium text-on-surface-variant">
+                <span className="block text-xs font-medium text-on-surface-variant">
                   {CLINICIAN.displayName}, {CLINICIAN.credentials}
                 </span>
               </div>
@@ -117,7 +117,7 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
                         : 'border border-outline-variant/70 bg-surface-container-low text-on-surface-variant hover:border-primary/40 hover:text-on-surface'
                   }`}>
                   <span
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-xs font-semibold ${
                       isCurrent
                         ? 'bg-on-primary/20 text-on-primary'
                         : isComplete
@@ -139,7 +139,7 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
             {activePatient ? (
               <div className="flex items-center gap-2 rounded-md border border-outline-variant/70 bg-surface-container-low px-2.5 py-1">
                 <span
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold text-white"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold text-white"
                   style={{ backgroundColor: activePatient.avatarColor }}>
                   {initials(activePatient.name)}
                 </span>

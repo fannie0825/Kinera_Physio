@@ -18,7 +18,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { type ChangeEvent, useMemo, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnatomicalDiagram } from '@/components/AnatomicalDiagram';
 import {
@@ -216,6 +216,55 @@ export function PhysiotoolsPage() {
     openModal(filtered[nextIdx]);
   };
 
+  useEffect(() => {
+    if (!modalDraft) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModalDraft(null);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (filtered.length === 0) return;
+        const idx = filtered.findIndex((item) => item.id === modalDraft.exerciseId);
+        const nextIdx = idx < 0 ? 0 : (idx - 1 + filtered.length) % filtered.length;
+        const ex = filtered[nextIdx];
+        const existing = handout.find((h) => h.exerciseId === ex.id);
+        setModalDraft(
+          existing
+            ? { ...existing }
+            : {
+                exerciseId: ex.id,
+                sets: ex.sets,
+                reps: ex.reps,
+                holdSec: ex.holdSec,
+                freqKey: ex.freqKey,
+                sideKey: ex.sideKey,
+              },
+        );
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (filtered.length === 0) return;
+        const idx = filtered.findIndex((item) => item.id === modalDraft.exerciseId);
+        const nextIdx = idx < 0 ? 0 : (idx + 1) % filtered.length;
+        const ex = filtered[nextIdx];
+        const existing = handout.find((h) => h.exerciseId === ex.id);
+        setModalDraft(
+          existing
+            ? { ...existing }
+            : {
+                exerciseId: ex.id,
+                sets: ex.sets,
+                reps: ex.reps,
+                holdSec: ex.holdSec,
+                freqKey: ex.freqKey,
+                sideKey: ex.sideKey,
+              },
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalDraft, filtered, handout]);
+
   const handleLoadJsonDb = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -268,10 +317,10 @@ export function PhysiotoolsPage() {
               <Activity className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="font-headline text-base font-bold text-on-surface">
+              <h1 className="font-headline text-lg font-bold text-on-surface sm:text-xl">
                 {t(lang, 'Kinera × NHS 物理治療運動圖表', 'Kinera × NHS Physio Exercise Sheet')}
               </h1>
-              <p className="text-[11px] font-medium text-on-surface-variant tabular-nums">
+              <p className="text-xs font-medium text-on-surface-variant tabular-nums">
                 NHS MSK Protocols ({db.protocols.length}) • {db.exercises.length}{' '}
                 {t(lang, '組運動', 'Exercises')}
               </p>
@@ -323,7 +372,7 @@ export function PhysiotoolsPage() {
               }`}>
               <FileText className="h-3.5 w-3.5" />
               {t(lang, '2. 處方圖表', '2. Sheet')}
-              <span className="rounded-sm bg-secondary-container px-1.5 py-0.5 font-mono text-[11px] font-bold text-on-secondary-container tabular-nums">
+              <span className="rounded-sm bg-secondary-container px-1.5 py-0.5 font-mono text-xs font-bold text-on-secondary-container tabular-nums">
                 {handout.length}
               </span>
             </button>
@@ -552,7 +601,7 @@ export function PhysiotoolsPage() {
                       </div>
 
                       {/* Pure Exercise Amount Badges */}
-                      <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] tabular-nums">
+                      <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
                         <span className="rounded-sm bg-primary/10 px-2 py-0.5 font-bold text-primary">
                           {amt.setsReps}
                         </span>
@@ -709,7 +758,7 @@ export function PhysiotoolsPage() {
                                 <h3 className="font-title text-sm font-bold text-on-surface">
                                   {idx + 1}. {ex.nameZh}
                                 </h3>
-                                <p className="text-[11px] font-semibold text-on-surface-variant">
+                                <p className="text-xs font-semibold text-on-surface-variant">
                                   {ex.nameEn}
                                 </p>
                               </>
@@ -723,7 +772,7 @@ export function PhysiotoolsPage() {
                             <button
                               type="button"
                               onClick={() => openModal(ex)}
-                              className="rounded border border-outline-variant px-2 py-0.5 text-[11px] font-semibold text-primary">
+                              className="rounded border border-outline-variant px-2 py-0.5 text-xs font-semibold text-primary">
                               {t(lang, '改', 'Edit')}
                             </button>
                             <button
@@ -732,8 +781,8 @@ export function PhysiotoolsPage() {
                                 setHandout((prev) => prev.filter((h) => h.exerciseId !== ex.id))
                               }
                               aria-label="Remove"
-                              className="rounded border border-error/30 px-1.5 py-0.5 text-[11px] text-error">
-                              <Trash2 className="h-3 w-3" />
+                              className="rounded border border-error/30 px-1.5 py-0.5 text-xs text-error">
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
@@ -779,7 +828,7 @@ export function PhysiotoolsPage() {
             className="w-full max-w-xl overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-outline-variant/50 bg-background/70 px-5 py-3.5">
               <div>
-                <span className="font-mono text-[11px] font-semibold text-primary">
+                <span className="font-mono text-xs font-semibold text-primary">
                   {modalExercise.code}
                 </span>
                 <h2 id="pt-pop-title" className="font-headline text-lg font-bold text-on-surface">
@@ -826,19 +875,20 @@ export function PhysiotoolsPage() {
                 ).map((cfg) => (
                   <div
                     key={cfg.key}
-                    className="rounded-md border border-outline-variant/70 bg-surface-container-low p-2.5 text-center">
-                    <span className="block text-[11px] font-semibold text-on-surface-variant">
+                    className="rounded-md bg-surface-container-low p-2.5 text-center">
+                    <span className="block text-xs font-semibold text-on-surface-variant">
                       {cfg.label}
                     </span>
                     <div className="mt-1.5 flex items-center justify-between gap-1">
                       <button
                         type="button"
+                        aria-label={`Decrease ${cfg.label}`}
                         onClick={() =>
                           setModalDraft((d) =>
                             d ? { ...d, [cfg.key]: Math.max(cfg.min, d[cfg.key] - 1) } : d,
                           )
                         }
-                        className="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest">
+                        className="inline-flex h-8 w-8 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest">
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="font-mono text-base font-bold text-on-surface tabular-nums">
@@ -847,12 +897,13 @@ export function PhysiotoolsPage() {
                       </span>
                       <button
                         type="button"
+                        aria-label={`Increase ${cfg.label}`}
                         onClick={() =>
                           setModalDraft((d) =>
                             d ? { ...d, [cfg.key]: Math.min(cfg.max, d[cfg.key] + 1) } : d,
                           )
                         }
-                        className="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest">
+                        className="inline-flex h-8 w-8 items-center justify-center rounded border border-outline-variant bg-surface-container-lowest">
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -862,7 +913,7 @@ export function PhysiotoolsPage() {
 
               <div className="space-y-2.5">
                 <div>
-                  <span className="block text-[11px] font-semibold text-on-surface-variant">
+                  <span className="block text-xs font-semibold text-on-surface-variant">
                     {t(lang, '頻率 Frequency', 'Frequency')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
@@ -883,7 +934,7 @@ export function PhysiotoolsPage() {
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-semibold text-on-surface-variant">
+                  <span className="block text-xs font-semibold text-on-surface-variant">
                     {t(lang, '側別 Side', 'Side')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">

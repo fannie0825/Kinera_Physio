@@ -14,7 +14,18 @@ export interface PoseFrame {
   armF: [Pt, Pt, Pt];
   legB?: [Pt, Pt, Pt, Pt?];
   legF: [Pt, Pt, Pt, Pt?];
-  prop?: 'mat' | 'chair' | 'wall' | 'step' | 'roller' | 'band-r' | 'band-l' | 'table' | 'dumbbell' | 'wand';
+  prop?:
+    | 'mat'
+    | 'chair'
+    | 'wall'
+    | 'step'
+    | 'roller'
+    | 'band-r'
+    | 'band-l'
+    | 'table'
+    | 'dumbbell'
+    | 'chair-dumbbell'
+    | 'wand';
   arrow?: string;
   /** Optional override for spine curve (quadratic control point). */
   spineCtrl?: Pt;
@@ -27,71 +38,111 @@ export interface PosePair {
 
 export const POSE_MAP = rawPoseLibrary as unknown as Record<string, PosePair>;
 
+function capsulePath(a: Pt, b: Pt, r1: number, r2: number): string {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 0.5) {
+    const r = Math.max(r1, r2);
+    return `M${(a[0] - r).toFixed(1)},${a[1].toFixed(1)} A${r},${r} 0 1 0 ${(a[0] + r).toFixed(1)},${a[1].toFixed(1)} A${r},${r} 0 1 0 ${(a[0] - r).toFixed(1)},${a[1].toFixed(1)} Z`;
+  }
+  const nx = -dy / len;
+  const ny = dx / len;
+  const p1x = (a[0] + nx * r1).toFixed(1);
+  const p1y = (a[1] + ny * r1).toFixed(1);
+  const p2x = (b[0] + nx * r2).toFixed(1);
+  const p2y = (b[1] + ny * r2).toFixed(1);
+  const p3x = (b[0] - nx * r2).toFixed(1);
+  const p3y = (b[1] - ny * r2).toFixed(1);
+  const p4x = (a[0] - nx * r1).toFixed(1);
+  const p4y = (a[1] - ny * r1).toFixed(1);
+  return `M${p1x},${p1y} L${p2x},${p2y} A${r2},${r2} 0 0 0 ${p3x},${p3y} L${p4x},${p4y} A${r1},${r1} 0 0 0 ${p1x},${p1y} Z`;
+}
+
+function renderChairSvg() {
+  return (
+    <g stroke="#94A3B8" strokeWidth="2.1" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="57" y1="36" x2="57" y2="99" />
+      <line x1="57" y1="73" x2="90" y2="73" />
+      <line x1="88" y1="73" x2="88" y2="99" />
+      <line x1="57" y1="39" x2="62" y2="39" strokeWidth="3" />
+    </g>
+  );
+}
+
 function renderProp(prop: PoseFrame['prop'], f: PoseFrame) {
   switch (prop) {
     case 'chair':
+      return renderChairSvg();
+    case 'chair-dumbbell':
       return (
-        <g stroke="#94A3B8" strokeWidth="2.2" fill="none" strokeLinecap="round">
-          <line x1="58" y1="36" x2="58" y2="99" />
-          <line x1="58" y1="73" x2="90" y2="73" />
-          <line x1="88" y1="73" x2="88" y2="99" />
+        <g>
+          {renderChairSvg()}
+          <rect x="82" y="65" width="24" height="7" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
+          <line x1="94" y1="72" x2="94" y2="99" stroke="#94A3B8" strokeWidth="1.8" />
+          <rect x={f.armF[2][0] - 2} y={f.armF[2][1] - 4.5} width="4" height="9" rx="1.5" fill="#0D9488" />
+          <circle cx={f.armF[2][0] + 3} cy={f.armF[2][1]} r="4.2" fill="#0D9488" />
         </g>
       );
     case 'wall':
-      return <line x1="118" y1="10" x2="118" y2="103" stroke="#94A3B8" strokeWidth="3.5" />;
+      return (
+        <g>
+          <line x1="118" y1="10" x2="118" y2="102" stroke="#94A3B8" strokeWidth="3.2" strokeLinecap="round" />
+          {[18, 38, 58, 78].map((y) => (
+            <line key={y} x1="119" y1={y} x2="124" y2={y + 6} stroke="#CBD5E1" strokeWidth="1.2" />
+          ))}
+        </g>
+      );
     case 'step':
       return (
-        <rect
-          x="48"
-          y="85"
-          width="42"
-          height="17"
-          rx="2"
-          fill="#E2E8F0"
-          stroke="#94A3B8"
-          strokeWidth="1.5"
-        />
+        <g>
+          <rect x="48" y="85" width="42" height="17" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.4" />
+          <rect x="48" y="85" width="42" height="3.5" rx="1.2" fill="#94A3B8" />
+        </g>
       );
     case 'roller':
       return (
-        <circle
-          cx="80"
-          cy="91"
-          r="7.5"
-          fill="#CCFBF1"
-          stroke="#0D9488"
-          strokeWidth="2"
-        />
+        <g>
+          <circle cx="80" cy="91" r="7.5" fill="#CCFBF1" stroke="#0D9488" strokeWidth="2" />
+          <circle cx="80" cy="91" r="2.2" fill="#0D9488" />
+        </g>
       );
     case 'table':
       return (
-        <g stroke="#94A3B8" strokeWidth="2" fill="#F1F5F9">
+        <g stroke="#94A3B8" strokeWidth="1.8" fill="#F1F5F9">
           <rect x="112" y="56" width="28" height="45" rx="2" />
+          <line x1="112" y1="62" x2="140" y2="62" stroke="#CBD5E1" strokeWidth="1.5" />
         </g>
       );
     case 'band-r':
       return (
-        <line
-          x1={f.armF[2][0]}
-          y1={f.armF[2][1]}
-          x2="150"
-          y2={f.armF[2][1] + 2}
-          stroke="#0D9488"
-          strokeWidth="2.2"
-          strokeDasharray="3 3"
-        />
+        <g>
+          <circle cx="150" cy={f.armF[2][1] + 2} r="2.5" fill="#0D9488" />
+          <line
+            x1={f.armF[2][0]}
+            y1={f.armF[2][1]}
+            x2="150"
+            y2={f.armF[2][1] + 2}
+            stroke="#0D9488"
+            strokeWidth="2.1"
+            strokeDasharray="3.2 2.6"
+          />
+        </g>
       );
     case 'band-l':
       return (
-        <line
-          x1="24"
-          y1="82"
-          x2={f.legF[1][0]}
-          y2={f.legF[1][1]}
-          stroke="#0D9488"
-          strokeWidth="2.2"
-          strokeDasharray="3 3"
-        />
+        <g>
+          <circle cx="24" cy="82" r="2.5" fill="#0D9488" />
+          <line
+            x1="24"
+            y1="82"
+            x2={f.legF[1][0]}
+            y2={f.legF[1][1]}
+            stroke="#0D9488"
+            strokeWidth="2.1"
+            strokeDasharray="3.2 2.6"
+          />
+        </g>
       );
     case 'wand':
       return (
@@ -101,15 +152,15 @@ function renderProp(prop: PoseFrame['prop'], f: PoseFrame) {
           x2={f.armF[2][0] + 10}
           y2={f.armF[2][1] - 8}
           stroke="#64748B"
-          strokeWidth="2.5"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
       );
     case 'dumbbell':
       return (
         <g>
-          <rect x="82" y="66" width="24" height="8" rx="2" fill="#E2E8F0" />
-          <circle cx={f.armF[2][0] + 2} cy={f.armF[2][1]} r="5" fill="#0D9488" />
+          <rect x="82" y="65" width="24" height="7" rx="2" fill="#E2E8F0" />
+          <circle cx={f.armF[2][0] + 2} cy={f.armF[2][1]} r="4.6" fill="#0D9488" />
         </g>
       );
     default:
@@ -117,9 +168,21 @@ function renderProp(prop: PoseFrame['prop'], f: PoseFrame) {
   }
 }
 
-function MannequinSvg({ frame, isEnd, uid }: { frame: PoseFrame; isEnd: boolean; uid: string }) {
-  const cTorso = '#1E40AF';
-  const cDistal = '#0D9488';
+export function MannequinSvg({
+  frame,
+  isEnd,
+  uid,
+  primaryColor = '#1E40AF',
+  distalColor = '#0D9488',
+}: {
+  frame: PoseFrame;
+  isEnd: boolean;
+  uid: string;
+  primaryColor?: string;
+  distalColor?: string;
+}) {
+  const cTorso = primaryColor;
+  const cDistal = distalColor;
   const cBack = '#94A3B8';
   const [hx, hy] = frame.head;
   const [sx, sy] = frame.sh;
@@ -129,11 +192,20 @@ function MannequinSvg({ frame, isEnd, uid }: { frame: PoseFrame; isEnd: boolean;
     ? `M${sx},${sy} Q${frame.spineCtrl[0]},${frame.spineCtrl[1]} ${px},${py}`
     : `M${sx},${sy} L${px},${py}`;
 
-  const neckX = sx + (hx - sx) * 0.35;
-  const neckY = sy + (hy - sy) * 0.35;
+  const neckX = sx + (hx - sx) * 0.36;
+  const neckY = sy + (hy - sy) * 0.36;
+  const midX = Math.round((sx + px) / 2);
 
-  const faceDx = frame.face === 'r' ? 8 : frame.face === 'l' ? -8 : 0;
-  const faceDy = frame.face === 'u' ? -8 : frame.face === 'd' ? 8 : 0;
+  const faceDx = frame.face === 'r' ? 7.8 : frame.face === 'l' ? -7.8 : 0;
+  const faceDy = frame.face === 'u' ? -7.8 : frame.face === 'd' ? 7.8 : 0;
+
+  const needsPillow =
+    (frame.prop === 'mat' || frame.prop === 'wand') &&
+    hy >= 72 &&
+    hy <= 90 &&
+    frame.face !== 'd';
+  const pillowTop = hy + 7.2;
+  const pillowH = Math.max(3.5, 100 - pillowTop);
 
   return (
     <svg viewBox="0 0 180 112" className="block h-full w-full" aria-hidden="true">
@@ -145,118 +217,111 @@ function MannequinSvg({ frame, isEnd, uid }: { frame: PoseFrame; isEnd: boolean;
           refX="4"
           refY="3"
           orient="auto">
-          <path d="M0,0.5 L5,3 L0,5.5 Z" fill="#0D9488" />
+          <path d="M0,0.5 L5,3 L0,5.5 Z" fill={cDistal} />
         </marker>
       </defs>
 
-      {/* Clinical floor / mat line */}
-      <line
-        x1="14"
-        y1="102"
-        x2="166"
-        y2="102"
-        stroke={frame.prop === 'mat' ? '#94A3B8' : '#CBD5E1'}
-        strokeWidth={frame.prop === 'mat' ? '2.5' : '1.5'}
-        strokeDasharray={frame.prop === 'mat' ? undefined : '3 3'}
-      />
+      {/* Subtle clinical posture plumb line & ground shadow */}
+      <line x1={midX} y1="10" x2={midX} y2="101" stroke="#E2E8F0" strokeWidth="0.9" strokeDasharray="2 3" />
+      <rect x="14" y="102" width="152" height="5" rx="2.5" fill="#E8EEFF" opacity="0.65" />
+
+      {/* Floor / Exercise Mat */}
+      {frame.prop === 'mat' ? (
+        <rect x="16" y="100" width="148" height="3.5" rx="1.75" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="0.8" />
+      ) : (
+        <line x1="14" y1="102" x2="166" y2="102" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="3 3" />
+      )}
+
+      {/* Low-profile head pillow for supine & side-lying poses */}
+      {needsPillow ? (
+        <rect
+          x={hx - 11}
+          y={pillowTop}
+          width="22"
+          height={pillowH}
+          rx="2"
+          fill="#E2E8F0"
+          stroke="#94A3B8"
+          strokeWidth="0.8"
+        />
+      ) : null}
 
       {renderProp(frame.prop, frame)}
 
-      {/* Back leg & back arm for anatomical depth */}
+      {/* Far/Back Leg & Arm (tapered capsules in neutral slate for anatomical depth) */}
       {frame.legB ? (
-        <g stroke={cBack} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <polyline
-            points={`${frame.legB[0][0]},${frame.legB[0][1]} ${frame.legB[1][0]},${frame.legB[1][1]} ${frame.legB[2][0]},${frame.legB[2][1]}${
-              frame.legB[3] ? ` ${frame.legB[3][0]},${frame.legB[3][1]}` : ''
-            }`}
-            strokeWidth="5.5"
-          />
+        <g fill={cBack}>
+          <path d={capsulePath(frame.legB[0], frame.legB[1], 3.5, 2.5)} />
+          <path d={capsulePath(frame.legB[1], frame.legB[2], 2.5, 1.8)} />
+          {frame.legB[3] ? <path d={capsulePath(frame.legB[2], frame.legB[3], 1.9, 1.2)} /> : null}
         </g>
       ) : null}
 
       {frame.armB ? (
-        <g stroke={cBack} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <polyline
-            points={`${frame.armB[0][0]},${frame.armB[0][1]} ${frame.armB[1][0]},${frame.armB[1][1]} ${frame.armB[2][0]},${frame.armB[2][1]}`}
-            strokeWidth="4.5"
-          />
-          <circle cx={frame.armB[2][0]} cy={frame.armB[2][1]} r="2.8" fill={cBack} />
+        <g fill={cBack}>
+          <path d={capsulePath(frame.armB[0], frame.armB[1], 2.8, 2.1)} />
+          <path d={capsulePath(frame.armB[1], frame.armB[2], 2.1, 1.5)} />
+          <circle cx={frame.armB[2][0]} cy={frame.armB[2][1]} r="2.2" />
         </g>
       ) : null}
 
-      {/* Neck & Contoured Torso */}
-      <line x1={sx} y1={sy} x2={neckX} y2={neckY} stroke={cTorso} strokeWidth="5.5" strokeLinecap="round" />
-      <path d={spineD} fill="none" stroke={cTorso} strokeWidth="10.5" strokeLinecap="round" />
-      <circle cx={px} cy={py} r="5.5" fill={cTorso} />
+      {/* Neck & Tapered Contoured Torso */}
+      <path d={capsulePath([sx, sy], [neckX, neckY], 3.0, 2.4)} fill={cTorso} />
+      {frame.spineCtrl ? (
+        <g>
+          <path d={spineD} fill="none" stroke={cTorso} strokeWidth="10.2" strokeLinecap="round" />
+          <circle cx={px} cy={py} r="5.1" fill={cTorso} />
+          <path d={spineD} fill="none" stroke="#93C5FD" strokeWidth="1.1" strokeLinecap="round" opacity="0.45" />
+        </g>
+      ) : (
+        <g>
+          <path d={capsulePath([sx, sy], [px, py], 6.0, 4.7)} fill={cTorso} />
+          <line x1={sx} y1={sy} x2={px} y2={py} stroke="#93C5FD" strokeWidth="1.1" strokeLinecap="round" opacity="0.45" />
+        </g>
+      )}
 
-      {/* Head with subtle face direction marker */}
-      <circle cx={hx} cy={hy} r="8.2" fill="#E8EEFF" stroke={cTorso} strokeWidth="2.8" />
+      {/* Cranium + subtle gaze/orientation marker */}
+      <circle cx={hx} cy={hy} r="8" fill="#EEF2FF" stroke={cTorso} strokeWidth="2.4" />
+      <circle cx={hx} cy={hy} r="1.2" fill={cTorso} opacity="0.45" />
       {faceDx !== 0 || faceDy !== 0 ? (
         <line
-          x1={hx + faceDx * 0.7}
-          y1={hy + faceDy * 0.7}
+          x1={hx + faceDx * 0.72}
+          y1={hy + faceDy * 0.72}
           x2={hx + faceDx * 1.15}
           y2={hy + faceDy * 1.15}
           stroke={cTorso}
-          strokeWidth="2.2"
+          strokeWidth="2.1"
           strokeLinecap="round"
         />
       ) : null}
 
-      {/* Front Leg (Upper thigh Cobalt, Lower leg Mineral Teal) */}
-      <line
-        x1={frame.legF[0][0]}
-        y1={frame.legF[0][1]}
-        x2={frame.legF[1][0]}
-        y2={frame.legF[1][1]}
-        stroke={cTorso}
-        strokeWidth="6.2"
-        strokeLinecap="round"
-      />
-      <polyline
-        points={`${frame.legF[1][0]},${frame.legF[1][1]} ${frame.legF[2][0]},${frame.legF[2][1]}${
-          frame.legF[3] ? ` ${frame.legF[3][0]},${frame.legF[3][1]}` : ''
-        }`}
-        fill="none"
-        stroke={cDistal}
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={frame.legF[1][0]} cy={frame.legF[1][1]} r="3" fill="#FFFFFF" stroke={cTorso} strokeWidth="1.5" />
+      {/* Front Leg (Tapered thigh Cobalt, Tapered shin & foot wedge Mineral Teal) */}
+      <path d={capsulePath(frame.legF[0], frame.legF[1], 4.2, 3.0)} fill={cTorso} />
+      <path d={capsulePath(frame.legF[1], frame.legF[2], 3.1, 2.1)} fill={cDistal} />
+      {frame.legF[3] ? <path d={capsulePath(frame.legF[2], frame.legF[3], 2.3, 1.4)} fill={cDistal} /> : null}
+      <circle cx={frame.legF[0][0]} cy={frame.legF[0][1]} r="1.9" fill="#93C5FD" opacity="0.55" />
+      <circle cx={frame.legF[1][0]} cy={frame.legF[1][1]} r="2.4" fill="#FFFFFF" stroke={cTorso} strokeWidth="1.4" />
 
-      {/* Front Arm (Upper arm Cobalt, Forearm Mineral Teal) */}
-      <line
-        x1={frame.armF[0][0]}
-        y1={frame.armF[0][1]}
-        x2={frame.armF[1][0]}
-        y2={frame.armF[1][1]}
-        stroke={cTorso}
-        strokeWidth="5.2"
-        strokeLinecap="round"
-      />
-      <line
-        x1={frame.armF[1][0]}
-        y1={frame.armF[1][1]}
-        x2={frame.armF[2][0]}
-        y2={frame.armF[2][1]}
-        stroke={cDistal}
-        strokeWidth="4.8"
-        strokeLinecap="round"
-      />
-      <circle cx={frame.armF[1][0]} cy={frame.armF[1][1]} r="2.6" fill="#FFFFFF" stroke={cTorso} strokeWidth="1.4" />
-      <circle cx={frame.armF[2][0]} cy={frame.armF[2][1]} r="3.2" fill={cDistal} />
+      {/* Front Arm (Tapered upper arm Cobalt, Tapered forearm & hand Mineral Teal) */}
+      <path d={capsulePath(frame.armF[0], frame.armF[1], 3.4, 2.4)} fill={cTorso} />
+      <path d={capsulePath(frame.armF[1], frame.armF[2], 2.5, 1.8)} fill={cDistal} />
+      <circle cx={frame.armF[0][0]} cy={frame.armF[0][1]} r="1.8" fill="#93C5FD" opacity="0.65" />
+      <circle cx={frame.armF[1][0]} cy={frame.armF[1][1]} r="2.2" fill="#FFFFFF" stroke={cTorso} strokeWidth="1.3" />
+      <circle cx={frame.armF[2][0]} cy={frame.armF[2][1]} r="2.7" fill={cDistal} />
 
-      {/* Movement arrow in END frame */}
+      {/* Movement arrow in END frame (with subtle white halo for legibility over limbs) */}
       {isEnd && frame.arrow ? (
-        <path
-          d={frame.arrow}
-          fill="none"
-          stroke={cDistal}
-          strokeWidth="2.3"
-          strokeLinecap="round"
-          markerEnd={`url(#${uid})`}
-        />
+        <g>
+          <path d={frame.arrow} fill="none" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" opacity="0.85" />
+          <path
+            d={frame.arrow}
+            fill="none"
+            stroke={cDistal}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            markerEnd={`url(#${uid})`}
+          />
+        </g>
       ) : null}
     </svg>
   );
@@ -275,19 +340,23 @@ export function AnatomicalDiagram({ pose, lang, heightClass = 'h-28' }: Anatomic
   const endLabel = lang === 'en' ? 'END' : lang === 'zh' ? '終點' : '終點 END';
 
   return (
-    <div className="grid grid-cols-[1fr_20px_1fr] items-center overflow-hidden rounded-md border border-outline-variant/60 bg-[#F8FAFF]">
-      <div className={`relative ${heightClass}`}>
-        <MannequinSvg frame={pair.start} isEnd={false} uid={`arr-${uid}-s`} />
-        <span className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-on-surface-variant">
-          {startLabel}
-        </span>
+    <div className="grid grid-cols-2 divide-x divide-outline-variant/60 overflow-hidden rounded-md border border-outline-variant/60 bg-[#F8FAFF]">
+      <div>
+        <div className="flex items-center justify-between border-b border-outline-variant/40 bg-surface-container-low/75 px-2.5 py-1 text-xs font-bold leading-none text-on-surface-variant">
+          <span>{startLabel}</span>
+          <span className="text-accent" aria-hidden="true">→</span>
+        </div>
+        <div className={heightClass}>
+          <MannequinSvg frame={pair.start} isEnd={false} uid={`arr-${uid}-s`} />
+        </div>
       </div>
-      <div className="text-center text-xs font-bold text-accent">→</div>
-      <div className={`relative border-l border-dashed border-outline-variant/70 ${heightClass}`}>
-        <MannequinSvg frame={pair.end} isEnd={true} uid={`arr-${uid}-e`} />
-        <span className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-secondary">
-          {endLabel}
-        </span>
+      <div>
+        <div className="border-b border-outline-variant/40 bg-secondary-container/30 px-2.5 py-1 text-xs font-bold leading-none text-secondary">
+          <span>{endLabel}</span>
+        </div>
+        <div className={heightClass}>
+          <MannequinSvg frame={pair.end} isEnd={true} uid={`arr-${uid}-e`} />
+        </div>
       </div>
     </div>
   );

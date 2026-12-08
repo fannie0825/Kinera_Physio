@@ -159,3 +159,8 @@ export function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+/** Prevents isolated trailing single-word lines (Impeccable straggler check). */
+export function preventWidow(text: string): string {
+  return text.replace(/\s+(\S+)\s*$/, '\u00A0$1');
+}

@@ -23,6 +23,7 @@ import {
   getExercise,
   initials,
   planPainLimit,
+  preventWidow,
 } from '@/data/helpers';
 import { EXERCISES, TEMPLATES } from '@/data/seed';
 import { useAppStore, usePatient } from '@/data/store';
@@ -128,7 +129,7 @@ export function LibraryPage() {
                   Step 2 of 4 • Exercise Library
                 </span>
                 {templateToast ? (
-                  <span className="inline-flex items-center gap-1 rounded-sm bg-secondary-container px-2 py-0.5 text-[11px] font-semibold text-on-secondary-container">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-secondary-container px-2 py-0.5 text-xs font-semibold text-on-secondary-container">
                     <Check className="h-3 w-3" />
                     {templateToast}
                   </span>
@@ -310,36 +311,36 @@ export function LibraryPage() {
                   return (
                     <div
                       key={tpl.id}
-                      className={`rounded-md border p-3 ${
+                      className={`rounded-md p-3 ${
                         recommended
-                          ? 'border-secondary bg-secondary-container/20'
-                          : 'border-outline-variant/60 bg-surface-container-low/50'
+                          ? 'bg-secondary-container/35'
+                          : 'bg-surface-container-low'
                       }`}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-title text-xs font-semibold text-on-surface">
                           {tpl.name}
                         </p>
                         {recommended ? (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-secondary-container px-1.5 py-0.5 text-[10px] font-semibold text-on-secondary-container">
-                            <Sparkles className="h-2.5 w-2.5" />
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-sm bg-secondary-container px-2 py-0.5 text-xs font-semibold text-on-secondary-container">
+                            <Sparkles className="h-3 w-3" />
                             Match
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                      <p className="mt-0.5 font-mono text-xs text-on-surface-variant tabular-nums">
                         {tpl.exerciseIds.length} exercises • {tpl.minutesPerDay}m/day • VAS ≤ {tpl.defaultPainLimit}
                       </p>
                       <div className="mt-2 flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleApplyTemplate(tpl.id, tpl.name, false)}
-                          className="flex-1 rounded-sm bg-primary px-2 py-1 text-[11px] font-semibold text-on-primary hover:bg-primary-container">
+                          className="flex-1 rounded-sm bg-primary px-2 py-1 text-xs font-semibold text-on-primary hover:bg-primary-container">
                           + Append
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyTemplate(tpl.id, tpl.name, true)}
-                          className="rounded-sm border border-outline-variant bg-surface-container-lowest px-2 py-1 text-[11px] font-semibold text-on-surface-variant hover:text-on-surface">
+                          className="rounded-sm border border-outline-variant bg-surface-container-lowest px-2 py-1 text-xs font-semibold text-on-surface-variant hover:text-on-surface">
                           Replace
                         </button>
                       </div>
@@ -459,7 +460,7 @@ export function LibraryPage() {
                           {ex.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-sm bg-surface-container-low px-2 py-0.5 text-[11px] font-medium text-on-surface-variant">
+                              className="rounded-sm bg-surface-container-low px-2 py-0.5 text-xs font-medium text-on-surface-variant">
                               {tag}
                             </span>
                           ))}
@@ -467,7 +468,7 @@ export function LibraryPage() {
 
                         <p className="mt-2.5 rounded-sm bg-surface-container-low/70 px-2.5 py-1.5 text-xs text-on-surface-variant">
                           <span className="font-semibold text-on-surface">Cue: </span>
-                          {ex.defaultCue}
+                          {preventWidow(ex.defaultCue)}
                         </p>
                       </div>
 
@@ -528,11 +529,11 @@ export function LibraryPage() {
                     <div
                       key={item.id}
                       className="inline-flex shrink-0 items-center gap-2 rounded-md border border-outline-variant/70 bg-surface-container-low py-1 pl-2.5 pr-1.5 text-xs">
-                      <span className="font-mono text-[11px] font-semibold text-primary">
+                      <span className="font-mono text-xs font-semibold text-primary">
                         #{idx + 1}
                       </span>
                       <span className="font-semibold text-on-surface">{ex.name}</span>
-                      <span className="hidden font-mono text-[11px] text-on-surface-variant tabular-nums sm:inline">
+                      <span className="hidden font-mono text-xs text-on-surface-variant tabular-nums sm:inline">
                         {formatDosingShort(item.dosing)}
                       </span>
                       <button

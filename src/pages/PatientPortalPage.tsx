@@ -21,6 +21,7 @@ import {
   formatPainLimit,
   getExercise,
   planPainLimit,
+  preventWidow,
   shortName,
   todaysCheckIn,
 } from '@/data/helpers';
@@ -193,7 +194,7 @@ export function PatientPortalPage() {
               <p className="text-xs font-semibold text-primary">
                 Note from {CLINICIAN.displayName}
               </p>
-              <p className="mt-1 text-sm text-on-surface">{plan.noteForPatient}</p>
+              <p className="mt-1 text-sm text-on-surface">{preventWidow(plan.noteForPatient)}</p>
             </div>
           ) : null}
         </section>
@@ -259,7 +260,7 @@ export function PatientPortalPage() {
 
                       <p className="mt-2.5 text-sm text-on-surface-variant">
                         <span className="font-semibold text-on-surface">Form cue: </span>
-                        {item.cue}
+                        {preventWidow(item.cue)}
                       </p>
                     </div>
 

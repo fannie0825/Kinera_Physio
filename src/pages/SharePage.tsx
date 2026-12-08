@@ -145,7 +145,7 @@ export function SharePage() {
                     <p className="font-headline text-lg font-bold tracking-tight text-primary">
                       KINERA PHYSIO
                     </p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                       Outpatient Sports Medicine &amp; Rehabilitation
                     </p>
                   </div>
@@ -156,69 +156,69 @@ export function SharePage() {
                     {CLINICIAN.displayName}, {CLINICIAN.credentials}
                   </p>
                   <p>{CLINICIAN.email}</p>
-                  <p className="mt-0.5 font-mono text-[11px]">Issued {printedDate}</p>
+                  <p className="mt-0.5 font-mono text-xs">Issued {printedDate}</p>
                 </div>
               </div>
 
               {/* Patient & Plan Metadata */}
               <div className="mt-5 grid grid-cols-2 gap-3 rounded-md bg-background p-4 sm:grid-cols-4">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                     Patient
                   </span>
                   <span className="mt-0.5 block font-title text-sm font-semibold text-on-surface">
                     {patient.name}
                   </span>
-                  <span className="font-mono text-[11px] text-on-surface-variant">
+                  <span className="font-mono text-xs text-on-surface-variant">
                     DOB {patient.birthYear}
                   </span>
                 </div>
 
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                     Rehab Plan
                   </span>
                   <span className="mt-0.5 block font-title text-sm font-semibold text-on-surface">
                     {plan.title}
                   </span>
-                  <span className="font-mono text-[11px] text-primary">
+                  <span className="font-mono text-xs text-primary">
                     Week {plan.week} of {plan.totalWeeks}
                   </span>
                 </div>
 
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                     Daily Volume
                   </span>
                   <span className="mt-0.5 block font-mono text-sm font-semibold text-on-surface tabular-nums">
                     {plan.items.length} exercises
                   </span>
-                  <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+                  <span className="font-mono text-xs text-on-surface-variant tabular-nums">
                     {plan.sessionsPerDay}× daily • ~{estMinutes} min
                   </span>
                 </div>
 
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                     Pain Threshold
                   </span>
                   <span className="mt-0.5 block font-mono text-sm font-semibold text-warning tabular-nums">
                     VAS ≤ {limit}/10
                   </span>
-                  <span className="text-[11px] text-on-surface-variant">Stop if sharp pain rises</span>
+                  <span className="text-xs text-on-surface-variant">Stop if sharp pain rises</span>
                 </div>
               </div>
 
               {patient.precaution ? (
-                <div className="mt-3 flex items-center gap-2 rounded-md border border-error/25 bg-error-container/50 px-3.5 py-2 text-xs font-semibold text-on-error-container">
+                <div className="mt-3 flex items-center gap-2 rounded-md bg-error-container/65 px-3.5 py-2 text-xs font-semibold text-on-error-container">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span>Precaution: {patient.precaution}</span>
                 </div>
               ) : null}
 
               {note ? (
-                <div className="mt-4 rounded-md border border-outline-variant/60 bg-surface-container-low px-4 py-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                <div className="mt-4 rounded-md bg-surface-container-low px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                     Clinician Guidance Note
                   </p>
                   <p className="mt-1 text-sm text-on-surface">{note}</p>
@@ -226,79 +226,79 @@ export function SharePage() {
               ) : null}
 
               {/* Prescribed Exercises Sheet */}
-              <div className="mt-5 space-y-3">
-                <h2 className="font-title text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
+              <div className="mt-5">
+                <h2 className="mb-3 font-title text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
                   Prescribed Exercises ({plan.items.length})
                 </h2>
 
                 {plan.items.length === 0 ? (
-                  <p className="rounded-md border border-dashed border-outline-variant p-6 text-center text-sm text-on-surface-variant">
+                  <p className="rounded-md bg-surface-container-low p-6 text-center text-sm text-on-surface-variant">
                     No exercises in this plan yet. Add exercises in Step 2 or Step 3.
                   </p>
                 ) : (
-                  plan.items.map((item, idx) => {
-                    const ex = getExercise(item.exerciseId);
-                    const timeStr = formatTime(item.dosing);
-                    return (
-                      <div
-                        key={item.id}
-                        className="print-avoid-break rounded-md border border-outline-variant/70 p-3.5">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                          <ExerciseIllustration
-                            exerciseId={item.exerciseId}
-                            showDuration={false}
-                            className="h-20 w-32 shrink-0"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h3 className="font-title text-base font-semibold text-on-surface">
-                                {idx + 1}. {ex.name}
-                              </h3>
-                              <span className="text-xs font-medium text-on-surface-variant">
-                                {item.schedule}
-                              </span>
-                            </div>
-
-                            {/* Large Tabular Dosing Pills */}
-                            <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
-                              <span className="rounded-sm bg-primary/10 px-2 py-0.5 font-semibold text-primary">
-                                {item.dosing.sets} sets × {item.dosing.reps} reps
-                              </span>
-                              {timeStr ? (
-                                <span className="rounded-sm bg-secondary-container/75 px-2 py-0.5 font-semibold text-on-secondary-container">
-                                  {timeStr}
+                  <div className="divide-y divide-outline-variant/60 border-y border-outline-variant/60">
+                    {plan.items.map((item, idx) => {
+                      const ex = getExercise(item.exerciseId);
+                      const timeStr = formatTime(item.dosing);
+                      return (
+                        <div key={item.id} className="print-avoid-break py-3.5">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                            <ExerciseIllustration
+                              exerciseId={item.exerciseId}
+                              showDuration={false}
+                              className="h-20 w-32 shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <h3 className="font-title text-base font-semibold text-on-surface">
+                                  {idx + 1}. {ex.name}
+                                </h3>
+                                <span className="text-xs font-medium text-on-surface-variant">
+                                  {item.schedule}
                                 </span>
-                              ) : null}
-                              <span className="rounded-sm bg-warning-container px-2 py-0.5 font-semibold text-warning">
-                                {formatPainLimit(item.dosing.painLimit)}
-                              </span>
-                            </div>
+                              </div>
 
-                            <p className="mt-2 text-xs text-on-surface">
-                              <span className="font-semibold text-on-surface-variant">Form cue: </span>
-                              {item.cue}
-                            </p>
-
-                            {/* 7-Day Paper Check-Off Grid */}
-                            <div className="mt-2.5 flex items-center gap-2 border-t border-outline-variant/40 pt-2">
-                              <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
-                                Weekly log:
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                {WEEKDAY_LETTERS.map((day, dIdx) => (
-                                  <span
-                                    key={`${day}-${dIdx}`}
-                                    className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-outline-variant text-[10px] font-semibold text-on-surface-variant">
-                                    {day}
+                              {/* Large Tabular Dosing Pills */}
+                              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
+                                <span className="rounded-sm bg-primary/10 px-2 py-0.5 font-semibold text-primary">
+                                  {item.dosing.sets} sets × {item.dosing.reps} reps
+                                </span>
+                                {timeStr ? (
+                                  <span className="rounded-sm bg-secondary-container/75 px-2 py-0.5 font-semibold text-on-secondary-container">
+                                    {timeStr}
                                   </span>
-                                ))}
+                                ) : null}
+                                <span className="rounded-sm bg-warning-container px-2 py-0.5 font-semibold text-warning">
+                                  {formatPainLimit(item.dosing.painLimit)}
+                                </span>
+                              </div>
+
+                              <p className="mt-2 text-xs text-on-surface">
+                                <span className="font-semibold text-on-surface-variant">Form cue: </span>
+                                {item.cue}
+                              </p>
+
+                              {/* 7-Day Paper Check-Off Grid */}
+                              <div className="mt-2.5 flex items-center gap-2 pt-1.5">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                                  Weekly log:
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {WEEKDAY_LETTERS.map((day, dIdx) => (
+                                    <span
+                                      key={`${day}-${dIdx}`}
+                                      className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-outline-variant text-xs font-semibold text-on-surface-variant">
+                                      {day}
+                                    </span>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })
+                      );
+                    })}
+                  </div>
                 )}
               </div>
 
@@ -335,7 +335,8 @@ export function SharePage() {
               </div>
 
               <p className="mt-1 text-xs text-on-surface-variant">
-                Send an interactive link with animated demos and daily pain logging to {patient.name}.
+                Send an interactive link with animated demos and daily pain logging to{'\u00A0'}
+                {patient.name.replace(/\s+/g, '\u00A0')}.
               </p>
 
               {/* Channel Selector */}
@@ -363,7 +364,7 @@ export function SharePage() {
               </div>
 
               {/* Recipient or QR Panel */}
-              <div className="mt-4 rounded-md border border-outline-variant/60 bg-surface-container-low/60 p-4">
+              <div className="mt-4 rounded-md bg-surface-container-low p-4">
                 {channel === 'qr' ? (
                   <div className="flex flex-col items-center gap-2 text-center">
                     <QrCodeSvg value={fullShareUrl} size={160} />
@@ -374,7 +375,7 @@ export function SharePage() {
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="block text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+                      <span className="block text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
                         {channel === 'sms' ? 'Patient mobile' : 'Patient email'}
                       </span>
                       <span className="font-mono text-sm font-semibold text-on-surface">
@@ -383,14 +384,14 @@ export function SharePage() {
                           : patient.email || `${firstName(patient.name).toLowerCase()}@example.com`}
                       </span>
                     </div>
-                    <span className="rounded-sm bg-secondary-container px-2 py-0.5 text-[11px] font-semibold text-on-secondary-container">
+                    <span className="rounded-sm bg-secondary-container px-2 py-0.5 text-xs font-semibold text-on-secondary-container">
                       Verified
                     </span>
                   </div>
                 )}
 
                 {/* Copyable Share Link */}
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-outline-variant/70 bg-surface-container-lowest py-1.5 pl-3 pr-1.5">
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-md bg-surface-container-lowest py-1.5 pl-3 pr-1.5">
                   <span className="truncate font-mono text-xs text-on-surface-variant">
                     {fullShareUrl}
                   </span>
@@ -425,7 +426,7 @@ export function SharePage() {
               </div>
 
               {isActiveShared ? (
-                <div className="mt-4 flex items-start gap-2.5 rounded-md border border-secondary/30 bg-secondary-container/40 p-3 text-on-secondary-container">
+                <div className="mt-4 flex items-start gap-2.5 rounded-md bg-secondary-container/50 p-3 text-on-secondary-container">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <div className="text-xs">
                     <p className="font-semibold">Plan published to {patient.name}</p>

@@ -72,7 +72,7 @@ function DayBadge({ status, letter, isToday }: { status: DayStatus; letter: stri
     <div
       title={`${letter}: ${status}`}
       className={`flex flex-col items-center justify-center gap-1 rounded-md border py-2 ${style}`}>
-      <span className="text-[11px] font-semibold">{letter}</span>
+      <span className="text-xs font-semibold">{letter}</span>
       <Icon className="h-3.5 w-3.5" />
     </div>
   );
@@ -276,7 +276,7 @@ export function ClientsPage() {
                               {p.name}
                             </h2>
                             <span
-                              className={`inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-semibold ${statusBadgeClasses(
+                              className={`inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold ${statusBadgeClasses(
                                 status.tone,
                               )}`}>
                               {status.label}
@@ -385,7 +385,7 @@ export function ClientsPage() {
                 {/* 3 Clinical Stat Tiles */}
                 <div className="mt-4 grid grid-cols-3 gap-2.5">
                   <div className="rounded-md bg-surface-container-low p-3">
-                    <span className="block text-[11px] font-medium text-on-surface-variant">
+                    <span className="block text-xs font-medium text-on-surface-variant">
                       Adherence
                     </span>
                     <span className="mt-1 block font-mono text-base font-semibold text-secondary tabular-nums">
@@ -393,7 +393,7 @@ export function ClientsPage() {
                     </span>
                   </div>
                   <div className="rounded-md bg-surface-container-low p-3">
-                    <span className="block text-[11px] font-medium text-on-surface-variant">
+                    <span className="block text-xs font-medium text-on-surface-variant">
                       Avg Pain
                     </span>
                     <span className="mt-1 block font-mono text-base font-semibold text-on-surface tabular-nums">
@@ -401,7 +401,7 @@ export function ClientsPage() {
                     </span>
                   </div>
                   <div className="rounded-md bg-surface-container-low p-3">
-                    <span className="block text-[11px] font-medium text-on-surface-variant">
+                    <span className="block text-xs font-medium text-on-surface-variant">
                       Pain Limit
                     </span>
                     <span className="mt-1 block font-mono text-base font-semibold text-warning tabular-nums">
@@ -434,7 +434,7 @@ export function ClientsPage() {
 
                 {/* Pain Trend Bar Chart */}
                 {focused.painTrend.length > 0 ? (
-                  <div className="mt-5 rounded-md border border-outline-variant/50 bg-surface-container-low/60 p-3.5">
+                  <div className="mt-5 rounded-md bg-surface-container-low p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="font-title text-sm font-semibold text-on-surface">
@@ -459,7 +459,7 @@ export function ClientsPage() {
                         const pct = Math.max(15, Math.min(100, (score / 10) * 100));
                         return (
                           <div key={`trend-${i}`} className="flex h-full flex-1 flex-col items-center gap-1">
-                            <span className="font-mono text-[11px] font-medium text-on-surface-variant tabular-nums">
+                            <span className="font-mono text-xs font-medium text-on-surface-variant tabular-nums">
                               {score}
                             </span>
                             <div className="flex w-full max-w-[28px] flex-1 items-end overflow-hidden rounded-sm bg-surface-container">
@@ -470,7 +470,7 @@ export function ClientsPage() {
                                 style={{ height: `${pct}%` }}
                               />
                             </div>
-                            <span className="font-mono text-[11px] font-medium text-on-surface-variant">
+                            <span className="font-mono text-xs font-medium text-on-surface-variant">
                               W{i + 1}
                             </span>
                           </div>
@@ -494,7 +494,7 @@ export function ClientsPage() {
                   </div>
 
                   {focused.plan.items.length === 0 ? (
-                    <div className="mt-2.5 rounded-md border border-dashed border-outline-variant bg-surface-container-low/60 p-4 text-center">
+                    <div className="mt-2.5 rounded-md bg-surface-container-low p-4 text-center">
                       <p className="text-xs text-on-surface-variant">
                         No exercises assigned yet. Start from the exercise library or clinical protocol templates.
                       </p>
@@ -512,7 +512,7 @@ export function ClientsPage() {
                         return (
                           <div
                             key={item.id}
-                            className="flex items-center gap-3 rounded-md border border-outline-variant/50 bg-surface-container-low/50 p-2.5">
+                            className="flex items-center gap-3 rounded-md bg-surface-container-low p-2.5">
                             <ExerciseIllustration
                               exerciseId={item.exerciseId}
                               onClick={() => setDemoItem(item)}
@@ -524,7 +524,7 @@ export function ClientsPage() {
                                   {ex.name}
                                 </p>
                                 {item.progression ? (
-                                  <span className="shrink-0 rounded-sm bg-secondary-container/80 px-1.5 py-0.5 text-[10px] font-semibold text-on-secondary-container">
+                                  <span className="shrink-0 rounded-sm bg-secondary-container/80 px-1.5 py-0.5 text-xs font-semibold text-on-secondary-container">
                                     {item.progression}
                                   </span>
                                 ) : null}

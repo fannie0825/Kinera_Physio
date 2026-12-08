@@ -62,7 +62,7 @@ export function LoginPage() {
               Clinical exercise plans, shared simply
             </h1>
             <p className="mt-1.5 text-sm text-on-surface-variant">
-              Sign in to manage client exercise plans or open your personal rehab schedule.
+              Sign in to manage client exercise plans or open your personal rehab{'\u00A0'}schedule.
             </p>
           </div>
         </header>

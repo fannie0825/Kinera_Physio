@@ -58,14 +58,12 @@ function InlineStepper({
 }: InlineStepperProps) {
   return (
     <div
-      className={`rounded-md border p-2.5 transition ${
-        warning
-          ? 'border-warning/60 bg-warning-container/60'
-          : 'border-outline-variant/60 bg-surface-container-low'
+      className={`rounded-md p-2.5 transition ${
+        warning ? 'bg-warning-container/75' : 'bg-surface-container-low'
       }`}>
       <div className="flex items-center justify-between gap-1">
         <span
-          className={`text-[11px] font-semibold uppercase tracking-wide ${
+          className={`text-xs font-semibold uppercase tracking-wide ${
             warning ? 'text-warning' : 'text-on-surface-variant'
           }`}>
           {label}
@@ -330,7 +328,7 @@ export function DosingPage() {
                           {ex.tags.slice(0, 2).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-sm bg-surface-container-low px-2 py-0.5 text-[11px] font-medium text-on-surface-variant">
+                              className="rounded-sm bg-surface-container-low px-2 py-0.5 text-xs font-medium text-on-surface-variant">
                               {tag}
                             </span>
                           ))}
@@ -415,7 +413,7 @@ export function DosingPage() {
                               timeMode: item.dosing.timeMode === 'hold' ? 'tempo' : 'hold',
                             })
                           }
-                          className="rounded-sm bg-surface-container-lowest px-1.5 py-0.5 text-[10px] font-semibold text-primary shadow-sm hover:bg-primary hover:text-on-primary">
+                          className="rounded-sm bg-surface-container-lowest px-2 py-0.5 text-xs font-semibold text-primary shadow-sm hover:bg-primary hover:text-on-primary">
                           Switch to {item.dosing.timeMode === 'hold' ? 'Tempo' : 'Hold'}
                         </button>
                       }
@@ -447,7 +445,7 @@ export function DosingPage() {
                             onClick={() =>
                               updatePlanItem(patient.id, item.id, { cue: ex.defaultCue })
                             }
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline">
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                             <RotateCcw className="h-3 w-3" />
                             Reset default cue
                           </button>
@@ -465,8 +463,8 @@ export function DosingPage() {
                     </div>
 
                     {item.patientNote ? (
-                      <div className="rounded-md border border-secondary/30 bg-secondary-container/25 px-3 py-2 lg:col-span-4">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary">
+                      <div className="rounded-md bg-secondary-container/40 px-3 py-2 lg:col-span-4">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary">
                           <MessageSquare className="h-3 w-3" />
                           Latest patient note
                         </span>

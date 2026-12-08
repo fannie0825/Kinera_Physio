@@ -1,7 +1,7 @@
 # Kinera × NHS MSK Physiotherapy Exercise Protocol Database
 # Kinera × NHS 肌肉骨骼物理治療運動處方資料庫
 
-> **Version**: `2.1.0` · **Updated**: `2026-12-07` · **15 Official NHS Sources** · **14 Clinical Protocols** · **52 Bilingual Exercises** · **52 Articulated Poses**
+> **Version**: `2.1.0` · **Updated**: `2026-12-07` · **15 Official NHS Sources** · **14 Clinical Protocols** · **52 Bilingual Exercises** · **56 Articulated Poses**
 
 Auto-generated from [`database/nhs_exercise_database.json`](./nhs_exercise_database.json) and [`database/nhs_pose_library.json`](./nhs_pose_library.json) via `npm run sync:db`.
 
