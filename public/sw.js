@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinera-physio-v3';
+const CACHE_NAME = 'kinera-physio-v4';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',

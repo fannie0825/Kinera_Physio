@@ -20,6 +20,7 @@ import {
 import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnatomicalDiagram } from '@/components/AnatomicalDiagram';
+import { todayKey } from '@/data/helpers';
 import {
   DEFAULT_EXERCISE_DATABASE,
   exerciseMatchesCategory,
@@ -91,7 +92,7 @@ export function ExerciseSelectorPage() {
 
   const [patientName, setPatientName] = useState('陳詠詩 / Elena Chan');
   const [physioName, setPhysioName] = useState('林思雅 物理治療師 / Dr. Maya Lin, PT');
-  const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [issueDate, setIssueDate] = useState(() => todayKey());
 
   const activeProtocol = useMemo(
     () => (protocolId === 'all' ? null : db.protocols.find((p) => p.id === protocolId) ?? null),
@@ -378,7 +379,7 @@ export function ExerciseSelectorPage() {
         const endSvg = svgs[idx * 2 + 1]?.outerHTML ?? '';
         const titleHtml =
           lang === 'bi'
-            ? `<div style="font-size:14px;font-weight:700;">${idx + 1}. ${escapeHtml(ex.nameZh)}</div><div style="font-size:12px;color:#444653;">${escapeHtml(ex.nameEn)}</div>`
+            ? `<div style="font-size:14px;font-weight:700;">${idx + 1}. ${escapeHtml(ex.nameZh)}</div><div style="font-size:13px;font-weight:600;color:#2e303c;">${escapeHtml(ex.nameEn)}</div>`
             : `<div style="font-size:14px;font-weight:700;">${idx + 1}. ${escapeHtml(lang === 'zh' ? ex.nameZh : ex.nameEn)}</div>`;
         return (
           `<div class="print-avoid-break" style="border:1px solid #c4c5d5;border-radius:12px;padding:12px;">` +
@@ -491,7 +492,7 @@ export function ExerciseSelectorPage() {
               type="button"
               onClick={handleDownloadJsonDb}
               className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface hover:border-primary"
-              title="Download JSON database">
+              title={t(lang, '下載 JSON 資料庫', 'Download JSON database')}>
               <Database className="h-3.5 w-3.5 text-primary" />
               <span>JSON</span>
             </button>
@@ -518,7 +519,8 @@ export function ExerciseSelectorPage() {
             <Link
               to="/clients"
               className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
-              title="Client workflow">
+              title={t(lang, '客戶管理工作流程', 'Client workflow')}
+              aria-label={t(lang, '客戶管理工作流程', 'Client workflow')}>
               <Users className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -780,7 +782,7 @@ export function ExerciseSelectorPage() {
                         {lang === 'bi' ? (
                           <>
                             <h2 className="font-title text-sm font-bold text-on-surface">{ex.nameZh}</h2>
-                            <p className="text-xs font-medium text-on-surface-variant">{ex.nameEn}</p>
+                            <p className="text-xs font-medium text-on-surface/85">{ex.nameEn}</p>
                           </>
                         ) : (
                           <h2 className="font-title text-sm font-bold text-on-surface">
@@ -822,7 +824,7 @@ export function ExerciseSelectorPage() {
                             ? 'bg-secondary text-on-secondary'
                             : 'bg-primary text-on-primary hover:bg-primary-container'
                         }`}>
-                        {isAdded ? t(lang, '✓ 已選', '✓ Added') : t(lang, '+ 選取', '+ Add')}
+                        {isAdded ? t(lang, '✓ 已加入', '✓ Added') : t(lang, '+ 加入', '+ Add')}
                       </button>
                     </div>
                   </article>
@@ -840,21 +842,21 @@ export function ExerciseSelectorPage() {
                 <input
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  aria-label="Patient Name"
-                  placeholder="Patient"
+                  aria-label={t(lang, '病人姓名', 'Patient name')}
+                  placeholder={t(lang, '病人姓名', 'Patient')}
                   className="w-44 rounded-md border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold"
                 />
                 <input
                   value={physioName}
                   onChange={(e) => setPhysioName(e.target.value)}
-                  aria-label="Physiotherapist"
-                  placeholder="Physiotherapist"
+                  aria-label={t(lang, '物理治療師', 'Physiotherapist')}
+                  placeholder={t(lang, '物理治療師', 'Physiotherapist')}
                   className="w-56 rounded-md border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs"
                 />
                 <input
                   value={issueDate}
                   onChange={(e) => setIssueDate(e.target.value)}
-                  aria-label="Date"
+                  aria-label={t(lang, '日期', 'Date')}
                   className="w-28 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-mono text-xs"
                 />
               </div>
@@ -864,7 +866,7 @@ export function ExerciseSelectorPage() {
                   type="button"
                   onClick={() => setTab('selector')}
                   className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold">
-                  ← {t(lang, '繼續選運動', 'More')}
+                  ← {t(lang, '繼續選擇運動', 'More')}
                 </button>
                 <button
                   type="button"
@@ -911,7 +913,7 @@ export function ExerciseSelectorPage() {
               {handout.length === 0 ? (
                 <div className="mt-6 rounded-lg border border-dashed border-outline-variant p-10 text-center">
                   <p className="text-sm font-bold text-on-surface">
-                    {t(lang, '尚未選取任何運動', 'No exercises selected')}
+                    {t(lang, '尚未選擇任何運動', 'No exercises selected')}
                   </p>
                   <button
                     type="button"
@@ -949,7 +951,7 @@ export function ExerciseSelectorPage() {
                                 <h3 className="font-title text-sm font-bold text-on-surface">
                                   {idx + 1}. {ex.nameZh}
                                 </h3>
-                                <p className="text-xs font-semibold text-on-surface-variant">
+                                <p className="text-[13px] font-semibold text-on-surface/90">
                                   {ex.nameEn}
                                 </p>
                               </>
@@ -964,7 +966,7 @@ export function ExerciseSelectorPage() {
                               type="button"
                               onClick={() => openModal(ex)}
                               className="rounded border border-outline-variant px-2 py-0.5 text-xs font-semibold text-primary">
-                              {t(lang, '改', 'Edit')}
+                              {t(lang, '編輯', 'Edit')}
                             </button>
                             <button
                               type="button"

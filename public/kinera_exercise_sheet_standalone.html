@@ -237,7 +237,7 @@
           <input id="meta-date" aria-label="Issue Date" class="kp-input" style="width:115px; font-family:monospace;" />
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="kp-btn" id="btn-back">← 繼續選運動</button>
+          <button type="button" class="kp-btn" id="btn-back">← 繼續選擇運動</button>
           <button type="button" class="kp-btn" id="btn-cols">2 欄排版</button>
           <button type="button" class="kp-btn kp-btn-teal" id="btn-export-html">匯出 HTML</button>
           <button type="button" class="kp-btn kp-btn-primary" id="btn-print">列印 PDF</button>
@@ -530,6 +530,11 @@
         };
       }
 
+      function localToday() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
       function getActiveProtocol() {
         if (state.protocolId === 'all') return null;
         return (DB.protocols || []).find(function (p) { return p.id === state.protocolId; }) || null;
@@ -643,6 +648,13 @@
         document.getElementById('lbl-load-json').textContent = t('載入 JSON', 'Load JSON');
         document.getElementById('btn-dl-self').textContent = t('離線 HTML', 'Offline HTML');
         document.getElementById('lbl-autopop').textContent = t('選擇後自動彈出', 'Auto-pop on select');
+        var searchEl = document.getElementById('search-input');
+        searchEl.placeholder = t('搜尋運動…', 'Search…');
+        searchEl.setAttribute('aria-label', t('搜尋運動', 'Search exercises'));
+        var resetEl = document.getElementById('btn-reset');
+        resetEl.title = t('重設', 'Reset');
+        resetEl.setAttribute('aria-label', t('重設篩選', 'Reset filters'));
+        document.getElementById('btn-dl-json').title = t('下載 JSON 資料庫', 'Download JSON database');
 
         ['bi','zh','en'].forEach(function (c) { document.getElementById('lang-' + c).classList.toggle('active', state.lang === c); });
         document.getElementById('tab-selector').className = state.tab === 'selector' ? 'kp-btn kp-btn-primary' : 'kp-btn';
@@ -668,7 +680,7 @@
           var saved = state.handout.find(function (h) { return h.exerciseId === ex.id; });
           var amt = fmtAmt(saved ? saved.sets : ex.sets, saved ? saved.reps : ex.reps, saved ? saved.holdSec : ex.holdSec, saved ? saved.freqKey : ex.freqKey, saved ? saved.sideKey : ex.sideKey);
           var title = state.lang === 'bi'
-            ? '<div style="font-size:14px;font-weight:700;">' + esc(ex.nameZh) + '</div><div style="font-size:12px;color:#444653;">' + esc(ex.nameEn) + '</div>'
+            ? '<div style="font-size:14px;font-weight:700;">' + esc(ex.nameZh) + '</div><div style="font-size:12px;font-weight:500;color:#2e303c;">' + esc(ex.nameEn) + '</div>'
             : '<div style="font-size:14px;font-weight:700;">' + esc(state.lang === 'zh' ? ex.nameZh : ex.nameEn) + '</div>';
           return '<article class="kp-ex-card' + (saved ? ' selected' : '') + '" data-open="' + esc(ex.id) + '">' +
             '<div>' +
@@ -682,7 +694,7 @@
             '</div>' +
             '<div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid #eef0f7;">' +
               '<button type="button" class="kp-btn" style="flex:1;" data-open="' + esc(ex.id) + '">' + esc(t('調校數量', 'Adjust')) + '</button>' +
-              '<button type="button" class="kp-btn ' + (saved ? 'kp-btn-teal' : 'kp-btn-primary') + '" style="flex:1;" data-qadd="' + esc(ex.id) + '">' + esc(saved ? t('✓ 已選', '✓ Added') : t('+ 選取', '+ Add')) + '</button>' +
+              '<button type="button" class="kp-btn ' + (saved ? 'kp-btn-teal' : 'kp-btn-primary') + '" style="flex:1;" data-qadd="' + esc(ex.id) + '">' + esc(saved ? t('✓ 已加入', '✓ Added') : t('+ 加入', '+ Add')) + '</button>' +
             '</div>' +
           '</article>';
         }).join('');
@@ -691,7 +703,14 @@
       function renderSheet() {
         var sheet = document.getElementById('print-sheet');
         document.getElementById('btn-cols').textContent = state.cols + ' ' + t('欄排版', 'Cols');
-        document.getElementById('btn-back').textContent = '← ' + t('繼續選運動', 'More');
+        document.getElementById('btn-back').textContent = '← ' + t('繼續選擇運動', 'More');
+        var metaPat = document.getElementById('meta-patient');
+        metaPat.placeholder = t('病人姓名', 'Patient');
+        metaPat.setAttribute('aria-label', t('病人姓名', 'Patient'));
+        var metaPhy = document.getElementById('meta-physio');
+        metaPhy.placeholder = t('物理治療師', 'Physiotherapist');
+        metaPhy.setAttribute('aria-label', t('物理治療師', 'Physiotherapist'));
+        document.getElementById('meta-date').setAttribute('aria-label', t('日期', 'Date'));
         document.getElementById('btn-export-html').textContent = t('匯出 HTML', 'Export HTML');
         document.getElementById('btn-print').textContent = t('列印 PDF', 'Print PDF');
         document.getElementById('btn-export-html').disabled = state.handout.length === 0;
@@ -710,7 +729,7 @@
 
         if (state.handout.length === 0) {
           sheet.innerHTML = head + '<div style="margin-top:20px;padding:34px;border:1px dashed #c4c5d5;border-radius:12px;text-align:center;color:#444653;">' +
-            '<div style="font-size:14px;font-weight:700;color:#1a1b22;">' + esc(t('尚未選取任何運動', 'No exercises selected')) + '</div>' +
+            '<div style="font-size:14px;font-weight:700;color:#1a1b22;">' + esc(t('尚未選擇任何運動', 'No exercises selected')) + '</div>' +
             '<button type="button" class="kp-btn kp-btn-primary no-print" id="btn-empty-back" style="margin-top:12px;">' + esc(t('前往選擇運動', 'Select exercises')) + '</button>' +
           '</div>';
           var eb = document.getElementById('btn-empty-back');
@@ -723,13 +742,13 @@
           if (!ex) return '';
           var amt = fmtAmt(item.sets, item.reps, item.holdSec, item.freqKey, item.sideKey);
           var title = state.lang === 'bi'
-            ? '<div style="font-size:14px;font-weight:700;">' + (idx + 1) + '. ' + esc(ex.nameZh) + '</div><div style="font-size:12px;color:#444653;">' + esc(ex.nameEn) + '</div>'
+            ? '<div style="font-size:14px;font-weight:700;">' + (idx + 1) + '. ' + esc(ex.nameZh) + '</div><div style="font-size:13px;font-weight:600;color:#2e303c;">' + esc(ex.nameEn) + '</div>'
             : '<div style="font-size:14px;font-weight:700;">' + (idx + 1) + '. ' + esc(state.lang === 'zh' ? ex.nameZh : ex.nameEn) + '</div>';
           return '<div class="print-avoid-break" style="border:1px solid #c4c5d5;border-radius:12px;padding:12px;">' +
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px;">' +
               '<div>' + title + '</div>' +
               '<div class="no-print" style="display:flex;gap:4px;">' +
-                '<button type="button" class="kp-pill" data-open="' + esc(ex.id) + '">' + esc(t('改', 'Edit')) + '</button>' +
+                '<button type="button" class="kp-pill" data-open="' + esc(ex.id) + '">' + esc(t('編輯', 'Edit')) + '</button>' +
                 '<button type="button" class="kp-pill" style="color:#ba1a1a;" data-rem="' + esc(ex.id) + '">✕</button>' +
               '</div>' +
             '</div>' +
@@ -799,7 +818,7 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
       }
 
-      document.getElementById('meta-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('meta-date').value = localToday();
       ['bi','zh','en'].forEach(function (c) {
         document.getElementById('lang-' + c).addEventListener('click', function () { state.lang = c; render(); });
       });
