@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { getExercise, getTemplate, makeId, slugify, todayKey, weekdayIndex } from './helpers';
+import { getExercise, getTemplate, makeId, resolveExerciseId, slugify, todayKey, weekdayIndex } from './helpers';
 import { CLINICIAN, createSeedPatients } from './seed';
 import type { Dosing, Patient, Plan, PlanItem, Session, ShareChannel } from './types';
 
@@ -16,7 +16,7 @@ export interface NewPatientInput {
   email: string;
 }
 
-const DEFAULT_FAVORITES = ['bird-dog', 'glute-bridge', 'dead-bug', 'chin-tuck', 'band-er'];
+const DEFAULT_FAVORITES = ['lumb-bird', 'hip-bridge', 'lumb-bug', 'cerv-chin', 'shld-er'];
 
 interface AppState {
   session: Session;
@@ -340,8 +340,38 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'kinera-physio-web-store',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as Partial<Pick<AppState, 'session' | 'patients' | 'favoriteExerciseIds'>>;
+        const elenaLegacy = 'elena-' + 'rostova';
+        const patients = Array.isArray(s.patients)
+          ? s.patients.map((p) => {
+              const isElena = p.id === elenaLegacy;
+              return {
+                ...p,
+                id: isElena ? 'elena-chan' : p.id,
+                name: isElena ? 'Elena Chan' : p.name,
+                email: isElena ? 'elena.chan@example.com' : p.email,
+                plan: {
+                  ...p.plan,
+                  items: (p.plan?.items ?? []).map((item) => ({
+                    ...item,
+                    exerciseId: resolveExerciseId(item.exerciseId),
+                  })),
+                },
+              };
+            })
+          : createSeedPatients();
+        const favoriteExerciseIds = Array.isArray(s.favoriteExerciseIds)
+          ? [...new Set(s.favoriteExerciseIds.map(resolveExerciseId))]
+          : DEFAULT_FAVORITES;
+        const session =
+          s.session && s.session.role === 'patient' && s.session.patientId === elenaLegacy
+            ? { ...s.session, patientId: 'elena-chan' }
+            : (s.session ?? { role: 'physio', email: CLINICIAN.email });
+        return { session, patients, favoriteExerciseIds };
+      },
       partialize: (s) => ({
         session: s.session,
         patients: s.patients,

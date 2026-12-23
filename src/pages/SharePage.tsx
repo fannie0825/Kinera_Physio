@@ -99,11 +99,11 @@ export function SharePage() {
         {/* Top Action Toolbar (hidden when printing) */}
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Step 4 of 4 • Print-Ready PDF &amp; Patient Share Link
+            <p className="text-xs font-semibold text-primary">
+              Step 4 of 4 • Print-ready PDF &amp; patient share link
             </p>
             <h1 className="mt-0.5 font-headline text-2xl font-semibold text-on-surface">
-              Prescription Sheet &amp; Digital Sharing
+              Prescription sheet &amp; digital sharing
             </h1>
           </div>
 
@@ -132,7 +132,7 @@ export function SharePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* LEFT: Print-Ready Prescription Sheet (A4 / Letter) */}
+          {/* LEFT: Print-ready prescription sheet (A4 portrait) */}
           <section aria-label="Print-ready clinical prescription sheet" className="lg:col-span-7">
             <div className="print-sheet rounded-lg border border-outline-variant/80 bg-white p-6 text-on-surface shadow-clinical sm:p-8">
               {/* Clinic Header */}
@@ -145,8 +145,8 @@ export function SharePage() {
                     <p className="font-headline text-lg font-bold tracking-tight text-primary">
                       KINERA PHYSIO
                     </p>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                      Outpatient Sports Medicine &amp; Rehabilitation
+                    <p className="text-xs font-semibold text-on-surface-variant">
+                      Outpatient sports medicine &amp; rehabilitation
                     </p>
                   </div>
                 </div>
@@ -163,7 +163,7 @@ export function SharePage() {
               {/* Patient & Plan Metadata */}
               <div className="mt-5 grid grid-cols-2 gap-3 rounded-md bg-background p-4 sm:grid-cols-4">
                 <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                  <span className="block text-xs font-semibold text-on-surface-variant">
                     Patient
                   </span>
                   <span className="mt-0.5 block font-title text-sm font-semibold text-on-surface">
@@ -175,8 +175,8 @@ export function SharePage() {
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Rehab Plan
+                  <span className="block text-xs font-semibold text-on-surface-variant">
+                    Rehab plan
                   </span>
                   <span className="mt-0.5 block font-title text-sm font-semibold text-on-surface">
                     {plan.title}
@@ -187,8 +187,8 @@ export function SharePage() {
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Daily Volume
+                  <span className="block text-xs font-semibold text-on-surface-variant">
+                    Daily volume
                   </span>
                   <span className="mt-0.5 block font-mono text-sm font-semibold text-on-surface tabular-nums">
                     {plan.items.length} exercises
@@ -199,8 +199,8 @@ export function SharePage() {
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
-                    Pain Threshold
+                  <span className="block text-xs font-semibold text-on-surface-variant">
+                    Pain limit
                   </span>
                   <span className="mt-0.5 block font-mono text-sm font-semibold text-warning tabular-nums">
                     VAS ≤ {limit}/10
@@ -218,8 +218,8 @@ export function SharePage() {
 
               {note ? (
                 <div className="mt-4 rounded-md bg-surface-container-low px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    Clinician Guidance Note
+                  <p className="text-xs font-semibold text-primary">
+                    Clinician guidance note
                   </p>
                   <p className="mt-1 text-sm text-on-surface">{note}</p>
                 </div>
@@ -227,8 +227,8 @@ export function SharePage() {
 
               {/* Prescribed Exercises Sheet */}
               <div className="mt-5">
-                <h2 className="mb-3 font-title text-sm font-semibold uppercase tracking-wider text-on-surface-variant">
-                  Prescribed Exercises ({plan.items.length})
+                <h2 className="mb-3 font-title text-sm font-semibold text-on-surface-variant">
+                  Prescribed exercises ({plan.items.length})
                 </h2>
 
                 {plan.items.length === 0 ? (
@@ -250,9 +250,12 @@ export function SharePage() {
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <h3 className="font-title text-base font-semibold text-on-surface">
-                                  {idx + 1}. {ex.name}
-                                </h3>
+                                <div>
+                                  <h3 className="font-title text-base font-semibold text-on-surface">
+                                    {idx + 1}. {ex.name}
+                                  </h3>
+                                  <p className="text-xs font-medium text-on-surface-variant">{ex.nameZh}</p>
+                                </div>
                                 <span className="text-xs font-medium text-on-surface-variant">
                                   {item.schedule}
                                 </span>
@@ -280,7 +283,7 @@ export function SharePage() {
 
                               {/* 7-Day Paper Check-Off Grid */}
                               <div className="mt-2.5 flex items-center gap-2 pt-1.5">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                                <span className="text-xs font-semibold text-on-surface-variant">
                                   Weekly log:
                                 </span>
                                 <div className="flex items-center gap-1.5">
@@ -375,7 +378,7 @@ export function SharePage() {
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+                      <span className="block text-xs font-semibold text-on-surface-variant">
                         {channel === 'sms' ? 'Patient mobile' : 'Patient email'}
                       </span>
                       <span className="font-mono text-sm font-semibold text-on-surface">

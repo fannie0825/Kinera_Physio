@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { Activity, Check, Dumbbell, FileText, LogOut, RotateCcw, SlidersHorizontal, Users } from 'lucide-react';
+import {
+  Activity,
+  Check,
+  Dumbbell,
+  FileText,
+  LayoutGrid,
+  LogOut,
+  RotateCcw,
+  SlidersHorizontal,
+  Users,
+} from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { initials } from '@/data/helpers';
 import { CLINICIAN, useAppStore } from '@/data/store';
@@ -21,7 +31,7 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
   const resetDemo = useAppStore((s) => s.resetDemo);
 
   const activePatient = patients.find((p) => p.id === id) ?? patients[0];
-  const targetId = activePatient?.id ?? 'elena-rostova';
+  const targetId = activePatient?.id ?? 'elena-chan';
 
   const steps = [
     {
@@ -33,22 +43,22 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
     },
     {
       step: 2 as WorkflowStep,
-      label: 'Exercise Library',
+      label: 'Exercise library',
       short: 'Library',
       to: `/clients/${targetId}/library`,
       icon: Dumbbell,
     },
     {
       step: 3 as WorkflowStep,
-      label: 'Inline Dosing',
+      label: 'Inline dosing',
       short: 'Dosing',
       to: `/clients/${targetId}/dosing`,
       icon: SlidersHorizontal,
     },
     {
       step: 4 as WorkflowStep,
-      label: 'PDF & Share',
-      short: 'PDF / Share',
+      label: 'PDF & share',
+      short: 'PDF / share',
       to: `/clients/${targetId}/share`,
       icon: FileText,
     },
@@ -136,6 +146,14 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
 
           {/* Active Client Switcher & Utilities */}
           <div className="order-2 flex items-center gap-2 lg:order-3">
+            <Link
+              to="/"
+              title="Open bilingual quick exercise sheet"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-secondary/40 bg-secondary-container/35 px-2.5 text-xs font-semibold text-on-secondary-container transition hover:bg-secondary-container">
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Quick sheet</span>
+            </Link>
+
             {activePatient ? (
               <div className="flex items-center gap-2 rounded-md border border-outline-variant/70 bg-surface-container-low px-2.5 py-1">
                 <span
@@ -175,11 +193,11 @@ export function ClinicianLayout({ activeStep, children }: ClinicianLayoutProps) 
                 signOut();
                 navigate('/login');
               }}
-              title="Switch role / Sign in"
+              title="Switch role or sign in"
               aria-label="Switch role or sign in"
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-outline-variant/60 bg-surface-container-lowest px-2.5 text-xs font-semibold text-on-surface-variant transition hover:bg-surface-container-low hover:text-on-surface">
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Switch Role</span>
+              <span className="hidden xl:inline">Switch role</span>
             </button>
           </div>
         </div>

@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'DM Sans', 'Noto Sans HK', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
     background-color: #f6f8fc;
     color: #1a1b22;
     caret-color: #00288e;
@@ -55,8 +55,8 @@
 
 @media print {
   @page {
-    size: letter portrait;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm;
   }
 
   html,

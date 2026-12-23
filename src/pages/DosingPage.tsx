@@ -63,7 +63,7 @@ function InlineStepper({
       }`}>
       <div className="flex items-center justify-between gap-1">
         <span
-          className={`text-xs font-semibold uppercase tracking-wide ${
+          className={`text-xs font-semibold ${
             warning ? 'text-warning' : 'text-on-surface-variant'
           }`}>
           {label}
@@ -144,11 +144,11 @@ export function DosingPage() {
                 {initials(patient.name)}
               </span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  Step 3 of 4 • Inline Dosing Editor
+                <p className="text-xs font-semibold text-primary">
+                  Step 3 of 4 • Inline dosing editor
                 </p>
                 <h1 className="font-headline text-xl font-semibold text-on-surface sm:text-2xl">
-                  {patient.name} — Week {plan.week} Dosing
+                  {patient.name} — Week {plan.week} dosing
                 </h1>
               </div>
             </div>
@@ -266,13 +266,13 @@ export function DosingPage() {
               No exercises in this plan yet
             </h2>
             <p className="mt-1 text-sm text-on-surface-variant">
-              Head back to the Exercise Library to select exercises or apply a clinical protocol.
+              Head back to the exercise library to select exercises or apply a clinical protocol.
             </p>
             <Link
               to={`/clients/${patient.id}/library`}
               className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-container">
               <ArrowLeft className="h-4 w-4" />
-              Select Exercises in Library
+              Select exercises in library
             </Link>
           </div>
         ) : (
@@ -325,6 +325,7 @@ export function DosingPage() {
                           <h2 className="font-title text-lg font-semibold text-on-surface">
                             {ex.name}
                           </h2>
+                          <span className="text-xs font-medium text-on-surface-variant">{ex.nameZh}</span>
                           {ex.tags.slice(0, 2).map((tag) => (
                             <span
                               key={tag}
@@ -414,13 +415,13 @@ export function DosingPage() {
                             })
                           }
                           className="rounded-sm bg-surface-container-lowest px-2 py-0.5 text-xs font-semibold text-primary shadow-sm hover:bg-primary hover:text-on-primary">
-                          Switch to {item.dosing.timeMode === 'hold' ? 'Tempo' : 'Hold'}
+                          Switch to {item.dosing.timeMode === 'hold' ? 'tempo' : 'hold'}
                         </button>
                       }
                       onChange={(seconds) => updateDosing(patient.id, item.id, { seconds })}
                     />
                     <InlineStepper
-                      label="VAS Pain Limit ≤"
+                      label="VAS pain limit ≤"
                       value={item.dosing.painLimit}
                       min={0}
                       max={10}

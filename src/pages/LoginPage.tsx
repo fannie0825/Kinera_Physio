@@ -243,6 +243,12 @@ export function LoginPage() {
           <span className="font-mono font-medium">priya-w4</span> /{' '}
           <span className="font-mono font-medium">1979</span>
         </p>
+
+        <p className="text-center text-xs">
+          <Link to="/" className="font-semibold text-primary hover:underline">
+            ← Quick exercise sheet
+          </Link>
+        </p>
       </div>
 
       <footer className="mt-8 flex items-center justify-center gap-1.5 text-xs font-medium text-on-surface-variant">

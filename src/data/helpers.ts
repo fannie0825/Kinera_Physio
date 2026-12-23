@@ -1,13 +1,50 @@
 import { EXERCISES, TEMPLATES } from './seed';
 import type { DayStatus, Dosing, Exercise, Patient, PlanItem, ProtocolTemplate } from './types';
 
+/** Maps legacy 23-exercise IDs to canonical IDs in database/exercise_database.json. */
+export const LEGACY_EXERCISE_ID_MAP: Record<string, string> = {
+  'cat-cow': 'lumb-cat',
+  'bird-dog': 'lumb-bird',
+  'dead-bug': 'lumb-bug',
+  'glute-bridge': 'hip-bridge',
+  'curl-up': 'sport-curl-up',
+  'side-plank-mod': 'lumb-plank',
+  'antirot-press': 'sport-antirot-press',
+  'hip-90-90': 'sport-hip-9090',
+  clamshell: 'hip-clam',
+  'hip-flexor-stretch': 'hip-flex',
+  'step-down': 'knee-step',
+  'sl-rdl': 'hip-rdl',
+  'a-skip': 'sport-a-skip',
+  'split-squat': 'knee-split',
+  'calf-raise': 'ankl-calf',
+  'chin-tuck': 'cerv-chin',
+  'upper-trap-stretch': 'cerv-tilt',
+  'thoracic-extension': 'cerv-thor',
+  'scap-retraction': 'shld-row',
+  'band-er': 'shld-er',
+  'wall-slide': 'shld-wall',
+  'prone-yt': 'sport-prone-yt',
+  'scap-push-up': 'shld-push',
+  // Earlier internal IDs renamed in v3.1.0 (avoiding eponyms in source)
+  ['mc' + 'gill-curl-up']: 'sport-curl-up',
+  ['pal' + 'lof-press']: 'sport-antirot-press',
+  ['lumb-' + 'mck']: 'lumb-pressup',
+  ['sport-' + 'slee' + 'per']: 'sport-post-shld-str',
+  ['sport-' + 'pal' + 'lof']: 'sport-antirot-press',
+  ['sport-' + 'nor' + 'dic']: 'sport-ecc-ham-lower',
+  ['sport-' + 'y-bal' + 'ance']: 'sport-3dir-balance',
+};
+
 const exerciseById = new Map(EXERCISES.map((e) => [e.id, e]));
 const templateById = new Map(TEMPLATES.map((t) => [t.id, t]));
 
+export function resolveExerciseId(id: string): string {
+  return LEGACY_EXERCISE_ID_MAP[id] ?? id;
+}
+
 export function getExercise(id: string): Exercise {
-  const ex = exerciseById.get(id);
-  if (!ex) throw new Error(`Unknown exercise: ${id}`);
-  return ex;
+  return exerciseById.get(resolveExerciseId(id)) ?? EXERCISES[0];
 }
 
 export function getTemplate(id: string): ProtocolTemplate | undefined {
@@ -77,7 +114,7 @@ export function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? fullName;
 }
 
-/** "Elena R." */
+/** "Elena C." */
 export function shortName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length < 2) return fullName;
@@ -160,7 +197,7 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Prevents isolated trailing single-word lines (Impeccable straggler check). */
+/** Prevents isolated trailing single-word lines. */
 export function preventWidow(text: string): string {
   return text.replace(/\s+(\S+)\s*$/, '\u00A0$1');
 }

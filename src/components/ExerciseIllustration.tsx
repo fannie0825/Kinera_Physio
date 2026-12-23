@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Play } from 'lucide-react';
 import { formatDuration, getExercise } from '@/data/helpers';
+import type { Region } from '@/data/types';
 import { MannequinSvg, POSE_MAP } from './AnatomicalDiagram';
 
 export interface ExerciseIllustrationProps {
@@ -12,39 +13,23 @@ export interface ExerciseIllustrationProps {
   onClick?: () => void;
 }
 
-const SEED_POSE_MAP: Record<string, string> = {
-  'cat-cow': 'cat-cow',
-  'bird-dog': 'bird-dog',
-  'dead-bug': 'dead-bug',
-  'glute-bridge': 'glute-bridge',
-  'mcgill-curl-up': 'curl-up',
-  'side-plank-mod': 'side-plank',
-  'pallof-press': 'pallof-press',
-  'hip-90-90': 'hip-90-90',
-  clamshell: 'clamshell',
-  'hip-flexor-stretch': 'hip-flexor',
-  'step-down': 'step-down',
-  'sl-rdl': 'standing-rdl',
-  'a-skip': 'a-skip',
-  'split-squat': 'split-squat',
-  'calf-raise': 'calf-raise',
-  'chin-tuck': 'chin-tuck',
-  'upper-trap-stretch': 'neck-tilt',
-  'thoracic-extension': 'thoracic-roller',
-  'scap-retraction': 'scap-row',
-  'band-er': 'band-er',
-  'wall-slide': 'wall-slide',
-  'prone-yt': 'prone-yt',
-  'scap-push-up': 'wall-pushup',
-};
-
-function regionPalette(tags: string[]) {
-  if (tags.includes('Lumbar')) return { bg: '#EEF3FD', primary: '#1E40AF', accent: '#0D9488' };
-  if (tags.includes('Hip')) return { bg: '#E6F7F4', primary: '#006A61', accent: '#1E40AF' };
-  if (tags.includes('Knee')) return { bg: '#EAF5F3', primary: '#0F766E', accent: '#00288E' };
-  if (tags.includes('Cervical')) return { bg: '#F1EFFA', primary: '#1E40AF', accent: '#0D9488' };
-  if (tags.includes('Shoulder')) return { bg: '#FDF0EA', primary: '#872D00', accent: '#0D9488' };
-  return { bg: '#F4F2FC', primary: '#1E40AF', accent: '#0D9488' };
+function regionPalette(region: Region) {
+  switch (region) {
+    case 'Lumbar':
+      return { bg: '#EEF3FD', primary: '#1E40AF', accent: '#0D9488' };
+    case 'Hip':
+      return { bg: '#E6F7F4', primary: '#006A61', accent: '#1E40AF' };
+    case 'Knee':
+      return { bg: '#EAF5F3', primary: '#0F766E', accent: '#00288E' };
+    case 'Cervical':
+      return { bg: '#F1EFFA', primary: '#1E40AF', accent: '#0D9488' };
+    case 'Shoulder':
+      return { bg: '#FDF0EA', primary: '#872D00', accent: '#0D9488' };
+    case 'Elbow & Hand':
+      return { bg: '#EEF2FF', primary: '#00288E', accent: '#0D9488' };
+    case 'Ankle & Foot':
+      return { bg: '#E6F7F4', primary: '#006A61', accent: '#0D9488' };
+  }
 }
 
 export function ExerciseIllustration({
@@ -57,9 +42,8 @@ export function ExerciseIllustration({
 }: ExerciseIllustrationProps) {
   const uid = useId().replace(/:/g, '');
   const ex = getExercise(exerciseId);
-  const poseKey = SEED_POSE_MAP[exerciseId] ?? 'bird-dog';
-  const pair = POSE_MAP[poseKey] ?? POSE_MAP['bird-dog'];
-  const palette = regionPalette(ex.tags);
+  const pair = POSE_MAP[ex.pose] ?? POSE_MAP['bird-dog'];
+  const palette = regionPalette(ex.region);
 
   const [activePhase, setActivePhase] = useState<'start' | 'end'>('end');
 
@@ -138,7 +122,7 @@ export function ExerciseIllustration({
 
       {animated ? (
         <span className="pointer-events-none absolute bottom-2 left-2 rounded-sm bg-white/90 px-2 py-0.5 text-xs font-semibold text-on-surface shadow-sm">
-          {activePhase === 'start' ? '1. Start Position' : '2. End Position'}
+          {activePhase === 'start' ? '1. Start position' : '2. End position'}
         </span>
       ) : null}
 

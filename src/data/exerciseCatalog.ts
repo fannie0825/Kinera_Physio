@@ -80,14 +80,6 @@ export interface ExerciseDatabase {
 
 export const DEFAULT_EXERCISE_DATABASE = rawExerciseDb as unknown as ExerciseDatabase;
 
-export const CATEGORY_SPECS = DEFAULT_EXERCISE_DATABASE.categories;
-export const REGION_SPECS = DEFAULT_EXERCISE_DATABASE.regions;
-export const GOAL_SPECS = DEFAULT_EXERCISE_DATABASE.goals;
-export const FREQ_LABELS = DEFAULT_EXERCISE_DATABASE.frequencies;
-export const SIDE_LABELS = DEFAULT_EXERCISE_DATABASE.sides;
-export const CLINICAL_PROTOCOLS = DEFAULT_EXERCISE_DATABASE.protocols;
-export const BILINGUAL_EXERCISES = DEFAULT_EXERCISE_DATABASE.exercises;
-
 /** An exercise matches a specialty if it belongs to it directly or appears in any protocol of that specialty. */
 export function exerciseMatchesCategory(
   ex: BilingualExercise,
@@ -129,8 +121,8 @@ export function formatAmountParts(
   freqKey: FreqKey,
   sideKey: SideKey,
   lang: LangMode,
-  freqMap: Record<FreqKey, { zh: string; en: string }> = FREQ_LABELS,
-  sideMap: Record<SideKey, { zh: string; en: string }> = SIDE_LABELS,
+  freqMap: Record<FreqKey, { zh: string; en: string }> = DEFAULT_EXERCISE_DATABASE.frequencies,
+  sideMap: Record<SideKey, { zh: string; en: string }> = DEFAULT_EXERCISE_DATABASE.sides,
 ) {
   const f = freqMap[freqKey] ?? freqMap['1x'];
   const s = sideMap[sideKey] ?? sideMap.both;

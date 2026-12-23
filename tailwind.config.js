@@ -44,11 +44,11 @@ export default {
         'inverse-primary': '#B8C4FF',
       },
       fontFamily: {
-        display: ['"Outfit"', 'sans-serif'],
-        headline: ['"Outfit"', 'sans-serif'],
-        title: ['"Outfit"', 'sans-serif'],
-        body: ['"DM Sans"', 'sans-serif'],
-        label: ['"DM Sans"', 'sans-serif'],
+        display: ['"Outfit"', '"Noto Sans HK"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+        headline: ['"Outfit"', '"Noto Sans HK"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+        title: ['"Outfit"', '"Noto Sans HK"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+        body: ['"DM Sans"', '"Noto Sans HK"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
+        label: ['"DM Sans"', '"Noto Sans HK"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif'],
         mono: ['"IBM Plex Mono"', 'monospace'],
       },
       borderRadius: {

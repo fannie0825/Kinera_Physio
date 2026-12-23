@@ -249,6 +249,7 @@ export function PatientPortalPage() {
                           <h3 className="font-title text-base font-semibold text-on-surface">
                             {ex.name}
                           </h3>
+                          <p className="text-xs font-medium text-on-surface-variant">{ex.nameZh}</p>
                           <p className="mt-0.5 font-mono text-xs font-semibold text-primary tabular-nums">
                             {formatDosingLong(item.dosing)}
                           </p>

@@ -9,8 +9,8 @@ const dbPath = path.join(root, 'database', 'exercise_database.json');
 const posePath = path.join(root, 'database', 'pose_library.json');
 const mdPath = path.join(root, 'database', 'EXERCISE_PROTOCOLS.md');
 const publicDbPath = path.join(root, 'public', 'exercise_database.json');
-const htmlPath = path.join(root, 'kinera_physiotools_standalone.html');
-const publicHtmlPath = path.join(root, 'public', 'kinera_physiotools_standalone.html');
+const htmlPath = path.join(root, 'kinera_exercise_sheet_standalone.html');
+const publicHtmlPath = path.join(root, 'public', 'kinera_exercise_sheet_standalone.html');
 
 const dbRaw = fs.readFileSync(dbPath, 'utf8');
 const db = JSON.parse(dbRaw);
@@ -32,12 +32,14 @@ assert(Array.isArray(db.protocols) && db.protocols.length > 0, 'protocols array 
 assert(Array.isArray(db.exercises) && db.exercises.length > 0, 'exercises array missing');
 assert(!/https?:\/\//i.test(dbRaw), 'Database must not contain external URLs');
 assert(!/"sources?(Id)?"\s*:/.test(dbRaw), 'Database must not contain source/citation fields');
+assert(!new RegExp('physio' + 'tools', 'i').test(dbRaw), 'Database must not mention external product names');
 
 const validCategories = new Set(db.categories.map((c) => c.id).filter((id) => id !== 'all'));
 const validRegions = new Set(db.regions.map((r) => r.id).filter((id) => id !== 'all'));
 const validGoals = new Set(db.goals.map((g) => g.id).filter((id) => id !== 'all'));
 const exById = new Map();
 const protoById = new Map();
+const usedPoses = new Set();
 
 for (const ex of db.exercises) {
   assert(ex.id && !exById.has(ex.id), `Duplicate or empty exercise id: ${ex.id}`);
@@ -57,6 +59,7 @@ for (const ex of db.exercises) {
   assert(validCategories.has(ex.category), `Exercise ${ex.id} invalid category: ${ex.category}`);
   assert(validGoals.has(ex.goal), `Exercise ${ex.id} invalid goal: ${ex.goal}`);
   assert(poses[ex.pose], `Exercise ${ex.id} references missing pose key "${ex.pose}" in pose_library.json`);
+  usedPoses.add(ex.pose);
   assert(db.frequencies[ex.freqKey], `Exercise ${ex.id} unknown freqKey: ${ex.freqKey}`);
   assert(db.sides[ex.sideKey], `Exercise ${ex.id} unknown sideKey: ${ex.sideKey}`);
   assert(typeof ex.sets === 'number' && Number.isFinite(ex.sets), `Exercise ${ex.id} invalid sets`);
@@ -82,6 +85,32 @@ for (const proto of db.protocols) {
       ex.protocolIds.includes(proto.id),
       `Reciprocal link mismatch: protocol ${proto.id} lists exercise ${eid}, but ${eid}.protocolIds omits ${proto.id}`,
     );
+  }
+}
+
+for (const [poseKey, pair] of Object.entries(poses)) {
+  assert(usedPoses.has(poseKey), `Unused pose "${poseKey}" in pose_library.json`);
+  assert(pair && pair.start && pair.end, `Pose "${poseKey}" must define start and end frames`);
+  assert(pair.start.prop === pair.end.prop, `Pose "${poseKey}" prop mismatch between start and end`);
+  for (const [label, frame] of [
+    ['start', pair.start],
+    ['end', pair.end],
+  ]) {
+    const pts = [
+      frame.head,
+      frame.sh,
+      frame.hip,
+      ...(frame.legF || []),
+      ...(frame.legB || []),
+      ...(frame.armF || []),
+      ...(frame.armB || []),
+    ];
+    for (const pt of pts) {
+      assert(
+        Array.isArray(pt) && pt.length === 2 && pt[0] >= 10 && pt[0] <= 170 && pt[1] >= 12 && pt[1] <= 102,
+        `Pose "${poseKey}" ${label} point out of bounds [10..170, 12..102]: ${JSON.stringify(pt)}`,
+      );
+    }
   }
 }
 
@@ -167,8 +196,8 @@ mdLines.push(
   '   ```bash',
   '   npm run sync:db',
   '   ```',
-  '   This validates all foreign keys, updates [`public/exercise_database.json`](../public/exercise_database.json), regenerates this Markdown reference, and embeds the updated JSON directly into [`kinera_physiotools_standalone.html`](../kinera_physiotools_standalone.html) and [`public/kinera_physiotools_standalone.html`](../public/kinera_physiotools_standalone.html).',
-  '2. **No-build standalone HTML workflow**: Open [`kinera_physiotools_standalone.html`](../kinera_physiotools_standalone.html) offline via `file://`, click **`載入 JSON / Load JSON`** to import your customised `.json` file, then click **`離線 HTML / Offline HTML`** to save a new self-contained copy with your database baked in.',
+  '   This validates all foreign keys and pose bounds, updates [`public/exercise_database.json`](../public/exercise_database.json), regenerates this Markdown reference, and embeds the updated JSON directly into [`kinera_exercise_sheet_standalone.html`](../kinera_exercise_sheet_standalone.html) and [`public/kinera_exercise_sheet_standalone.html`](../public/kinera_exercise_sheet_standalone.html).',
+  '2. **No-build standalone HTML workflow**: Open [`kinera_exercise_sheet_standalone.html`](../kinera_exercise_sheet_standalone.html) offline via `file://`, click **`載入 JSON / Load JSON`** to import your customised `.json` file, then click **`離線 HTML / Offline HTML`** to save a new self-contained copy with your database baked in.',
   '',
 );
 

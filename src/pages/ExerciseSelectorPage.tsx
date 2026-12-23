@@ -34,7 +34,7 @@ import {
   type LangMode,
   type RegionSpec,
   type SideKey,
-} from '@/data/physiotoolsCatalog';
+} from '@/data/exerciseCatalog';
 
 interface HandoutItem {
   exerciseId: string;
@@ -51,6 +51,14 @@ function t(lang: LangMode, zh: string, en: string) {
   return `${zh} / ${en}`;
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function triggerBlobDownload(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -63,7 +71,7 @@ function triggerBlobDownload(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
-export function PhysiotoolsPage() {
+export function ExerciseSelectorPage() {
   const [db, setDb] = useState<ExerciseDatabase>(DEFAULT_EXERCISE_DATABASE);
   const [dbStatus, setDbStatus] = useState<string | null>(null);
 
@@ -318,10 +326,90 @@ export function PhysiotoolsPage() {
     triggerBlobDownload('kinera_exercise_database.json', JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
   };
 
+  const handleDownloadOfflineHtml = async () => {
+    try {
+      const res = await fetch('/kinera_exercise_sheet_standalone.html', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const template = await res.text();
+      const exTagRe = /(<script id="kinera-exercise-db" type="application\/json">)[\s\S]*?(<\/script>)/;
+      if (!exTagRe.test(template)) {
+        throw new Error('Offline HTML template is missing embedded database tag');
+      }
+      const encodedDb = JSON.stringify(db).replace(/<\//g, '<\\/');
+      const updated = template.replace(
+        exTagRe,
+        () => `<script id="kinera-exercise-db" type="application/json">${encodedDb}</script>`,
+      );
+      triggerBlobDownload('kinera_exercise_sheet_standalone.html', updated, 'text/html;charset=utf-8');
+    } catch (err) {
+      setDbStatus(
+        t(
+          lang,
+          `無法下載離線 HTML：${err instanceof Error ? err.message : '載入失敗'}`,
+          `Could not download offline HTML: ${err instanceof Error ? err.message : 'fetch failed'}`,
+        ),
+      );
+    }
+  };
+
   const handleExportPatientHtml = () => {
     const el = document.getElementById('pic-amount-print-sheet');
-    if (!el) return;
-    const doc = `<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>${patientName} — 運動處方</title><script src="https://cdn.tailwindcss.com"></script><style>.no-print{display:none!important}@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff}}</style></head><body class="bg-slate-50 p-4 text-slate-900"><div class="mx-auto max-w-4xl rounded-xl border border-slate-300 bg-white p-6">${el.innerHTML}</div></body></html>`;
+    if (!el || handout.length === 0) return;
+    const svgs = Array.from(el.querySelectorAll('svg'));
+    const sLbl = escapeHtml(lang === 'en' ? 'START' : lang === 'zh' ? '起始' : '起始 START');
+    const eLbl = escapeHtml(lang === 'en' ? 'END' : lang === 'zh' ? '終點' : '終點 END');
+    const headerTitle = escapeHtml(t(lang, 'Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet'));
+    const nameLbl = escapeHtml(t(lang, '姓名：', 'Name: '));
+    const cardsHtml = handout
+      .map((item, idx) => {
+        const ex = db.exercises.find((e) => e.id === item.exerciseId);
+        if (!ex) return '';
+        const amt = formatAmountParts(
+          item.sets,
+          item.reps,
+          item.holdSec,
+          item.freqKey,
+          item.sideKey,
+          lang,
+          db.frequencies,
+          db.sides,
+        );
+        const startSvg = svgs[idx * 2]?.outerHTML ?? '';
+        const endSvg = svgs[idx * 2 + 1]?.outerHTML ?? '';
+        const titleHtml =
+          lang === 'bi'
+            ? `<div style="font-size:14px;font-weight:700;">${idx + 1}. ${escapeHtml(ex.nameZh)}</div><div style="font-size:12px;color:#444653;">${escapeHtml(ex.nameEn)}</div>`
+            : `<div style="font-size:14px;font-weight:700;">${idx + 1}. ${escapeHtml(lang === 'zh' ? ex.nameZh : ex.nameEn)}</div>`;
+        return (
+          `<div class="print-avoid-break" style="border:1px solid #c4c5d5;border-radius:12px;padding:12px;">` +
+          `<div style="margin-bottom:8px;">${titleHtml}</div>` +
+          `<div class="kp-diagram">` +
+          `<div class="kp-diagram-col"><div class="kp-diagram-head" style="background:#f3f5fc;color:#444653;"><span>${sLbl}</span><span style="color:#0d9488;" aria-hidden="true">→</span></div><div style="height:108px;">${startSvg}</div></div>` +
+          `<div class="kp-diagram-col"><div class="kp-diagram-head" style="background:#e9f8f5;color:#006a61;"><span>${eLbl}</span></div><div style="height:108px;">${endSvg}</div></div>` +
+          `</div>` +
+          `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;" class="tabular-nums">` +
+          `<span class="kp-badge kp-b-blue">${escapeHtml(amt.setsReps)}</span>` +
+          (amt.hold ? `<span class="kp-badge kp-b-teal">${escapeHtml(amt.hold)}</span>` : '') +
+          `<span class="kp-badge kp-b-gray">${escapeHtml(amt.freq)}</span>` +
+          `<span class="kp-badge kp-b-gray">${escapeHtml(amt.side)}</span>` +
+          `</div></div>`
+        );
+      })
+      .join('');
+    const title = escapeHtml(`${patientName.trim() ? `${patientName.trim()} — ` : ''}Kinera 運動處方`);
+    const body =
+      `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #00288e;padding-bottom:10px;">` +
+      `<div style="font-size:18px;font-weight:700;color:#00288e;">${headerTitle}</div>` +
+      `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#444653;">` +
+      `<span><strong style="color:#1a1b22;">${nameLbl}</strong>${escapeHtml(patientName.trim())}</span>` +
+      `<span>${escapeHtml(physioName.trim())}</span>` +
+      `<span style="font-family:monospace;" class="tabular-nums">${escapeHtml(issueDate.trim())}</span>` +
+      `</div></div>` +
+      `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px;margin-top:14px;">${cardsHtml}</div>`;
+    const doc =
+      `<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>${title}</title>` +
+      `<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:16px;background:#f6f8fc;color:#1a1b22;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;line-height:1.45}.wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid #c4c5d5;border-radius:16px;padding:24px}.no-print{display:none!important}.tabular-nums{font-variant-numeric:tabular-nums}.print-avoid-break{break-inside:avoid;page-break-inside:avoid}.kp-diagram{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #c4c5d5;border-radius:12px;overflow:hidden;background:#f8faff}.kp-diagram-col+.kp-diagram-col{border-left:1px solid #c4c5d5}.kp-diagram-head{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;font-size:12px;font-weight:700;line-height:1.25;border-bottom:1px solid #e6e9f4}.kp-badge{display:inline-flex;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}.kp-b-blue{background:#e8eeff;color:#00288e;font-family:monospace}.kp-b-teal{background:#d6f6f0;color:#006a61;font-family:monospace}.kp-b-gray{background:#eeedf7;color:#444653}@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff;padding:0}.wrap{border:none;padding:0}}</style>` +
+      `</head><body><div class="wrap">${body}</div></body></html>`;
     triggerBlobDownload('kinera_exercise_sheet.html', doc, 'text/html;charset=utf-8');
   };
 
@@ -381,7 +469,7 @@ export function PhysiotoolsPage() {
                   ? 'bg-primary text-on-primary shadow-sm'
                   : 'border border-outline-variant bg-surface-container-lowest text-on-surface'
               }`}>
-              {t(lang, '1. 選擇運動', '1. Select Spec')}
+              {t(lang, '1. 選擇運動', '1. Select exercises')}
             </button>
 
             <button
@@ -410,7 +498,7 @@ export function PhysiotoolsPage() {
 
             <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface hover:border-primary">
               <Upload className="h-3.5 w-3.5 text-secondary" />
-              <span>{t(lang, '載入', 'Load')}</span>
+              <span>{t(lang, '載入 JSON', 'Load JSON')}</span>
               <input
                 type="file"
                 accept=".json,application/json"
@@ -419,13 +507,13 @@ export function PhysiotoolsPage() {
               />
             </label>
 
-            <a
-              href="/kinera_physiotools_standalone.html"
-              download="kinera_physiotools_standalone.html"
+            <button
+              type="button"
+              onClick={handleDownloadOfflineHtml}
               className="inline-flex items-center gap-1.5 rounded-md border border-secondary/40 bg-secondary-container/40 px-3 py-2 text-xs font-semibold text-on-secondary-container hover:bg-secondary-container">
               <Download className="h-3.5 w-3.5" />
               {t(lang, '離線 HTML', 'Offline HTML')}
-            </a>
+            </button>
 
             <Link
               to="/clients"
@@ -490,16 +578,16 @@ export function PhysiotoolsPage() {
                       onChange={(e) => setAutoPop(e.target.checked)}
                       className="accent-primary"
                     />
-                    {t(lang, '選擇部位後自動彈出', 'Auto-pop on select')}
+                    {t(lang, '選擇後自動彈出', 'Auto-pop on select')}
                   </label>
 
-                  <h2 className="mb-2 mt-4 text-xs font-bold text-on-surface-variant">
+                  <h2 className="mb-2 mt-4 text-xs font-bold text-primary">
                     {t(lang, '專科分類', 'Specialty')}
                   </h2>
                   <div className="flex flex-col gap-1">
                     {db.categories.map((c) => {
                       const cnt = db.exercises.filter((ex) => exerciseMatchesCategory(ex, c.id, db.protocols)).length;
-                      const active = category === c.id && !activeProtocol;
+                      const active = category === c.id;
                       return (
                         <button
                           key={c.id}
@@ -519,7 +607,7 @@ export function PhysiotoolsPage() {
                 </section>
 
                 <section className="rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
-                  <h2 className="mb-2 text-xs font-bold text-on-surface-variant">{t(lang, '身體部位', 'Body region')}</h2>
+                  <h2 className="mb-2 text-xs font-bold text-primary">{t(lang, '身體部位', 'Body region')}</h2>
                   <div className="flex flex-col gap-1">
                     {db.regions.map((r) => {
                       const cnt = db.exercises.filter(
@@ -544,7 +632,7 @@ export function PhysiotoolsPage() {
                     })}
                   </div>
 
-                  <h2 className="mb-2 mt-4 text-xs font-bold text-on-surface-variant">{t(lang, '訓練目標', 'Goal')}</h2>
+                  <h2 className="mb-2 mt-4 text-xs font-bold text-primary">{t(lang, '訓練目標', 'Goal')}</h2>
                   <div className="flex flex-wrap gap-1.5">
                     {db.goals.map((g) => (
                       <button
@@ -575,7 +663,7 @@ export function PhysiotoolsPage() {
                       {t(lang, '此篩選沒有對應方案', 'No protocols for this filter')}
                     </p>
                   ) : (
-                    <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+                    <ul className="space-y-1.5">
                       {visibleProtocols.map((p) => {
                         const active = protocolId === p.id;
                         return (
@@ -829,13 +917,13 @@ export function PhysiotoolsPage() {
                     type="button"
                     onClick={() => setTab('selector')}
                     className="no-print mt-3 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary">
-                    {t(lang, '前往選擇運動', 'Select Exercises')}
+                    {t(lang, '前往選擇運動', 'Select exercises')}
                   </button>
                 </div>
               ) : (
                 <div
                   className={`mt-4 grid gap-3 ${
-                    cols === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
+                    cols === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 print:grid-cols-2'
                   }`}>
                   {handout.map((item, idx) => {
                     const ex = db.exercises.find((e) => e.id === item.exerciseId);
@@ -971,9 +1059,9 @@ export function PhysiotoolsPage() {
               <div className="grid grid-cols-3 gap-2.5">
                 {(
                   [
-                    { key: 'sets', label: t(lang, '組數 Sets', 'Sets'), min: 1, max: 10, suf: '' },
-                    { key: 'reps', label: t(lang, '次數 Reps', 'Reps'), min: 1, max: 30, suf: '' },
-                    { key: 'holdSec', label: t(lang, '維持秒數 Hold', 'Hold (s)'), min: 0, max: 60, suf: 's' },
+                    { key: 'sets', label: t(lang, '組數', 'Sets'), min: 1, max: 10, suf: '' },
+                    { key: 'reps', label: t(lang, '次數', 'Reps'), min: 1, max: 30, suf: '' },
+                    { key: 'holdSec', label: t(lang, '維持秒數', 'Hold (s)'), min: 0, max: 60, suf: 's' },
                   ] as const
                 ).map((cfg) => (
                   <div
@@ -1017,7 +1105,7 @@ export function PhysiotoolsPage() {
               <div className="space-y-2.5">
                 <div>
                   <span className="block text-xs font-semibold text-on-surface-variant">
-                    {t(lang, '頻率 Frequency', 'Frequency')}
+                    {t(lang, '頻率', 'Frequency')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {(Object.keys(db.frequencies) as FreqKey[]).map((fk) => (
@@ -1028,7 +1116,7 @@ export function PhysiotoolsPage() {
                         className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${
                           modalDraft.freqKey === fk
                             ? 'bg-primary text-on-primary'
-                            : 'border border-outline-variant bg-surface-container-low text-on-surface-variant'
+                            : 'bg-surface-container-low text-on-surface-variant'
                         }`}>
                         {t(lang, db.frequencies[fk].zh, db.frequencies[fk].en)}
                       </button>
@@ -1038,7 +1126,7 @@ export function PhysiotoolsPage() {
 
                 <div>
                   <span className="block text-xs font-semibold text-on-surface-variant">
-                    {t(lang, '側別 Side', 'Side')}
+                    {t(lang, '側別', 'Side')}
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {(Object.keys(db.sides) as SideKey[]).map((sk) => (
@@ -1049,7 +1137,7 @@ export function PhysiotoolsPage() {
                         className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${
                           modalDraft.sideKey === sk
                             ? 'bg-secondary text-on-secondary'
-                            : 'border border-outline-variant bg-surface-container-low text-on-surface-variant'
+                            : 'bg-surface-container-low text-on-surface-variant'
                         }`}>
                         {t(lang, db.sides[sk].zh, db.sides[sk].en)}
                       </button>
@@ -1087,7 +1175,7 @@ export function PhysiotoolsPage() {
                   className="rounded-md bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary-container">
                   {handout.some((h) => h.exerciseId === modalExercise.id)
                     ? t(lang, '✓ 更新數量', '✓ Update')
-                    : t(lang, '＋ 加入處方圖表', '+ Add to Sheet')}
+                    : t(lang, '＋ 加入處方圖表', '+ Add to sheet')}
                 </button>
               </div>
             </div>

@@ -1,6 +1,18 @@
-export type Region = 'Lumbar' | 'Cervical' | 'Shoulder' | 'Hip' | 'Knee';
+import type { CategorySpec } from './exerciseCatalog';
 
-export type ExerciseTag = Region | 'Core Stability' | 'Bodyweight' | 'Mobility' | 'Band' | 'Strength';
+export type Region =
+  | 'Cervical'
+  | 'Shoulder'
+  | 'Elbow & Hand'
+  | 'Lumbar'
+  | 'Hip'
+  | 'Knee'
+  | 'Ankle & Foot';
+
+export type SpecialtyTag = 'MSK & pain' | 'Sports therapy' | 'Post-op & joint' | 'Hand, nerve & senior';
+export type GoalTag = 'Mobility' | 'Strength' | 'Stability' | 'Balance';
+
+export type ExerciseTag = Region | GoalTag | SpecialtyTag;
 
 /** Whether the time parameter is an isometric hold or a movement tempo. */
 export type TimeMode = 'hold' | 'tempo';
@@ -17,7 +29,13 @@ export interface Dosing {
 
 export interface Exercise {
   id: string;
+  code: string;
   name: string;
+  nameZh: string;
+  pose: string;
+  category: Exclude<CategorySpec, 'all'>;
+  region: Region;
+  goal: GoalTag;
   tags: ExerciseTag[];
   /** Short clinical descriptor, e.g. "Gentle flexion/extension • Pain-free ROM". */
   summary: string;
@@ -25,6 +43,7 @@ export interface Exercise {
   defaultCue: string;
   /** Demo video length in seconds. */
   videoSeconds: number;
+  protocolIds: string[];
 }
 
 export interface PlanItem {
@@ -46,7 +65,7 @@ export type PlanStatus = 'none' | 'draft' | 'shared';
 export type ShareChannel = 'sms' | 'email' | 'qr';
 
 export interface Plan {
-  /** Clinical focus / condition, e.g. "Lumbar Stabilization". */
+  /** Clinical focus / condition, e.g. "Lumbar stabilization". */
   title: string;
   week: number;
   totalWeeks: number;
@@ -101,7 +120,10 @@ export interface Patient {
 
 export interface ProtocolTemplate {
   id: string;
+  code: string;
   name: string;
+  nameZh: string;
+  category: Exclude<CategorySpec, 'all'>;
   region: Region;
   weeks: number;
   minutesPerDay: number;

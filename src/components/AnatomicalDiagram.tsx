@@ -23,7 +23,6 @@ export interface PoseFrame {
     | 'band-r'
     | 'band-l'
     | 'table'
-    | 'dumbbell'
     | 'chair-dumbbell'
     | 'chair-ball'
     | 'chair-towel'
@@ -166,13 +165,6 @@ function renderProp(prop: PoseFrame['prop'], f: PoseFrame) {
           strokeWidth="2.4"
           strokeLinecap="round"
         />
-      );
-    case 'dumbbell':
-      return (
-        <g>
-          <rect x="82" y="65" width="24" height="7" rx="2" fill="#E2E8F0" />
-          <circle cx={f.armF[2][0] + 2} cy={f.armF[2][1]} r="4.6" fill="#0D9488" />
-        </g>
       );
     case 'chair-ball': {
       const [hx, hy] = f.armF[2];

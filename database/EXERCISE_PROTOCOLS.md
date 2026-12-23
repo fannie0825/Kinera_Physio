@@ -1,7 +1,7 @@
 # Kinera Physiotherapy & Sports Rehab Exercise Database
 # Kinera 物理治療及運動復康處方資料庫
 
-> **Version**: `3.0.0` · **Updated**: `2026-12-09` · **4 Specialties** · **24 Protocols** · **92 Bilingual Exercises** · **91 Articulated Poses**
+> **Version**: `3.1.0` · **Updated**: `2026-12-23` · **4 Specialties** · **24 Protocols** · **92 Bilingual Exercises** · **92 Articulated Poses**
 
 Auto-generated from [`database/exercise_database.json`](./exercise_database.json) and [`database/pose_library.json`](./pose_library.json) via `npm run sync:db`.
 
@@ -76,8 +76,8 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | `SHLD-04` | 鐘擺運動 (前後/左右/畫圈) | Pendulum Arm Swings & Circles | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×15 · 每日 3 次 (3× / day) · 患側 | `pendulum` |
 | `SHLD-05` | 靠牆掌上壓 (前鋸肌穩定) | Wall Press-Up Plus | 骨科及痛症 | 穩定及控制 / Stability & control | 3×10 / 2s · 每日 1 次 (1× / day) · 雙側 | `wall-pushup` |
 | `SHLD-06` | 仰臥輔助舉手過頭伸展 | Supine Overhead Shoulder Flexion | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 5s · 每日 2 次 (2× / day) · 患側 | `wand-flex` |
-| `SHLD-07` | 側臥肩外旋肌力 (輕啞鈴) | Side-Lying External Rotation w/ Weight | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 2s · 每日 1 次 (1× / day) · 患側 | `side-lying-er` |
-| `SHLD-08` | 側臥肩後關節囊伸展 | Side-Lying Posterior Shoulder Stretch | 運動物理治療 | 伸展及活動 / Mobility & stretch | 2×3 / 30s · 每日 1 次 (1× / day) · 患側 | `sleeper-stretch` |
+| `SHLD-07` | 側臥肩外旋肌力 (輕啞鈴) | Side-Lying External Rotation with Weight | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 2s · 每日 1 次 (1× / day) · 患側 | `side-lying-er` |
+| `SHLD-08` | 側臥肩後關節囊伸展 | Side-Lying Posterior Shoulder Stretch | 運動物理治療 | 伸展及活動 / Mobility & stretch | 2×3 / 30s · 每日 1 次 (1× / day) · 患側 | `post-shld-stretch` |
 | `SHLD-09` | 站姿 90/90 彈力帶外旋 | Standing 90/90 Band External Rotation | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×12 / 2s · 每週 3 次 (3× / week) · 患側 | `shoulder-90-er` |
 | `SHLD-10` | 俯臥 Y-T 肩胛上提 | Prone Y-T Scapular Raise | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×10 / 3s · 每週 3 次 (3× / week) · 雙側 | `prone-yt` |
 | `SHLD-11` | 仰臥前鋸肌上推 | Supine Serratus Punch | 運動物理治療 | 穩定及控制 / Stability & control | 3×12 / 2s · 每日 1 次 (1× / day) · 雙側 | `serratus-punch` |
@@ -88,10 +88,10 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | Code | 香港繁體中文 | English | Specialty | Goal | Default Amount | Pose |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ELBW-01` | 手肘屈伸活動及二頭肌彎舉 | Elbow Bend / Biceps Curl | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×10 / 2s · 每日 1 次 (1× / day) · 患側 | `biceps-curl` |
-| `ELBW-02` | 伸腕肌離心負重 (網球肘) | Eccentric Wrist Extension (Tennis Elbow) | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 4s · 每日 1 次 (1× / day) · 患側 | `wrist-curl` |
-| `ELBW-03` | 屈腕肌離心負重 (高爾夫球肘) | Eccentric Wrist Flexion (Golfer's Elbow) | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 4s · 每日 1 次 (1× / day) · 患側 | `wrist-curl` |
-| `ELBW-04` | 前臂伸腕肌群伸展 | Wrist Extensor Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 25s · 每日 2 次 (2× / day) · 雙側 | `wrist-stretch` |
-| `ELBW-05` | 前臂屈腕肌群伸展 | Wrist Flexor Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 25s · 每日 2 次 (2× / day) · 雙側 | `wrist-stretch` |
+| `ELBW-02` | 伸腕肌離心負重 (網球肘) | Eccentric Wrist Extension (Tennis Elbow) | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 4s · 每日 1 次 (1× / day) · 患側 | `wrist-ext-curl` |
+| `ELBW-03` | 屈腕肌離心負重 (高爾夫球肘) | Eccentric Wrist Flexion (Golfer's Elbow) | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 4s · 每日 1 次 (1× / day) · 患側 | `wrist-flex-curl` |
+| `ELBW-04` | 前臂伸腕肌群伸展 | Wrist Extensor Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 25s · 每日 2 次 (2× / day) · 雙側 | `wrist-ext-stretch` |
+| `ELBW-05` | 前臂屈腕肌群伸展 | Wrist Flexor Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 25s · 每日 2 次 (2× / day) · 雙側 | `wrist-flex-stretch` |
 | `ELBW-06` | 前臂掌心翻上翻下旋轉 | Forearm Pronation & Supination | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 2 次 (2× / day) · 患側 | `forearm-rot` |
 | `ELBW-07` | 手指肌腱滑動 (五式握拳) | Finger Tendon Glides | 手部 / 神經 / 長者 | 伸展及活動 / Mobility & stretch | 2×10 / 3s · 每日 3 次 (3× / day) · 患側 | `tendon-glide` |
 | `ELBW-08` | 拇指逐一對指活動 | Thumb Opposition Taps | 手部 / 神經 / 長者 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 3 次 (3× / day) · 患側 | `thumb-opposition` |
@@ -109,14 +109,14 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | `LUMB-02` | 仰臥死蟲式核心控制 | Dead Bug Core Control | 骨科及痛症 | 穩定及控制 / Stability & control | 2×8 / 3s · 每日 1 次 (1× / day) · 左右交替 | `dead-bug` |
 | `LUMB-03` | 貓牛式背脊活動 (四點跪) | Cat-Cow Spinal Mobility | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 3s · 每日 2 次 (2× / day) · 雙側 | `cat-cow` |
 | `LUMB-04` | 改良側平板核心支撐 | Modified Side Plank Hold | 骨科及痛症 | 穩定及控制 / Stability & control | 3×5 / 10s · 每日 1 次 (1× / day) · 雙側 | `side-plank` |
-| `LUMB-05` | 俯臥撐腰伸展 | Prone Lumbar Press-Up | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 3s · 每日 3 次 (3× / day) · 雙側 | `prone-pressup` |
+| `LUMB-05` | 俯臥撐起腰背伸展 | Prone Lumbar Press-Up | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 3s · 每日 3 次 (3× / day) · 雙側 | `prone-pressup` |
 | `LUMB-06` | 仰臥單膝抱胸拉腰 | Single Knee-to-Chest Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 20s · 每日 2 次 (2× / day) · 雙側 | `knee-to-chest` |
-| `LUMB-07` | 仰臥骨盆前後傾運動 | Supine Pelvic Tilt | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 2 次 (2× / day) · 雙側 | `pelvic-tilt` |
+| `LUMB-07` | 仰臥盆骨前後傾運動 | Supine Pelvic Tilt | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 2 次 (2× / day) · 雙側 | `pelvic-tilt` |
 | `LUMB-08` | 仰臥左右擺膝鬆腰 | Lumbar Knee Rolls | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 3s · 每日 2 次 (2× / day) · 雙側 | `knee-rolls` |
 | `LUMB-09` | 仰臥雙膝抱胸伸展 | Double Knee-to-Chest Hug | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 20s · 每日 2 次 (2× / day) · 雙側 | `double-knee-hug` |
 | `LUMB-10` | 仰臥腹式呼吸 | Supine Diaphragmatic Breathing | 手部 / 神經 / 長者 | 穩定及控制 / Stability & control | 2×10 / 4s · 每日 3 次 (3× / day) · 雙側 | `diaphragm-breath` |
 | `LUMB-11` | 坐姿坐骨神經滑動 | Seated Sciatic Nerve Slider | 手部 / 神經 / 長者 | 伸展及活動 / Mobility & stretch | 2×10 · 每日 2 次 (2× / day) · 患側 | `sciatic-slump-glide` |
-| `LUMB-12` | 半跪姿抗旋轉推壓 | Half-Kneeling Anti-Rotation Press | 運動物理治療 | 穩定及控制 / Stability & control | 3×10 / 3s · 每週 3 次 (3× / week) · 雙側 | `pallof-press` |
+| `LUMB-12` | 半跪姿抗旋轉推壓 | Half-Kneeling Anti-Rotation Press | 運動物理治療 | 穩定及控制 / Stability & control | 3×10 / 3s · 每週 3 次 (3× / week) · 雙側 | `antirot-press` |
 | `LUMB-13` | 中立脊柱捲腹 | Neutral-Spine Curl-Up | 運動物理治療 | 穩定及控制 / Stability & control | 3×8 / 8s · 每日 1 次 (1× / day) · 雙側 | `curl-up` |
 | `LUMB-14` | 四點跪提膝熊爬靜止 | Quadruped Bear-Plank Hover | 運動物理治療 | 穩定及控制 / Stability & control | 3×6 / 15s · 每週 3 次 (3× / week) · 雙側 | `bear-crawl-hold` |
 
@@ -127,10 +127,10 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | `HIP-01` | 仰臥雙腿臀橋運動 | Supine Glute Bridging | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 4s · 每日 1 次 (1× / day) · 雙側 | `glute-bridge` |
 | `HIP-02` | 側臥屈膝蚌式開合 | Side-Lying Clamshell | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 1 次 (1× / day) · 雙側 | `clamshell` |
 | `HIP-03` | 單膝跪髖屈肌伸展 | Half-Kneeling Hip Flexor Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 30s · 每日 2 次 (2× / day) · 雙側 | `hip-flexor` |
-| `HIP-04` | 單腳羅馬尼亞硬舉 | Single-Leg RDL Hinge | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×8 / 3s · 每週 3 次 (3× / week) · 雙側 | `standing-rdl` |
-| `HIP-05` | 側臥枕頭直腿側抬 | Side-Lying Leg Lift w/ Pillow | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 3s · 每日 1 次 (1× / day) · 雙側 | `side-leg-lift` |
+| `HIP-04` | 單腳羅馬尼亞硬拉 | Single-Leg RDL Hinge | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×8 / 3s · 每週 3 次 (3× / week) · 雙側 | `standing-rdl` |
+| `HIP-05` | 側臥枕頭直腿側抬 | Side-Lying Leg Lift with Pillow | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 3s · 每日 1 次 (1× / day) · 雙側 | `side-leg-lift` |
 | `HIP-06` | 扶椅站立側踢腿外展 | Standing Sideways Leg Lift | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×10 / 2s · 每週 3 次 (3× / week) · 雙側 | `standing-abd` |
-| `HIP-07` | 仰臥抱膝後拉膕繩肌伸展 | Supine Hamstring Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 20s · 每日 2 次 (2× / day) · 雙側 | `hamstring-stretch` |
+| `HIP-07` | 仰臥抱膝後大腿伸展 | Supine Hamstring Stretch | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 20s · 每日 2 次 (2× / day) · 雙側 | `hamstring-stretch` |
 | `HIP-08` | 坐姿交替提膝踏步 | Seated Alternating Knee March | 手部 / 神經 / 長者 | 肌力及離心 / Strength & eccentric | 2×12 · 每日 2 次 (2× / day) · 左右交替 | `seated-march` |
 | `HIP-09` | 仰臥直腿向外滑動 | Supine Hip Abduction Slide | 術後及關節復康 | 肌力及離心 / Strength & eccentric | 2×10 / 2s · 每日 3 次 (3× / day) · 患側 | `supine-hip-abd` |
 | `HIP-10` | 扶牆站立後踢腿 | Standing Hip Extension | 術後及關節復康 | 肌力及離心 / Strength & eccentric | 2×10 / 2s · 每日 2 次 (2× / day) · 患側 | `standing-hip-ext` |
@@ -140,13 +140,13 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | `HIP-14` | 仰臥 90° 主動伸膝 | Supine 90° Active Knee Extension | 運動物理治療 | 伸展及活動 / Mobility & stretch | 3×12 / 2s · 每日 2 次 (2× / day) · 患側 | `ham-extender` |
 | `HIP-15` | 單腳前傾俯衝髖鉸鏈 | Single-Leg Forward Dive Hinge | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×6 / 2s · 隔日 1 次 (Alt days) · 患側 | `ham-diver` |
 | `HIP-16` | 分腿後滑離心控制 | Split-Stance Backward Eccentric Glide | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×4 · 每週 3 次 (3× / week) · 患側 | `ham-glider` |
-| `HIP-17` | 跪姿後大腿離心前傾 | Kneeling Eccentric Hamstring Lower | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×5 · 每週 3 次 (3× / week) · 雙側 | `nordic-curl` |
+| `HIP-17` | 跪姿後大腿離心前傾 | Kneeling Eccentric Hamstring Lower | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×5 · 每週 3 次 (3× / week) · 雙側 | `ecc-ham-lower` |
 
 ### 膝關節 / 大腿 — Knee & thigh (15)
 
 | Code | 香港繁體中文 | English | Specialty | Goal | Default Amount | Pose |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `KNEE-01` | 仰臥屈膝滑腳跟活動 | Lying Knee Bend (Heel Slide) | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 2 次 (2× / day) · 患側 | `heel-slide` |
+| `KNEE-01` | 仰臥屈膝滑腳踭活動 | Lying Knee Bend (Heel Slide) | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×10 / 2s · 每日 2 次 (2× / day) · 患側 | `heel-slide` |
 | `KNEE-02` | 捲毛巾壓膝股四頭肌等長收縮 | Static Quad & Inner-Range Lift | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×10 / 10s · 每日 2 次 (2× / day) · 患側 | `static-quad` |
 | `KNEE-03` | 仰臥直腿抬高訓練 | Lying Straight Leg Raise | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×10 / 5s · 每日 2 次 (2× / day) · 患側 | `supine-slr` |
 | `KNEE-04` | 坐姿伸直膝蓋訓練 | Seated Knee Extension | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×12 / 5s · 每日 2 次 (2× / day) · 患側 | `seated-knee-ext` |
@@ -169,15 +169,15 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
 | `ANKL-01` | 坐姿足踝上下泵動活動 | Ankle Pumps (Dorsi / Plantar) | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×15 / 2s · 每日 3 次 (3× / day) · 患側 | `ankle-pump` |
 | `ANKL-02` | 直膝靠牆腓腸肌伸展 | Wall Calf Stretch (Gastrocnemius) | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 30s · 每日 2 次 (2× / day) · 雙側 | `wall-calf-stretch` |
 | `ANKL-03` | 屈膝靠牆比目魚肌伸展 | Bent-Knee Calf Stretch (Soleus) | 骨科及痛症 | 伸展及活動 / Mobility & stretch | 2×3 / 30s · 每日 2 次 (2× / day) · 雙側 | `bent-calf-stretch` |
-| `ANKL-04` | 坐姿踮腳提踵訓練 | Seated Heel Raise | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 2 次 (2× / day) · 雙側 | `seated-heel-raise` |
-| `ANKL-05` | 扶牆雙腳/單腳提踵 | Standing Double/Single Calf Raise | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 1 次 (1× / day) · 雙側 | `calf-raise` |
+| `ANKL-04` | 坐姿踮腳尖強化 | Seated Heel Raise | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 2 次 (2× / day) · 雙側 | `seated-heel-raise` |
+| `ANKL-05` | 扶牆雙腳／單腳踮腳尖 | Standing Double/Single Calf Raise | 骨科及痛症 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 1 次 (1× / day) · 雙側 | `calf-raise` |
 | `ANKL-06` | 單腳站立平衡訓練 | Single-Leg Balance Stand | 骨科及痛症 | 平衡及爆發 / Balance & plyometric | 3×3 / 10s · 每日 2 次 (2× / day) · 雙側 | `sl-balance` |
-| `ANKL-07` | 腳跟貼腳尖直線步行 | Heel-to-Toe Tandem Walk | 手部 / 神經 / 長者 | 平衡及爆發 / Balance & plyometric | 3×10 · 每日 1 次 (1× / day) · 雙側 | `tandem-walk` |
+| `ANKL-07` | 腳踭貼腳尖直線步行 | Heel-to-Toe Tandem Walk | 手部 / 神經 / 長者 | 平衡及爆發 / Balance & plyometric | 3×10 · 每日 1 次 (1× / day) · 雙側 | `tandem-walk` |
 | `ANKL-08` | 穩步登級及盆骨控制 | Step-Up Stability Control | 骨科及痛症 | 平衡及爆發 / Balance & plyometric | 3×10 / 2s · 每日 1 次 (1× / day) · 患側 | `step-up` |
 | `ANKL-09` | 坐姿腳趾抓毛巾 | Seated Towel Toe Scrunches | 手部 / 神經 / 長者 | 肌力及離心 / Strength & eccentric | 3×10 / 2s · 每日 1 次 (1× / day) · 雙側 | `towel-scrunch` |
-| `ANKL-10` | 梯級單腳離心落踵 | Step Single-Leg Eccentric Heel Drop | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×15 / 3s · 每日 2 次 (2× / day) · 患側 | `eccentric-heel-drop` |
-| `ANKL-11` | 單腳三方向伸腳平衡 | Single-Leg 3-Direction Reach Balance | 運動物理治療 | 平衡及爆發 / Balance & plyometric | 3×6 · 每週 3 次 (3× / week) · 患側 | `y-balance` |
-| `ANKL-12` | 足踝彈跳 (Pogo) | Reactive Ankle Pogo Hops | 運動物理治療 | 平衡及爆發 / Balance & plyometric | 3×15 · 每週 3 次 (3× / week) · 雙側 | `ankle-pogo` |
+| `ANKL-10` | 梯級單腳離心降腳踭 | Step Single-Leg Eccentric Heel Drop | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×15 / 3s · 每日 2 次 (2× / day) · 患側 | `eccentric-heel-drop` |
+| `ANKL-11` | 單腳三方向伸腳平衡 | Single-Leg 3-Direction Reach Balance | 運動物理治療 | 平衡及爆發 / Balance & plyometric | 3×6 · 每週 3 次 (3× / week) · 患側 | `three-dir-balance` |
+| `ANKL-12` | 足踝反應彈跳 | Reactive Ankle Pogo Hops | 運動物理治療 | 平衡及爆發 / Balance & plyometric | 3×15 · 每週 3 次 (3× / week) · 雙側 | `ankle-pogo` |
 | `ANKL-13` | 坐姿彈力帶足踝外翻 | Seated Banded Ankle Eversion | 運動物理治療 | 肌力及離心 / Strength & eccentric | 3×15 / 2s · 每日 1 次 (1× / day) · 患側 | `ankle-band-eversion` |
 
 ---
@@ -188,5 +188,5 @@ Auto-generated from [`database/exercise_database.json`](./exercise_database.json
    ```bash
    npm run sync:db
    ```
-   This validates all foreign keys, updates [`public/exercise_database.json`](../public/exercise_database.json), regenerates this Markdown reference, and embeds the updated JSON directly into [`kinera_physiotools_standalone.html`](../kinera_physiotools_standalone.html) and [`public/kinera_physiotools_standalone.html`](../public/kinera_physiotools_standalone.html).
-2. **No-build standalone HTML workflow**: Open [`kinera_physiotools_standalone.html`](../kinera_physiotools_standalone.html) offline via `file://`, click **`載入 JSON / Load JSON`** to import your customised `.json` file, then click **`離線 HTML / Offline HTML`** to save a new self-contained copy with your database baked in.
+   This validates all foreign keys and pose bounds, updates [`public/exercise_database.json`](../public/exercise_database.json), regenerates this Markdown reference, and embeds the updated JSON directly into [`kinera_exercise_sheet_standalone.html`](../kinera_exercise_sheet_standalone.html) and [`public/kinera_exercise_sheet_standalone.html`](../public/kinera_exercise_sheet_standalone.html).
+2. **No-build standalone HTML workflow**: Open [`kinera_exercise_sheet_standalone.html`](../kinera_exercise_sheet_standalone.html) offline via `file://`, click **`載入 JSON / Load JSON`** to import your customised `.json` file, then click **`離線 HTML / Offline HTML`** to save a new self-contained copy with your database baked in.

@@ -92,7 +92,7 @@ colors:
 
 ## Typography
 
-**Outfit** brings approachable geometric clarity to screen titles and patient headers. **DM Sans** handles all clinical instructions, form cues, and navigation labels with generous x-height legibility on 390px viewports. **IBM Plex Mono** renders sets, reps, hold durations, VAS pain scores, and weekly adherence percentages with crisp tabular alignment.
+**Outfit** brings approachable geometric clarity to screen titles and patient headers. **DM Sans** handles all clinical instructions, form cues, and navigation labels with generous x-height legibility on 390px viewports. **IBM Plex Mono** renders sets, reps, hold durations, VAS pain scores, and weekly adherence percentages with crisp tabular alignment. All UI stacks fall back to `"Noto Sans HK"`, `"PingFang HK"`, and `"Microsoft JhengHei"` so Hong Kong Traditional Chinese renders cleanly online and offline.
 
 ```yaml
 typography:
@@ -236,15 +236,3 @@ motion:
 - **Terminology:** Use `"Plan"` (not "Program" or "Routine"), `"Dosing"` (for sets/reps/hold), `"Form cue"` (for technique instructions), and `"Pain limit"` (for VAS threshold).
 - **Numbers & units:** Always use tabular numerals (`3 × 12`, `5s hold`, `VAS ≤ 3/10`, `86% adherence`).
 
-## Components
-
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
-
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
-- **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
-- **Searchbar** → `@components/searchbar.html` — `searchbar-standard`, `searchbar-with-suggestions`
-- **Stepper** → `@components/stepper.html` — `stepper-standard`, `stepper-invalid`
-- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`

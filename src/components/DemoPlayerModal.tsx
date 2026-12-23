@@ -80,6 +80,7 @@ function DemoPlayerModalInner({
             <h2 id="demo-player-title" className="font-headline text-xl font-semibold text-on-surface">
               {exercise.name}
             </h2>
+            <p className="text-xs font-medium text-on-surface-variant">{exercise.nameZh}</p>
             <p className="mt-0.5 font-mono text-xs font-medium text-primary tabular-nums">
               {formatDosingLong(activeDosing)} • {formatPainLimit(activeDosing.painLimit)}
             </p>
@@ -139,8 +140,8 @@ function DemoPlayerModalInner({
           </div>
 
           <div className="rounded-md bg-surface-container-low p-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-              Key Form Cue
+            <p className="text-xs font-semibold text-secondary">
+              Key form cue
             </p>
             <p className="mt-1 text-sm text-on-surface">{cue ?? exercise.defaultCue}</p>
           </div>

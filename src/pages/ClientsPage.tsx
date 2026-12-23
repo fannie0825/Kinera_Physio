@@ -158,11 +158,11 @@ export function ClientsPage() {
         {/* Page Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Step 1 of 4 • Client Roster
+            <p className="text-xs font-semibold text-primary">
+              Step 1 of 4 • Client roster
             </p>
             <h1 className="mt-1 font-headline text-2xl font-semibold tracking-tight text-on-surface sm:text-3xl">
-              Clients &amp; Active Rehab Plans
+              Clients &amp; active rehab plans
             </h1>
             <p className="mt-1 text-sm text-on-surface-variant">
               Select a client to prescribe exercises in the library, tune dosing inline, or export a print-ready PDF.
@@ -314,7 +314,7 @@ export function ClientsPage() {
                         <Link
                           to={`/clients/${p.id}/library`}
                           className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-sm transition hover:bg-primary-container">
-                          {hasItems ? 'Select & Exercise Library' : 'Build Plan in Library'}
+                          {hasItems ? 'Exercise library' : 'Build plan in library'}
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                         {hasItems ? (
@@ -323,13 +323,13 @@ export function ClientsPage() {
                               to={`/clients/${p.id}/dosing`}
                               className="inline-flex items-center gap-1.5 rounded-md bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-surface-container">
                               <SlidersHorizontal className="h-3.5 w-3.5" />
-                              Inline Dosing
+                              Inline dosing
                             </Link>
                             <Link
                               to={`/clients/${p.id}/share`}
                               className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant/70 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface transition hover:border-primary/40">
                               <FileText className="h-3.5 w-3.5" />
-                              PDF &amp; Share
+                              PDF &amp; share
                             </Link>
                           </>
                         ) : null}
@@ -438,7 +438,7 @@ export function ClientsPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="font-title text-sm font-semibold text-on-surface">
-                          Pain Trend (VAS)
+                          Pain trend (VAS)
                         </h3>
                         <p className="text-xs text-on-surface-variant">
                           {focused.painTrend.length >= 2
@@ -501,7 +501,7 @@ export function ClientsPage() {
                       <Link
                         to={`/clients/${focused.id}/library`}
                         className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary">
-                        Open Exercise Library
+                        Open exercise library
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
