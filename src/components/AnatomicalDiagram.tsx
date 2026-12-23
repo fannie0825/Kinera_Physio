@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import rawPoseLibrary from '../../database/nhs_pose_library.json';
+import rawPoseLibrary from '../../database/pose_library.json';
 
 export type LangMode = 'bi' | 'zh' | 'en';
 
@@ -25,7 +25,18 @@ export interface PoseFrame {
     | 'table'
     | 'dumbbell'
     | 'chair-dumbbell'
+    | 'chair-ball'
+    | 'chair-towel'
+    | 'bench'
+    | 'box'
+    | 'slider'
+    | 'anchor'
+    | 'loop'
+    | 'strap'
+    | 'band-foot'
     | 'wand';
+  /** Optional hand glyph drawn at the front hand (hand, wrist & nerve-glide exercises). */
+  hand?: 'open' | 'fist' | 'pinch';
   arrow?: string;
   /** Optional override for spine curve (quadratic control point). */
   spineCtrl?: Pt;
@@ -163,9 +174,131 @@ function renderProp(prop: PoseFrame['prop'], f: PoseFrame) {
           <circle cx={f.armF[2][0] + 2} cy={f.armF[2][1]} r="4.6" fill="#0D9488" />
         </g>
       );
+    case 'chair-ball': {
+      const [hx, hy] = f.armF[2];
+      const [ex, ey] = f.armF[1];
+      const l = Math.hypot(hx - ex, hy - ey) || 1;
+      return (
+        <g>
+          {renderChairSvg()}
+          <circle
+            cx={hx + ((hx - ex) / l) * 2.6}
+            cy={hy + ((hy - ey) / l) * 2.6}
+            r="4.6"
+            fill="#CCFBF1"
+            stroke="#0D9488"
+            strokeWidth="1.4"
+          />
+        </g>
+      );
+    }
+    case 'chair-towel':
+      return (
+        <g>
+          {renderChairSvg()}
+          <rect x="92" y="99.4" width="38" height="2.8" rx="1.2" fill="#CCFBF1" stroke="#0D9488" strokeWidth="0.8" />
+        </g>
+      );
+    case 'bench':
+      return (
+        <g stroke="#94A3B8" strokeLinecap="round">
+          <line x1="24" y1="75" x2="24" y2="101" strokeWidth="2" />
+          <line x1="112" y1="75" x2="112" y2="101" strokeWidth="2" />
+          <rect x="16" y="70" width="104" height="5" rx="1.5" fill="#E2E8F0" strokeWidth="1.2" />
+        </g>
+      );
+    case 'box':
+      return (
+        <g>
+          <rect x="122" y="79" width="40" height="23" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.4" />
+          <rect x="122" y="79" width="40" height="3.5" rx="1.2" fill="#94A3B8" />
+        </g>
+      );
+    case 'slider': {
+      const foot = f.legB?.[2] ?? f.legF[2];
+      return <ellipse cx={foot[0]} cy="101.2" rx="6.5" ry="1.8" fill="#0D9488" opacity="0.8" />;
+    }
+    case 'anchor':
+      return (
+        <g>
+          <line x1="16" y1="99" x2={f.legF[2][0]} y2={f.legF[2][1]} stroke="#0D9488" strokeWidth="2.1" strokeDasharray="3.2 2.6" />
+          <rect x="12" y="94" width="7" height="8" rx="1.5" fill="#94A3B8" />
+          <circle cx={f.legF[2][0]} cy={f.legF[2][1]} r="4" fill="none" stroke="#0D9488" strokeWidth="1.8" />
+        </g>
+      );
+    case 'loop': {
+      const legB = f.legB ?? f.legF;
+      const a: Pt = [(legB[1][0] + legB[2][0]) / 2, (legB[1][1] + legB[2][1]) / 2];
+      const b: Pt = [(f.legF[1][0] + f.legF[2][0]) / 2, (f.legF[1][1] + f.legF[2][1]) / 2];
+      return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#0D9488" strokeWidth="2.4" strokeLinecap="round" />;
+    }
+    case 'strap':
+      return (
+        <g>
+          <line x1="150" y1="40" x2="150" y2="102" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          <line
+            x1={f.legF[1][0]}
+            y1={f.legF[1][1]}
+            x2="150"
+            y2={f.legF[1][1]}
+            stroke="#0D9488"
+            strokeWidth="2.1"
+            strokeDasharray="3.2 2.6"
+          />
+        </g>
+      );
+    case 'band-foot': {
+      const toe = f.legF[3] ?? f.legF[2];
+      return (
+        <g>
+          <circle cx="150" cy="90" r="2.5" fill="#0D9488" />
+          <line x1={toe[0]} y1={toe[1]} x2="150" y2="90" stroke="#0D9488" strokeWidth="2.1" strokeDasharray="3.2 2.6" />
+        </g>
+      );
+    }
     default:
       return null;
   }
+}
+
+/** Small hand glyph (open palm, fist, or thumb–finger pinch) for hand & nerve-glide poses. */
+function renderHand(f: PoseFrame, color: string) {
+  if (!f.hand) return null;
+  const [hx, hy] = f.armF[2];
+  const [ex, ey] = f.armF[1];
+  const l = Math.hypot(hx - ex, hy - ey) || 1;
+  const ux = (hx - ex) / l;
+  const uy = (hy - ey) / l;
+  const rot = (deg: number, len: number): Pt => {
+    const r = (deg * Math.PI) / 180;
+    return [hx + (ux * Math.cos(r) - uy * Math.sin(r)) * len, hy + (ux * Math.sin(r) + uy * Math.cos(r)) * len];
+  };
+  if (f.hand === 'fist') {
+    return <circle cx={hx + ux * 1.8} cy={hy + uy * 1.8} r="3.9" fill={color} stroke="#FFFFFF" strokeWidth="0.8" />;
+  }
+  if (f.hand === 'pinch') {
+    const tip = rot(0, 6);
+    const thumb = rot(70, 3.2);
+    return (
+      <g stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none">
+        <line x1={hx} y1={hy} x2={tip[0]} y2={tip[1]} />
+        <line x1={thumb[0]} y1={thumb[1]} x2={tip[0]} y2={tip[1]} />
+        <circle cx={tip[0]} cy={tip[1]} r="1.3" fill={color} stroke="none" />
+      </g>
+    );
+  }
+  return (
+    <g stroke={color} strokeWidth="1.4" strokeLinecap="round">
+      {[-24, -8, 8, 24].map((deg) => {
+        const p = rot(deg, 6);
+        return <line key={deg} x1={hx} y1={hy} x2={p[0]} y2={p[1]} />;
+      })}
+      {(() => {
+        const t = rot(68, 4.6);
+        return <line x1={hx} y1={hy} x2={t[0]} y2={t[1]} />;
+      })()}
+    </g>
+  );
 }
 
 export function MannequinSvg({
@@ -308,6 +441,7 @@ export function MannequinSvg({
       <circle cx={frame.armF[0][0]} cy={frame.armF[0][1]} r="1.8" fill="#93C5FD" opacity="0.65" />
       <circle cx={frame.armF[1][0]} cy={frame.armF[1][1]} r="2.2" fill="#FFFFFF" stroke={cTorso} strokeWidth="1.3" />
       <circle cx={frame.armF[2][0]} cy={frame.armF[2][1]} r="2.7" fill={cDistal} />
+      {renderHand(frame, cDistal)}
 
       {/* Movement arrow in END frame (with subtle white halo for legibility over limbs) */}
       {isEnd && frame.arrow ? (

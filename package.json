@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "sync:db": "node scripts/sync-nhs-db.mjs"
+    "sync:db": "node scripts/sync-db.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.87.0",

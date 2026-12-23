@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Database,
   Download,
-  ExternalLink,
   FileDown,
   FileText,
   Layers,
@@ -22,14 +21,17 @@ import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnatomicalDiagram } from '@/components/AnatomicalDiagram';
 import {
-  DEFAULT_NHS_DATABASE,
+  DEFAULT_EXERCISE_DATABASE,
+  exerciseMatchesCategory,
   formatAmountParts,
-  parseCustomNhsDatabase,
+  parseCustomExerciseDatabase,
   type BilingualExercise,
+  type CategorySpec,
+  type ClinicalProtocol,
+  type ExerciseDatabase,
   type FreqKey,
   type GoalSpec,
   type LangMode,
-  type NhsExerciseDatabase,
   type RegionSpec,
   type SideKey,
 } from '@/data/physiotoolsCatalog';
@@ -62,7 +64,7 @@ function triggerBlobDownload(filename: string, content: string, mime: string) {
 }
 
 export function PhysiotoolsPage() {
-  const [db, setDb] = useState<NhsExerciseDatabase>(DEFAULT_NHS_DATABASE);
+  const [db, setDb] = useState<ExerciseDatabase>(DEFAULT_EXERCISE_DATABASE);
   const [dbStatus, setDbStatus] = useState<string | null>(null);
 
   const [lang, setLang] = useState<LangMode>('bi');
@@ -70,6 +72,7 @@ export function PhysiotoolsPage() {
   const [cols, setCols] = useState<2 | 3>(2);
   const [autoPop, setAutoPop] = useState(false);
 
+  const [category, setCategory] = useState<CategorySpec>('all');
   const [region, setRegion] = useState<RegionSpec>('all');
   const [goal, setGoal] = useState<GoalSpec>('all');
   const [protocolId, setProtocolId] = useState<string>('all');
@@ -87,8 +90,6 @@ export function PhysiotoolsPage() {
     [db.protocols, protocolId],
   );
 
-  const activeProtocolSource = activeProtocol ? db.sources[activeProtocol.sourceId] ?? null : null;
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const orderMap = activeProtocol
@@ -97,6 +98,7 @@ export function PhysiotoolsPage() {
 
     const list = db.exercises.filter((ex) => {
       if (orderMap && !orderMap.has(ex.id)) return false;
+      if (!orderMap && !exerciseMatchesCategory(ex, category, db.protocols)) return false;
       if (region !== 'all' && ex.region !== region) return false;
       if (goal !== 'all' && ex.goal !== goal) return false;
       if (!q) return true;
@@ -111,7 +113,7 @@ export function PhysiotoolsPage() {
       return [...list].sort((a, b) => (orderMap.get(a.id) ?? 999) - (orderMap.get(b.id) ?? 999));
     }
     return list;
-  }, [db.exercises, activeProtocol, region, goal, query]);
+  }, [db.exercises, db.protocols, activeProtocol, category, region, goal, query]);
 
   const openModal = (ex: BilingualExercise) => {
     const existing = handout.find((h) => h.exerciseId === ex.id);
@@ -134,10 +136,27 @@ export function PhysiotoolsPage() {
     setProtocolId('all');
     if (autoPop) {
       const first = db.exercises.find(
-        (ex) => (next === 'all' || ex.region === next) && (goal === 'all' || ex.goal === goal),
+        (ex) =>
+          exerciseMatchesCategory(ex, category, db.protocols) &&
+          (next === 'all' || ex.region === next) &&
+          (goal === 'all' || ex.goal === goal),
       );
       if (first) openModal(first);
     }
+  };
+
+  const visibleProtocols = useMemo(
+    () =>
+      db.protocols.filter(
+        (p) => (category === 'all' || p.category === category) && (region === 'all' || p.region === region),
+      ),
+    [db.protocols, category, region],
+  );
+
+  const handleSelectCategory = (next: CategorySpec) => {
+    setCategory(next);
+    setProtocolId('all');
+    setRegion('all');
   };
 
   const handleSelectProtocol = (nextId: string) => {
@@ -155,12 +174,12 @@ export function PhysiotoolsPage() {
     }
   };
 
-  const applyActiveProtocol = () => {
-    if (!activeProtocol) return;
+  const applyProtocol = (proto: ClinicalProtocol | null) => {
+    if (!proto) return;
     setHandout((prev) => {
       const existingIds = new Set(prev.map((h) => h.exerciseId));
       const additions: HandoutItem[] = [];
-      for (const eid of activeProtocol.exerciseIds) {
+      for (const eid of proto.exerciseIds) {
         if (existingIds.has(eid)) continue;
         const ex = db.exercises.find((e) => e.id === eid);
         if (ex) {
@@ -177,6 +196,8 @@ export function PhysiotoolsPage() {
       return [...prev, ...additions];
     });
   };
+
+  const applyActiveProtocol = () => applyProtocol(activeProtocol);
 
   const toggleQuickAdd = (ex: BilingualExercise) => {
     setHandout((prev) => {
@@ -272,9 +293,10 @@ export function PhysiotoolsPage() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const nextDb = parseCustomNhsDatabase(String(reader.result ?? ''));
+        const nextDb = parseCustomExerciseDatabase(String(reader.result ?? ''));
         setDb(nextDb);
         setProtocolId('all');
+        setCategory('all');
         setRegion('all');
         setGoal('all');
         setHandout((prev) => prev.filter((h) => nextDb.exercises.some((ex) => ex.id === h.exerciseId)));
@@ -293,7 +315,7 @@ export function PhysiotoolsPage() {
   };
 
   const handleDownloadJsonDb = () => {
-    triggerBlobDownload('nhs_exercise_database.json', JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
+    triggerBlobDownload('kinera_exercise_database.json', JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
   };
 
   const handleExportPatientHtml = () => {
@@ -318,11 +340,11 @@ export function PhysiotoolsPage() {
             </span>
             <div>
               <h1 className="font-headline text-lg font-bold text-on-surface sm:text-xl">
-                {t(lang, 'Kinera × NHS 物理治療運動圖表', 'Kinera × NHS Physio Exercise Sheet')}
+                {t(lang, 'Kinera 物理治療及運動復康圖表', 'Kinera Physio & Sports Exercise Sheet')}
               </h1>
               <p className="text-xs font-medium text-on-surface-variant tabular-nums">
-                NHS MSK Protocols ({db.protocols.length}) • {db.exercises.length}{' '}
-                {t(lang, '組運動', 'Exercises')}
+                {db.protocols.length} {t(lang, '套方案', 'protocols')} • {db.exercises.length}{' '}
+                {t(lang, '組運動', 'exercises')}
               </p>
             </div>
           </div>
@@ -381,7 +403,7 @@ export function PhysiotoolsPage() {
               type="button"
               onClick={handleDownloadJsonDb}
               className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-xs font-semibold text-on-surface hover:border-primary"
-              title="Download NHS JSON Database">
+              title="Download JSON database">
               <Database className="h-3.5 w-3.5 text-primary" />
               <span>JSON</span>
             </button>
@@ -427,137 +449,216 @@ export function PhysiotoolsPage() {
 
         {tab === 'selector' ? (
           <>
-            {/* Compact Spec Selector */}
-            <section className="no-print space-y-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
-              {/* NHS Clinical Protocol Selector Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-outline-variant/40 pb-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <Layers className="h-3.5 w-3.5" />
-                    {t(lang, 'NHS 臨床方案', 'NHS Protocol')}
-                  </span>
-                  <select
-                    aria-label="NHS Clinical Protocol"
-                    value={protocolId}
-                    onChange={(e) => handleSelectProtocol(e.target.value)}
-                    className="max-w-full rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:border-primary focus:outline-none">
-                    <option value="all">
-                      {t(lang, `全部運動 (${db.exercises.length})`, `All Exercises (${db.exercises.length})`)}
-                    </option>
-                    {db.protocols.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        [{p.code}] {t(lang, p.nameZh, p.nameEn)} ({p.exerciseIds.length})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {activeProtocol ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {activeProtocolSource ? (
-                      <a
-                        href={activeProtocolSource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 text-xs font-semibold text-primary hover:border-primary">
-                        <span>{activeProtocolSource.org}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ) : null}
+            <div className="no-print flex flex-col gap-5 lg:flex-row lg:items-start">
+              {/* Left column: search, specialty, region, goal & protocols */}
+              <aside
+                aria-label={t(lang, '篩選', 'Filters')}
+                className="w-full shrink-0 space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-72 lg:overflow-y-auto lg:pb-2">
+                <section className="rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-on-surface-variant" />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        aria-label={t(lang, '搜尋運動', 'Search exercises')}
+                        placeholder={t(lang, '搜尋運動...', 'Search...')}
+                        className="w-full rounded-md border border-outline-variant bg-surface-container-low py-2 pl-8 pr-2.5 text-xs text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                      />
+                    </div>
                     <button
                       type="button"
-                      onClick={applyActiveProtocol}
-                      className="inline-flex items-center gap-1 rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary shadow-sm hover:opacity-95">
-                      ＋{' '}
-                      {t(
-                        lang,
-                        `套用整套方案 (${activeProtocol.exerciseIds.length})`,
-                        `Apply Protocol (${activeProtocol.exerciseIds.length})`,
-                      )}
+                      onClick={() => {
+                        setProtocolId('all');
+                        setCategory('all');
+                        setRegion('all');
+                        setGoal('all');
+                        setQuery('');
+                      }}
+                      title={t(lang, '重設', 'Reset')}
+                      aria-label={t(lang, '重設篩選', 'Reset filters')}
+                      className="rounded-md border border-outline-variant bg-surface-container-lowest p-2 text-on-surface-variant hover:text-on-surface">
+                      <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                ) : null}
-              </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {db.regions.map((r) => {
-                  const cnt =
-                    r.id === 'all'
-                      ? db.exercises.length
-                      : db.exercises.filter((ex) => ex.region === r.id).length;
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => handleSelectRegion(r.id)}
-                      className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                        region === r.id && !activeProtocol
-                          ? 'bg-primary text-on-primary shadow-sm'
-                          : 'border border-outline-variant/80 bg-surface-container-low text-on-surface-variant hover:border-primary/40 hover:text-on-surface'
-                      }`}>
-                      {t(lang, r.zh, r.en)} ({cnt})
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant/40 pt-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {db.goals.map((g) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => setGoal(g.id)}
-                      className={`rounded-sm px-2.5 py-1 text-xs font-semibold transition ${
-                        goal === g.id
-                          ? 'bg-secondary text-on-secondary'
-                          : 'border border-outline-variant/70 bg-surface-container-lowest text-on-surface-variant hover:border-secondary/40'
-                      }`}>
-                      {t(lang, g.zh, g.en)}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-outline" />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={t(lang, '搜尋運動...', 'Search...')}
-                      className="w-44 rounded-md border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-2.5 text-xs text-on-surface focus:border-primary focus:outline-none"
-                    />
-                  </div>
-
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 text-xs font-semibold text-on-surface-variant">
+                  <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-xs font-semibold text-on-surface-variant">
                     <input
                       type="checkbox"
                       checked={autoPop}
                       onChange={(e) => setAutoPop(e.target.checked)}
                       className="accent-primary"
                     />
-                    {t(lang, '自動彈出', 'Auto-pop')}
+                    {t(lang, '選擇部位後自動彈出', 'Auto-pop on select')}
                   </label>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProtocolId('all');
-                      setRegion('all');
-                      setGoal('all');
-                      setQuery('');
-                    }}
-                    title="Reset"
-                    className="rounded-md border border-outline-variant bg-surface-container-lowest p-1.5 text-on-surface-variant hover:text-on-surface">
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </section>
+                  <h2 className="mb-2 mt-4 text-xs font-bold text-on-surface-variant">
+                    {t(lang, '專科分類', 'Specialty')}
+                  </h2>
+                  <div className="flex flex-col gap-1">
+                    {db.categories.map((c) => {
+                      const cnt = db.exercises.filter((ex) => exerciseMatchesCategory(ex, c.id, db.protocols)).length;
+                      const active = category === c.id && !activeProtocol;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => handleSelectCategory(c.id)}
+                          className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-xs font-semibold transition ${
+                            active
+                              ? 'bg-primary text-on-primary'
+                              : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                          }`}>
+                          <span>{t(lang, c.zh, c.en)}</span>
+                          <span className="font-mono tabular-nums">{cnt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
 
-            {/* Exercise Grid: JUST THE PIC + THE AMOUNT */}
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <section className="rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
+                  <h2 className="mb-2 text-xs font-bold text-on-surface-variant">{t(lang, '身體部位', 'Body region')}</h2>
+                  <div className="flex flex-col gap-1">
+                    {db.regions.map((r) => {
+                      const cnt = db.exercises.filter(
+                        (ex) =>
+                          exerciseMatchesCategory(ex, category, db.protocols) && (r.id === 'all' || ex.region === r.id),
+                      ).length;
+                      const active = region === r.id && !activeProtocol;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => handleSelectRegion(r.id)}
+                          className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-xs font-semibold transition ${
+                            active
+                              ? 'bg-primary text-on-primary'
+                              : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                          }`}>
+                          <span>{t(lang, r.zh, r.en)}</span>
+                          <span className="font-mono tabular-nums">{cnt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <h2 className="mb-2 mt-4 text-xs font-bold text-on-surface-variant">{t(lang, '訓練目標', 'Goal')}</h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {db.goals.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGoal(g.id)}
+                        className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                          goal === g.id
+                            ? 'bg-secondary text-on-secondary'
+                            : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                        }`}>
+                        {t(lang, g.zh, g.en)}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
+                  <h2 className="mb-2 flex items-center justify-between gap-2 text-xs font-bold text-primary">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Layers className="h-3.5 w-3.5" />
+                      {t(lang, '臨床及運動方案', 'Protocols')}
+                    </span>
+                    <span className="font-mono tabular-nums text-on-surface-variant">{visibleProtocols.length}</span>
+                  </h2>
+                  {visibleProtocols.length === 0 ? (
+                    <p className="text-xs text-on-surface-variant">
+                      {t(lang, '此篩選沒有對應方案', 'No protocols for this filter')}
+                    </p>
+                  ) : (
+                    <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+                      {visibleProtocols.map((p) => {
+                        const active = protocolId === p.id;
+                        return (
+                          <li
+                            key={p.id}
+                            className={`rounded-md p-3 transition ${
+                              active ? 'bg-secondary-container/50' : 'bg-surface-container-low'
+                            }`}>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectProtocol(active ? 'all' : p.id)}
+                              aria-pressed={active}
+                              className="block w-full text-left">
+                              <span className="font-mono text-xs font-bold text-primary tabular-nums">{p.code}</span>
+                              <span className="mt-0.5 block text-xs font-semibold leading-snug text-on-surface">
+                                {t(lang, p.nameZh, p.nameEn)}
+                              </span>
+                            </button>
+                            <div className="mt-2 flex items-center justify-between gap-2">
+                              <span className="text-xs text-on-surface-variant tabular-nums">
+                                {p.exerciseIds.length} {t(lang, '組運動', 'exercises')}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => applyProtocol(p)}
+                                className="rounded-md bg-secondary px-2.5 py-1 text-xs font-semibold text-on-secondary hover:opacity-95">
+                                + {t(lang, '套用', 'Apply')}
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              </aside>
+
+              {/* Right column: Pic + Amount exercise grid */}
+              <section className="min-w-0 flex-1" aria-label={t(lang, '運動', 'Exercises')}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-container-low px-4 py-2.5">
+                  <p className="text-xs font-semibold text-on-surface-variant tabular-nums">
+                    {t(
+                      lang,
+                      `顯示 ${filtered.length} / ${db.exercises.length} 組運動`,
+                      `Showing ${filtered.length} of ${db.exercises.length} exercises`,
+                    )}
+                  </p>
+                  {activeProtocol ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-primary">
+                        <span className="font-mono tabular-nums">{activeProtocol.code}</span>{' '}
+                        {t(lang, activeProtocol.nameZh, activeProtocol.nameEn)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={applyActiveProtocol}
+                        className="rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary hover:opacity-95">
+                        +{' '}
+                        {t(
+                          lang,
+                          `套用整套方案 (${activeProtocol.exerciseIds.length})`,
+                          `Apply protocol (${activeProtocol.exerciseIds.length})`,
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setProtocolId('all')}
+                        aria-label={t(lang, '清除方案', 'Clear protocol')}
+                        className="rounded-md p-1.5 text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                {filtered.length === 0 ? (
+                  <p className="rounded-lg bg-surface-container-low px-4 py-10 text-center text-sm text-on-surface-variant">
+                    {t(lang, '沒有符合的運動，請調整篩選。', 'No matching exercises. Adjust the filters.')}
+                  </p>
+                ) : null}
+
+                {/* Exercise Grid: JUST THE PIC + THE AMOUNT */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((ex) => {
                 const saved = handout.find((h) => h.exerciseId === ex.id);
                 const sets = saved?.sets ?? ex.sets;
@@ -639,6 +740,8 @@ export function PhysiotoolsPage() {
                   </article>
                 );
               })}
+                </div>
+              </section>
             </div>
           </>
         ) : (

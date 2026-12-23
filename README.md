@@ -1,30 +1,39 @@
 # Kinera Physio
 
-Bilingual (**香港繁體中文 / English**) physiotherapy exercise prescription web app (**React + Vite + Tailwind CSS + TypeScript PWA**) and zero-dependency offline single-file HTML tool (`kinera_physiotools_standalone.html`), backed by a structured **NHS Musculoskeletal (MSK) & Live Well Exercise Protocol Database** (`JSON` + `Markdown`) for fast **Pic + Amount** clinical handouts.
+Bilingual (**香港繁體中文 / English**) physiotherapy and sports therapy exercise prescription web app (**React + Vite + Tailwind CSS + TypeScript PWA**) and zero-dependency offline single-file HTML tool (`kinera_physiotools_standalone.html`), backed by a structured **exercise protocol database** (`JSON` + `Markdown`) for fast **Pic + Amount** clinical handouts.
 
 - **Live Web App (Quick Exercise Selector)**: [https://kinera-physio.vercel.app/](https://kinera-physio.vercel.app/)
 - **Offline Standalone HTML Download**: [https://kinera-physio.vercel.app/kinera_physiotools_standalone.html](https://kinera-physio.vercel.app/kinera_physiotools_standalone.html) (mirrors [`kinera_physiotools_standalone.html`](./kinera_physiotools_standalone.html))
-- **NHS Exercise JSON Database**: [`database/nhs_exercise_database.json`](./database/nhs_exercise_database.json) · [Markdown Reference](./database/NHS_EXERCISE_PROTOCOLS.md)
+- **Exercise JSON Database**: [`database/exercise_database.json`](./database/exercise_database.json) · [Markdown Reference](./database/EXERCISE_PROTOCOLS.md)
 - **Multi-Client Clinician Workspace**: [https://kinera-physio.vercel.app/clients](https://kinera-physio.vercel.app/clients)
 
 ---
 
-## 1. NHS Exercise Protocol Database (`JSON` + `Markdown`)
+## 1. Exercise Protocol Database (`JSON` + `Markdown`)
 
-The selector UI and standalone HTML are driven by a validated **NHS Inform (`nhsinform.scot`)** & **NHS Live Well (`nhs.uk`)** database:
+The selector UI and standalone HTML are driven by a validated, self-contained database:
 
-- [`database/nhs_exercise_database.json`](./database/nhs_exercise_database.json): Single source of truth (**15 official NHS source URLs**, **14 clinical NHS protocols**, **52 bilingual HK/EN exercises**, dosage/pain guidelines, regions, goals, frequencies, sides).
-- [`database/nhs_pose_library.json`](./database/nhs_pose_library.json): **52 articulated Start → End anatomical vector mannequin pose pairs**.
-- [`database/NHS_EXERCISE_PROTOCOLS.md`](./database/NHS_EXERCISE_PROTOCOLS.md): Auto-generated human-readable Markdown guide linking every protocol and exercise back to official NHS references.
-- [`public/nhs_exercise_database.json`](./public/nhs_exercise_database.json): Hosted JSON copy served at `/nhs_exercise_database.json`.
+- [`database/exercise_database.json`](./database/exercise_database.json): Single source of truth (**4 specialties**, **24 clinical protocols `KP-01`–`KP-24`**, **92 bilingual HK/EN exercises**, dosage/pain guidelines, regions, goals, frequencies, sides).
+- [`database/pose_library.json`](./database/pose_library.json): **91 articulated Start → End anatomical vector mannequin pose pairs**.
+- [`database/EXERCISE_PROTOCOLS.md`](./database/EXERCISE_PROTOCOLS.md): Auto-generated human-readable Markdown guide of every protocol and exercise.
+- [`public/exercise_database.json`](./public/exercise_database.json): Hosted JSON copy served at `/exercise_database.json`.
+
+### Specialties
+
+| Specialty | Protocols |
+| --- | --- |
+| `骨科及痛症` *MSK & pain* | Neck, posture, shoulder, rotator cuff, low back, core, lateral hip, hip & thigh, knee OA, functional knee, calf & ankle, plantar heel, elbow & wrist |
+| `運動物理治療` *Sports therapy* | Overhead athlete shoulder, athletic core & anti-rotation, groin & adductor return-to-play, hamstring return-to-play, knee / patellar tendon / ACL return-to-play, Achilles & ankle sports rehab |
+| `術後及關節復康` *Post-op & joint* | Early post-op hip replacement, early post-op knee replacement |
+| `手部 / 神經 / 長者` *Hand, nerve & senior* | Balance & falls prevention, hand tendon & nerve gliding, senior breathing & thoracic mobility |
 
 ### Updating or Customising the Database
 
-1. **Repository / Build workflow**: Edit [`database/nhs_exercise_database.json`](./database/nhs_exercise_database.json) or [`database/nhs_pose_library.json`](./database/nhs_pose_library.json), then run:
+1. **Repository / Build workflow**: Edit [`database/exercise_database.json`](./database/exercise_database.json) or [`database/pose_library.json`](./database/pose_library.json), then run:
    ```bash
    npm run sync:db
    ```
-   [`scripts/sync-nhs-db.mjs`](./scripts/sync-nhs-db.mjs) validates every foreign key (`pose`, `sourceId`, `protocolIds ↔ exerciseIds`), regenerates [`database/NHS_EXERCISE_PROTOCOLS.md`](./database/NHS_EXERCISE_PROTOCOLS.md), copies JSON to [`public/nhs_exercise_database.json`](./public/nhs_exercise_database.json), and embeds the database cleanly into both offline standalone HTML files.
+   [`scripts/sync-db.mjs`](./scripts/sync-db.mjs) validates every foreign key (`category`, `pose`, `protocolIds ↔ exerciseIds`), regenerates [`database/EXERCISE_PROTOCOLS.md`](./database/EXERCISE_PROTOCOLS.md), copies JSON to [`public/exercise_database.json`](./public/exercise_database.json), and embeds the database cleanly into both offline standalone HTML files.
 2. **Offline / No-Build Custom JSON workflow**: Inside either the web app or standalone HTML, click **`載入 / Load JSON`** to import a modified `.json` file directly via `FileReader`, then click **`離線 HTML / Offline HTML`** to save a self-contained HTML copy carrying your updated database.
 
 ---
@@ -41,19 +50,13 @@ Built for rapid chairside prescription showing **only the movement picture and d
 ### Key Features
 
 - **3-Way Language Switch**: Toggle instantly across **`中英雙語`** (Bilingual HK Traditional Chinese + English), **`香港繁中`** (Hong Kong Traditional Chinese), and **`English`**.
-- **NHS Protocol Quick-Apply (`NHS 臨床方案`)**: Filter by any of the **14 official NHS protocols** (e.g., *NHS Cervical Spondylosis*, *Rotator Cuff Rehab*, *Low Back Pain & Sciatica*, *Lateral Hip Pain / GTPS*, *Knee Pain / OA*, *Plantar Heel*, *Balance & Falls Prevention*, *Tennis / Golfer's Elbow*), open the verified **NHS source link**, or click **`＋ 套用整套方案 / + Apply Protocol`** to add every exercise in that protocol with default dosing.
-- **Spec Filtering (52 Exercises across 7 Body Regions & 4 Goals)**:
-  - **Body Regions**:
-    - `頸部 / 胸椎` (*Neck & Upper Back* — 6)
-    - `肩關節` (*Shoulder* — 7)
-    - `腰背部 / 核心` (*Lumbar & Core* — 9)
-    - `髖關節` (*Hip* — 7)
-    - `膝關節` (*Knee* — 9)
-    - `足踝及小腿` (*Ankle & Foot* — 8)
-    - `手肘及手腕` (*Elbow & Wrist* — 6)
-  - **Clinical Goals**: `伸展及活動` (*Mobility / Stretch*), `肌力訓練` (*Strength*), `穩定控制` (*Stability*), and `平衡訓練` (*Balance*), plus instant bilingual keyword/code search and optional **`自動彈出 / Auto-pop`** modal preview.
+- **Left Filter Column**: A sticky sidebar groups search, reset and **`自動彈出 / Auto-pop`**, then **`專科 / Specialty`**, **`部位 / Body region`** (with live counts), **`類別 / Goal`** pills, and the **`臨床方案 / Protocols`** list. The exercise grid sits on the right with a summary bar for the active protocol.
+- **Protocol Quick-Apply**: Click any protocol (`KP-01`–`KP-24`) to filter its exercises in order, or **`＋ 套用 / Apply`** to add the whole protocol to the sheet with default dosing.
+- **Spec Filtering (92 Exercises across 7 Body Regions & 4 Goals)**:
+  - **Body Regions**: `頸部 / 胸椎` (8), `肩關節` (12), `手肘 / 手腕 / 手部` (13), `腰背 / 核心 / 呼吸` (14), `髖關節 / 腹股溝 / 後大腿` (17), `膝關節 / 大腿` (15), `足踝 / 小腿 / 平衡` (13).
+  - **Goals**: `伸展及活動` (*Mobility & stretch*), `肌力及離心` (*Strength & eccentric*), `穩定及控制` (*Stability & control*), `平衡及爆發` (*Balance & plyometric*), plus instant bilingual keyword/code search.
 - **Streamlined "Pic + Amount" Prescription**:
-  - **Articulated Anatomical Diagrams**: Dual-panel **Start → End (`起始 START → 終點 END`)** vector mannequin SVG diagrams rendered from [`nhs_pose_library.json`](./database/nhs_pose_library.json).
+  - **Articulated Anatomical Diagrams**: Dual-panel **Start → End (`起始 START → 終點 END`)** vector mannequin SVG diagrams rendered from [`pose_library.json`](./database/pose_library.json), including equipment props (bench, box, slider, loop band, anchored band, strap) and hand shapes for grip and nerve-glide work.
   - **Clean Pop-Up Dosing Modal**: Adjust **`組數 Sets`**, **`次數 Reps`**, **`維持秒數 Hold (s)`**, **`頻率 Frequency`** (`每日 1/2/3 次`, `隔日 1 次`, `每週 3 次`), and **`側別 Side`** (`雙側`, `患側`, `左側`, `右側`, `左右交替`), with `◀` / `▶` prev/next cycling.
   - **Print & Export**: Switch to **`2. 處方圖表 / 2. Sheet`**, set patient/physio/date metadata, toggle **`2 欄 / 2 Cols`** or **`3 欄 / 3 Cols`** A4 portrait layout, print directly to PDF (`@media print`), or export a self-contained patient `.html` sheet.
 
@@ -81,27 +84,27 @@ Click the **Clients icon** (`Users`) in the top bar or navigate to `/clients` fo
 
 ```text
 ├── database/
-│   ├── nhs_exercise_database.json              # Canonical NHS protocols, sources & 52 exercises
-│   ├── nhs_pose_library.json                   # 52 Start -> End anatomical pose vectors
-│   └── NHS_EXERCISE_PROTOCOLS.md               # Auto-generated Markdown protocol database
+│   ├── exercise_database.json                  # Canonical specialties, 24 protocols & 92 exercises
+│   ├── pose_library.json                       # 91 Start -> End anatomical pose vectors
+│   └── EXERCISE_PROTOCOLS.md                   # Auto-generated Markdown protocol database
 ├── scripts/
-│   └── sync-nhs-db.mjs                         # Validates JSON & syncs MD + public/ + HTML
+│   └── sync-db.mjs                             # Validates JSON & syncs MD + public/ + HTML
 ├── kinera_physiotools_standalone.html          # Offline single-file HTML selector (canonical copy)
 ├── public/
 │   ├── kinera_physiotools_standalone.html      # Served verbatim at /kinera_physiotools_standalone.html
-│   ├── nhs_exercise_database.json              # Served at /nhs_exercise_database.json
+│   ├── exercise_database.json                  # Served at /exercise_database.json
 │   ├── manifest.webmanifest                    # PWA manifest
 │   └── sw.js                                   # Service worker
 ├── src/
 │   ├── App.tsx                                 # BrowserRouter routes (/, /clients, /p/:code, /login)
 │   ├── components/
-│   │   ├── AnatomicalDiagram.tsx               # Start -> End mannequin renderer from nhs_pose_library.json
+│   │   ├── AnatomicalDiagram.tsx               # Start -> End mannequin renderer from pose_library.json
 │   │   ├── ClinicianLayout.tsx                 # 4-step workflow layout shell
 │   │   ├── DemoPlayerModal.tsx                 # Patient demo modal
 │   │   ├── ExerciseIllustration.tsx            # Extended library illustrations
 │   │   └── QrCodeSvg.tsx                       # Shareable plan QR generator
 │   ├── data/
-│   │   ├── physiotoolsCatalog.ts               # Re-exports & parser backed by nhs_exercise_database.json
+│   │   ├── physiotoolsCatalog.ts               # Re-exports & parser backed by exercise_database.json
 │   │   ├── seed.ts / store.ts / helpers.ts     # Client & longitudinal plan state
 │   │   └── types.ts                            # TypeScript domain models
 │   ├── pages/
@@ -128,7 +131,7 @@ Preserved from [`design/kinera_physio_design_system.md`](./design/kinera_physio_
 
 ```bash
 npm install          # Install dependencies
-npm run sync:db      # Validate NHS JSON DB, regenerate MD & embed into standalone HTML
+npm run sync:db      # Validate exercise JSON DB, regenerate MD & embed into standalone HTML
 npm run dev          # Start local Vite dev server
 npm run typecheck    # Run TypeScript check (tsc --noEmit)
 npm run lint         # Run ESLint across src/

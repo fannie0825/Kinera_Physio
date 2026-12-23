@@ -1,4 +1,4 @@
-import rawNhsDb from '../../database/nhs_exercise_database.json';
+import rawExerciseDb from '../../database/exercise_database.json';
 
 export type LangMode = 'bi' | 'zh' | 'en';
 
@@ -14,6 +14,8 @@ export type RegionSpec =
 
 export type GoalSpec = 'all' | 'mobility' | 'strength' | 'stability' | 'balance';
 
+export type CategorySpec = 'all' | 'msk' | 'sports' | 'postop' | 'neuro-hand';
+
 export type FreqKey = '1x' | '2x' | '3x' | 'alt' | '3wk';
 export type SideKey = 'both' | 'affected' | 'left' | 'right' | 'alt';
 
@@ -23,25 +25,17 @@ export interface SpecOption<T extends string> {
   en: string;
 }
 
-export interface NhsSource {
-  id: string;
-  org: string;
-  titleZh: string;
-  titleEn: string;
-  url: string;
-}
-
-export interface NhsProtocol {
+export interface ClinicalProtocol {
   id: string;
   code: string;
+  category: Exclude<CategorySpec, 'all'>;
   region: Exclude<RegionSpec, 'all'>;
   nameZh: string;
   nameEn: string;
-  sourceId: string;
   exerciseIds: string[];
 }
 
-export interface NhsDosageGuidelines {
+export interface DosageGuidelines {
   painRuleZh: string;
   painRuleEn: string;
   stretchingZh: string;
@@ -55,6 +49,7 @@ export interface NhsDosageGuidelines {
 export interface BilingualExercise {
   id: string;
   code: string;
+  category: Exclude<CategorySpec, 'all'>;
   region: Exclude<RegionSpec, 'all'>;
   goal: Exclude<GoalSpec, 'all'>;
   pose: string;
@@ -65,37 +60,47 @@ export interface BilingualExercise {
   holdSec: number;
   freqKey: FreqKey;
   sideKey: SideKey;
-  sourceId: string;
   protocolIds: string[];
 }
 
-export interface NhsExerciseDatabase {
+export interface ExerciseDatabase {
   version: string;
   updatedAt: string;
   nameZh: string;
   nameEn: string;
-  dosageGuidelines: NhsDosageGuidelines;
-  sources: Record<string, NhsSource>;
+  dosageGuidelines: DosageGuidelines;
+  categories: SpecOption<CategorySpec>[];
   regions: SpecOption<RegionSpec>[];
   goals: SpecOption<GoalSpec>[];
   frequencies: Record<FreqKey, { zh: string; en: string }>;
   sides: Record<SideKey, { zh: string; en: string }>;
-  protocols: NhsProtocol[];
+  protocols: ClinicalProtocol[];
   exercises: BilingualExercise[];
 }
 
-export const DEFAULT_NHS_DATABASE = rawNhsDb as unknown as NhsExerciseDatabase;
+export const DEFAULT_EXERCISE_DATABASE = rawExerciseDb as unknown as ExerciseDatabase;
 
-export const REGION_SPECS = DEFAULT_NHS_DATABASE.regions;
-export const GOAL_SPECS = DEFAULT_NHS_DATABASE.goals;
-export const FREQ_LABELS = DEFAULT_NHS_DATABASE.frequencies;
-export const SIDE_LABELS = DEFAULT_NHS_DATABASE.sides;
-export const NHS_SOURCES = DEFAULT_NHS_DATABASE.sources;
-export const NHS_PROTOCOLS = DEFAULT_NHS_DATABASE.protocols;
-export const BILINGUAL_EXERCISES = DEFAULT_NHS_DATABASE.exercises;
+export const CATEGORY_SPECS = DEFAULT_EXERCISE_DATABASE.categories;
+export const REGION_SPECS = DEFAULT_EXERCISE_DATABASE.regions;
+export const GOAL_SPECS = DEFAULT_EXERCISE_DATABASE.goals;
+export const FREQ_LABELS = DEFAULT_EXERCISE_DATABASE.frequencies;
+export const SIDE_LABELS = DEFAULT_EXERCISE_DATABASE.sides;
+export const CLINICAL_PROTOCOLS = DEFAULT_EXERCISE_DATABASE.protocols;
+export const BILINGUAL_EXERCISES = DEFAULT_EXERCISE_DATABASE.exercises;
 
-export function parseCustomNhsDatabase(jsonText: string): NhsExerciseDatabase {
-  const parsed = JSON.parse(jsonText) as Partial<NhsExerciseDatabase>;
+/** An exercise matches a specialty if it belongs to it directly or appears in any protocol of that specialty. */
+export function exerciseMatchesCategory(
+  ex: BilingualExercise,
+  category: CategorySpec,
+  protocols: ClinicalProtocol[],
+): boolean {
+  if (category === 'all') return true;
+  if (ex.category === category) return true;
+  return ex.protocolIds.some((pid) => protocols.find((p) => p.id === pid)?.category === category);
+}
+
+export function parseCustomExerciseDatabase(jsonText: string): ExerciseDatabase {
+  const parsed = JSON.parse(jsonText) as Partial<ExerciseDatabase>;
   if (!parsed || typeof parsed !== 'object') {
     throw new Error('Invalid JSON structure');
   }
@@ -106,15 +111,15 @@ export function parseCustomNhsDatabase(jsonText: string): NhsExerciseDatabase {
     throw new Error('JSON database must contain a protocols array');
   }
   return {
-    ...DEFAULT_NHS_DATABASE,
+    ...DEFAULT_EXERCISE_DATABASE,
     ...parsed,
-    sources: parsed.sources ?? DEFAULT_NHS_DATABASE.sources,
-    regions: parsed.regions ?? DEFAULT_NHS_DATABASE.regions,
-    goals: parsed.goals ?? DEFAULT_NHS_DATABASE.goals,
-    frequencies: parsed.frequencies ?? DEFAULT_NHS_DATABASE.frequencies,
-    sides: parsed.sides ?? DEFAULT_NHS_DATABASE.sides,
-    dosageGuidelines: parsed.dosageGuidelines ?? DEFAULT_NHS_DATABASE.dosageGuidelines,
-  } as NhsExerciseDatabase;
+    categories: parsed.categories ?? DEFAULT_EXERCISE_DATABASE.categories,
+    regions: parsed.regions ?? DEFAULT_EXERCISE_DATABASE.regions,
+    goals: parsed.goals ?? DEFAULT_EXERCISE_DATABASE.goals,
+    frequencies: parsed.frequencies ?? DEFAULT_EXERCISE_DATABASE.frequencies,
+    sides: parsed.sides ?? DEFAULT_EXERCISE_DATABASE.sides,
+    dosageGuidelines: parsed.dosageGuidelines ?? DEFAULT_EXERCISE_DATABASE.dosageGuidelines,
+  } as ExerciseDatabase;
 }
 
 export function formatAmountParts(

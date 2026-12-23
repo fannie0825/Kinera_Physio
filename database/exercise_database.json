@@ -1,0 +1,2206 @@
+{
+  "version": "3.0.0",
+  "updatedAt": "2026-12-09",
+  "nameZh": "Kinera 物理治療及運動復康處方資料庫",
+  "nameEn": "Kinera Physiotherapy & Sports Rehab Exercise Database",
+  "dosageGuidelines": {
+    "painRuleZh": "運動期間痛楚應維持於 VAS 0–5 分（輕微至可接受不適）；若超過 5 分或引發新疼痛，應減慢速度、減少次數或增加組間休息。",
+    "painRuleEn": "Keep discomfort within VAS 0–5/10 during exercise; reduce speed, reps, or rest longer if pain exceeds 5/10 or provokes new symptoms.",
+    "stretchingZh": "伸展運動：先短暫維持數秒適應，逐步延長至每下維持 20–30 秒，重複 2–3 組，每日 2–3 次。",
+    "stretchingEn": "Stretching: build gradually from short holds up to 20–30 seconds × 2–3 sets, 2–3 times daily.",
+    "strengtheningZh": "肌力與肌腱負荷：每組 8–15 次，做 2–3 組，按耐受度每數天漸進增加次數或阻力。",
+    "strengtheningEn": "Strengthening: 8–15 controlled reps × 2–3 sets; progress repetitions or load every few days as tolerated.",
+    "earlyMobilityZh": "急性期首 24–48 小時：在痛楚容許下保持日常活動，清醒時每小時輕柔活動 10–20 秒。",
+    "earlyMobilityEn": "First 24–48h early stage: maintain gentle movement within pain limits for 10–20 seconds every waking hour."
+  },
+  "categories": [
+    {
+      "id": "all",
+      "zh": "全部專科",
+      "en": "All specialties"
+    },
+    {
+      "id": "msk",
+      "zh": "骨科及痛症",
+      "en": "MSK & pain"
+    },
+    {
+      "id": "sports",
+      "zh": "運動物理治療",
+      "en": "Sports therapy"
+    },
+    {
+      "id": "postop",
+      "zh": "術後及關節復康",
+      "en": "Post-op & joint"
+    },
+    {
+      "id": "neuro-hand",
+      "zh": "手部 / 神經 / 長者",
+      "en": "Hand, nerve & senior"
+    }
+  ],
+  "regions": [
+    {
+      "id": "all",
+      "zh": "全部部位",
+      "en": "All parts"
+    },
+    {
+      "id": "cervical",
+      "zh": "頸部 / 胸椎",
+      "en": "Neck & upper back"
+    },
+    {
+      "id": "shoulder",
+      "zh": "肩關節",
+      "en": "Shoulder"
+    },
+    {
+      "id": "elbow",
+      "zh": "手肘 / 手腕 / 手部",
+      "en": "Elbow, wrist & hand"
+    },
+    {
+      "id": "lumbar",
+      "zh": "腰背 / 核心 / 呼吸",
+      "en": "Lumbar, core & breathing"
+    },
+    {
+      "id": "hip",
+      "zh": "髖關節 / 腹股溝 / 後大腿",
+      "en": "Hip, groin & hamstring"
+    },
+    {
+      "id": "knee",
+      "zh": "膝關節 / 大腿",
+      "en": "Knee & thigh"
+    },
+    {
+      "id": "ankle",
+      "zh": "足踝 / 小腿 / 平衡",
+      "en": "Ankle, calf & balance"
+    }
+  ],
+  "goals": [
+    {
+      "id": "all",
+      "zh": "全部類別",
+      "en": "All goals"
+    },
+    {
+      "id": "mobility",
+      "zh": "伸展及活動",
+      "en": "Mobility & stretch"
+    },
+    {
+      "id": "strength",
+      "zh": "肌力及離心",
+      "en": "Strength & eccentric"
+    },
+    {
+      "id": "stability",
+      "zh": "穩定及控制",
+      "en": "Stability & control"
+    },
+    {
+      "id": "balance",
+      "zh": "平衡及爆發",
+      "en": "Balance & plyometric"
+    }
+  ],
+  "frequencies": {
+    "1x": {
+      "zh": "每日 1 次",
+      "en": "1× / day"
+    },
+    "2x": {
+      "zh": "每日 2 次",
+      "en": "2× / day"
+    },
+    "3x": {
+      "zh": "每日 3 次",
+      "en": "3× / day"
+    },
+    "alt": {
+      "zh": "隔日 1 次",
+      "en": "Alt days"
+    },
+    "3wk": {
+      "zh": "每週 3 次",
+      "en": "3× / week"
+    }
+  },
+  "sides": {
+    "both": {
+      "zh": "雙側",
+      "en": "Both sides"
+    },
+    "affected": {
+      "zh": "患側",
+      "en": "Affected side"
+    },
+    "left": {
+      "zh": "左側",
+      "en": "Left side"
+    },
+    "right": {
+      "zh": "右側",
+      "en": "Right side"
+    },
+    "alt": {
+      "zh": "左右交替",
+      "en": "Alternating"
+    }
+  },
+  "protocols": [
+    {
+      "id": "cervical-spondylosis",
+      "code": "KP-01",
+      "category": "msk",
+      "region": "cervical",
+      "nameZh": "頸椎退化及頸痛方案",
+      "nameEn": "Cervical Spondylosis & Neck Pain",
+      "exerciseIds": [
+        "cerv-chin",
+        "cerv-rot",
+        "cerv-tilt",
+        "cerv-flex",
+        "shld-er"
+      ]
+    },
+    {
+      "id": "posture-upper-back",
+      "code": "KP-02",
+      "category": "msk",
+      "region": "cervical",
+      "nameZh": "姿勢及上背伸展方案",
+      "nameEn": "Posture & Upper Back Mobility",
+      "exerciseIds": [
+        "cerv-chin",
+        "cerv-chest",
+        "cerv-thor",
+        "shld-row"
+      ]
+    },
+    {
+      "id": "shoulder-mobility",
+      "code": "KP-03",
+      "category": "msk",
+      "region": "shoulder",
+      "nameZh": "五十肩及肩關節活動方案",
+      "nameEn": "Shoulder Mobility & Frozen Shoulder",
+      "exerciseIds": [
+        "shld-pend",
+        "shld-wand",
+        "shld-wall"
+      ]
+    },
+    {
+      "id": "rotator-cuff",
+      "code": "KP-04",
+      "category": "msk",
+      "region": "shoulder",
+      "nameZh": "肩峰下疼痛及旋轉肌強化",
+      "nameEn": "Subacromial & Rotator Cuff Rehab",
+      "exerciseIds": [
+        "shld-wall",
+        "shld-er",
+        "shld-side-er",
+        "shld-row",
+        "shld-push"
+      ]
+    },
+    {
+      "id": "low-back-pain",
+      "code": "KP-05",
+      "category": "msk",
+      "region": "lumbar",
+      "nameZh": "下背痛及坐骨神經活動方案",
+      "nameEn": "Low Back Pain & Sciatica Mobility",
+      "exerciseIds": [
+        "lumb-tilt",
+        "lumb-roll",
+        "lumb-k2c",
+        "lumb-dk2c",
+        "lumb-cat",
+        "lumb-mck"
+      ]
+    },
+    {
+      "id": "lumbar-core",
+      "code": "KP-06",
+      "category": "msk",
+      "region": "lumbar",
+      "nameZh": "腰椎核心穩定控制方案",
+      "nameEn": "Lumbar Core Stability",
+      "exerciseIds": [
+        "lumb-tilt",
+        "lumb-bird",
+        "lumb-bug",
+        "lumb-plank",
+        "hip-bridge"
+      ]
+    },
+    {
+      "id": "lateral-hip-pain",
+      "code": "KP-07",
+      "category": "msk",
+      "region": "hip",
+      "nameZh": "外側髖痛及臀中肌強化方案",
+      "nameEn": "Lateral Hip Pain & Glute Med Strength",
+      "exerciseIds": [
+        "hip-bridge",
+        "hip-abd",
+        "ankl-stepup",
+        "hip-clam"
+      ]
+    },
+    {
+      "id": "hip-thigh-mobility",
+      "code": "KP-08",
+      "category": "msk",
+      "region": "hip",
+      "nameZh": "髖關節及大腿伸展強化方案",
+      "nameEn": "Hip & Thigh Flexibility / Strength",
+      "exerciseIds": [
+        "hip-flex",
+        "hip-ham",
+        "hip-stand-abd",
+        "hip-bridge",
+        "hip-rdl"
+      ]
+    },
+    {
+      "id": "knee-rehab",
+      "code": "KP-09",
+      "category": "msk",
+      "region": "knee",
+      "nameZh": "膝關節退化及早期復康方案",
+      "nameEn": "Knee Pain & Early Knee OA",
+      "exerciseIds": [
+        "knee-slide",
+        "knee-sq",
+        "knee-slr",
+        "knee-saq"
+      ]
+    },
+    {
+      "id": "lower-limb-strength",
+      "code": "KP-10",
+      "category": "msk",
+      "region": "knee",
+      "nameZh": "下肢功能肌力訓練方案",
+      "nameEn": "Functional Knee & Quad Strength",
+      "exerciseIds": [
+        "knee-sts",
+        "knee-mini",
+        "knee-step",
+        "knee-split",
+        "knee-wsit"
+      ]
+    },
+    {
+      "id": "calf-ankle",
+      "code": "KP-11",
+      "category": "msk",
+      "region": "ankle",
+      "nameZh": "小腿及足踝扭傷復康方案",
+      "nameEn": "Calf & Ankle Rehab",
+      "exerciseIds": [
+        "ankl-pump",
+        "ankl-gastroc",
+        "ankl-sit-calf",
+        "ankl-calf",
+        "ankl-bal"
+      ]
+    },
+    {
+      "id": "foot-plantar",
+      "code": "KP-12",
+      "category": "msk",
+      "region": "ankle",
+      "nameZh": "足底筋膜炎及足部強化方案",
+      "nameEn": "Foot Conditions & Plantar Heel",
+      "exerciseIds": [
+        "ankl-gastroc",
+        "ankl-soleus",
+        "ankl-sit-calf",
+        "ankl-calf"
+      ]
+    },
+    {
+      "id": "falls-balance",
+      "code": "KP-13",
+      "category": "neuro-hand",
+      "region": "ankle",
+      "nameZh": "長者防跌及平衡訓練方案",
+      "nameEn": "Balance & Falls Prevention",
+      "exerciseIds": [
+        "ankl-bal",
+        "ankl-tandem",
+        "ankl-stepup",
+        "hip-stand-abd",
+        "knee-sts"
+      ]
+    },
+    {
+      "id": "elbow-wrist",
+      "code": "KP-14",
+      "category": "msk",
+      "region": "elbow",
+      "nameZh": "網球肘、高爾夫球肘及手腕方案",
+      "nameEn": "Tennis / Golfer's Elbow & Wrist",
+      "exerciseIds": [
+        "elbw-bicep",
+        "elbw-ext-ecc",
+        "elbw-flex-ecc",
+        "elbw-ext-str",
+        "elbw-flex-str",
+        "elbw-sup-pro"
+      ]
+    },
+    {
+      "id": "hand-tendon-nerve",
+      "code": "KP-15",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "nameZh": "手部肌腱及神經滑動方案",
+      "nameEn": "Hand Tendon & Nerve Gliding",
+      "exerciseIds": [
+        "hand-tendon-glide",
+        "hand-thumb-opp",
+        "hand-web-stretch",
+        "hand-palms-out",
+        "hand-median-glide",
+        "hand-ulnar-glide",
+        "hand-grip-squeeze"
+      ]
+    },
+    {
+      "id": "senior-breath-mobility",
+      "code": "KP-16",
+      "category": "neuro-hand",
+      "region": "lumbar",
+      "nameZh": "長者呼吸及胸椎活動方案",
+      "nameEn": "Senior Breathing & Thoracic Mobility",
+      "exerciseIds": [
+        "brth-diaphragm",
+        "thor-seated-rot",
+        "thor-open-book",
+        "senior-march",
+        "nerve-sciatic-slider",
+        "senior-towel-scrunch"
+      ]
+    },
+    {
+      "id": "postop-hip",
+      "code": "KP-17",
+      "category": "postop",
+      "region": "hip",
+      "nameZh": "髖關節置換術後早期復康",
+      "nameEn": "Early Post-Op Hip Replacement",
+      "exerciseIds": [
+        "ankl-pump",
+        "knee-sq",
+        "knee-slide",
+        "knee-sts",
+        "postop-hip-abd",
+        "postop-hip-ext"
+      ]
+    },
+    {
+      "id": "postop-knee",
+      "code": "KP-18",
+      "category": "postop",
+      "region": "knee",
+      "nameZh": "膝關節置換術後早期復康",
+      "nameEn": "Early Post-Op Knee Replacement",
+      "exerciseIds": [
+        "ankl-pump",
+        "knee-sq",
+        "knee-slide",
+        "knee-slr",
+        "knee-saq",
+        "senior-march",
+        "postop-knee-hang"
+      ]
+    },
+    {
+      "id": "sport-overhead-shoulder",
+      "code": "KP-19",
+      "category": "sports",
+      "region": "shoulder",
+      "nameZh": "過頭及投擲運動員肩部方案",
+      "nameEn": "Overhead Athlete Shoulder",
+      "exerciseIds": [
+        "sport-sleeper",
+        "sport-90-er",
+        "sport-prone-yt",
+        "sport-serratus",
+        "sport-plank-tap"
+      ]
+    },
+    {
+      "id": "sport-core",
+      "code": "KP-20",
+      "category": "sports",
+      "region": "lumbar",
+      "nameZh": "運動員核心及抗旋轉控制",
+      "nameEn": "Athletic Core & Anti-Rotation",
+      "exerciseIds": [
+        "lumb-bug",
+        "lumb-plank",
+        "sport-pallof",
+        "sport-curl-up",
+        "sport-bear-hold"
+      ]
+    },
+    {
+      "id": "sport-groin",
+      "code": "KP-21",
+      "category": "sports",
+      "region": "hip",
+      "nameZh": "腹股溝及內收肌重返運動",
+      "nameEn": "Groin & Adductor Return-to-Play",
+      "exerciseIds": [
+        "hip-bridge",
+        "sport-hip-9090",
+        "sport-adductor-plank",
+        "sport-side-adductor"
+      ]
+    },
+    {
+      "id": "sport-hamstring",
+      "code": "KP-22",
+      "category": "sports",
+      "region": "hip",
+      "nameZh": "後大腿拉傷重返運動",
+      "nameEn": "Hamstring Strain Return-to-Play",
+      "exerciseIds": [
+        "sport-ham-extender",
+        "sport-ham-diver",
+        "sport-ham-glider",
+        "sport-nordic",
+        "sport-a-skip"
+      ]
+    },
+    {
+      "id": "sport-knee-acl",
+      "code": "KP-23",
+      "category": "sports",
+      "region": "knee",
+      "nameZh": "膝關節及十字韌帶重返運動",
+      "nameEn": "Knee, Patellar Tendon & ACL Return-to-Play",
+      "exerciseIds": [
+        "knee-split",
+        "sport-band-walk",
+        "sport-strap-squat",
+        "sport-drop-landing",
+        "sport-hop-stick"
+      ]
+    },
+    {
+      "id": "sport-ankle-achilles",
+      "code": "KP-24",
+      "category": "sports",
+      "region": "ankle",
+      "nameZh": "跟腱及足踝運動復康",
+      "nameEn": "Achilles & Ankle Sports Rehab",
+      "exerciseIds": [
+        "ankl-bal",
+        "sport-heel-drop",
+        "sport-y-balance",
+        "sport-pogo",
+        "sport-ankle-eversion"
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "cerv-chin",
+      "code": "CERV-01",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "stability",
+      "pose": "chin-tuck",
+      "nameZh": "收下巴運動 (仰臥/坐姿)",
+      "nameEn": "Cervical Chin Tuck",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 5,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "cervical-spondylosis",
+        "posture-upper-back"
+      ]
+    },
+    {
+      "id": "cerv-tilt",
+      "code": "CERV-02",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "neck-tilt",
+      "nameZh": "頸部側屈伸展 (上斜方肌)",
+      "nameEn": "Lateral Neck Tilt Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "cervical-spondylosis"
+      ]
+    },
+    {
+      "id": "cerv-rot",
+      "code": "CERV-03",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "neck-rot",
+      "nameZh": "頸椎左右轉動活動",
+      "nameEn": "Cervical Rotation Mobility",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 5,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "cervical-spondylosis"
+      ]
+    },
+    {
+      "id": "cerv-thor",
+      "code": "CERV-04",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "thoracic-roller",
+      "nameZh": "胸椎泡沫軸伸展",
+      "nameEn": "Thoracic Roller Extension",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "posture-upper-back"
+      ]
+    },
+    {
+      "id": "cerv-flex",
+      "code": "CERV-05",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "neck-flex",
+      "nameZh": "頸椎前屈低頭活動",
+      "nameEn": "Cervical Flexion Mobility",
+      "sets": 2,
+      "reps": 8,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "cervical-spondylosis"
+      ]
+    },
+    {
+      "id": "cerv-chest",
+      "code": "CERV-06",
+      "category": "msk",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "chest-stretch",
+      "nameZh": "坐姿擴胸姿勢伸展",
+      "nameEn": "Seated Posture Chest Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "posture-upper-back"
+      ]
+    },
+    {
+      "id": "shld-er",
+      "code": "SHLD-01",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "strength",
+      "pose": "band-er",
+      "nameZh": "屈肘肩關節外旋 (彈力帶)",
+      "nameEn": "Shoulder External Rotation (90°)",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "cervical-spondylosis",
+        "rotator-cuff"
+      ]
+    },
+    {
+      "id": "shld-wall",
+      "code": "SHLD-02",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "mobility",
+      "pose": "wall-slide",
+      "nameZh": "貼牆手臂上滑",
+      "nameEn": "Shoulder Wall Slides",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "shoulder-mobility",
+        "rotator-cuff"
+      ]
+    },
+    {
+      "id": "shld-row",
+      "code": "SHLD-03",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "strength",
+      "pose": "scap-row",
+      "nameZh": "彈力帶肩胛後收划船",
+      "nameEn": "Scapular Band Row",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "posture-upper-back",
+        "rotator-cuff"
+      ]
+    },
+    {
+      "id": "shld-pend",
+      "code": "SHLD-04",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "mobility",
+      "pose": "pendulum",
+      "nameZh": "鐘擺運動 (前後/左右/畫圈)",
+      "nameEn": "Pendulum Arm Swings & Circles",
+      "sets": 2,
+      "reps": 15,
+      "holdSec": 0,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "shoulder-mobility"
+      ]
+    },
+    {
+      "id": "shld-push",
+      "code": "SHLD-05",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "stability",
+      "pose": "wall-pushup",
+      "nameZh": "靠牆掌上壓 (前鋸肌穩定)",
+      "nameEn": "Wall Press-Up Plus",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "rotator-cuff"
+      ]
+    },
+    {
+      "id": "shld-wand",
+      "code": "SHLD-06",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "mobility",
+      "pose": "wand-flex",
+      "nameZh": "仰臥輔助舉手過頭伸展",
+      "nameEn": "Supine Overhead Shoulder Flexion",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 5,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "shoulder-mobility"
+      ]
+    },
+    {
+      "id": "shld-side-er",
+      "code": "SHLD-07",
+      "category": "msk",
+      "region": "shoulder",
+      "goal": "strength",
+      "pose": "side-lying-er",
+      "nameZh": "側臥肩外旋肌力 (輕啞鈴)",
+      "nameEn": "Side-Lying External Rotation w/ Weight",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "rotator-cuff"
+      ]
+    },
+    {
+      "id": "lumb-bird",
+      "code": "LUMB-01",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "bird-dog",
+      "nameZh": "鳥狗式對側手腳延伸",
+      "nameEn": "Bird-Dog Core Hold",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 6,
+      "freqKey": "1x",
+      "sideKey": "alt",
+      "protocolIds": [
+        "lumbar-core"
+      ]
+    },
+    {
+      "id": "lumb-bug",
+      "code": "LUMB-02",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "dead-bug",
+      "nameZh": "仰臥死蟲式核心控制",
+      "nameEn": "Dead Bug Core Control",
+      "sets": 2,
+      "reps": 8,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "alt",
+      "protocolIds": [
+        "lumbar-core",
+        "sport-core"
+      ]
+    },
+    {
+      "id": "lumb-cat",
+      "code": "LUMB-03",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "cat-cow",
+      "nameZh": "貓牛式背脊活動 (四點跪)",
+      "nameEn": "Cat-Cow Spinal Mobility",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain"
+      ]
+    },
+    {
+      "id": "lumb-plank",
+      "code": "LUMB-04",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "side-plank",
+      "nameZh": "改良側平板核心支撐",
+      "nameEn": "Modified Side Plank Hold",
+      "sets": 3,
+      "reps": 5,
+      "holdSec": 10,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lumbar-core",
+        "sport-core"
+      ]
+    },
+    {
+      "id": "lumb-mck",
+      "code": "LUMB-05",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "prone-pressup",
+      "nameZh": "俯臥撐腰伸展",
+      "nameEn": "Prone Lumbar Press-Up",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "3x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain"
+      ]
+    },
+    {
+      "id": "lumb-k2c",
+      "code": "LUMB-06",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "knee-to-chest",
+      "nameZh": "仰臥單膝抱胸拉腰",
+      "nameEn": "Single Knee-to-Chest Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain"
+      ]
+    },
+    {
+      "id": "lumb-tilt",
+      "code": "LUMB-07",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "pelvic-tilt",
+      "nameZh": "仰臥骨盆前後傾運動",
+      "nameEn": "Supine Pelvic Tilt",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain",
+        "lumbar-core"
+      ]
+    },
+    {
+      "id": "lumb-roll",
+      "code": "LUMB-08",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "knee-rolls",
+      "nameZh": "仰臥左右擺膝鬆腰",
+      "nameEn": "Lumbar Knee Rolls",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain"
+      ]
+    },
+    {
+      "id": "lumb-dk2c",
+      "code": "LUMB-09",
+      "category": "msk",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "double-knee-hug",
+      "nameZh": "仰臥雙膝抱胸伸展",
+      "nameEn": "Double Knee-to-Chest Hug",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "low-back-pain"
+      ]
+    },
+    {
+      "id": "hip-bridge",
+      "code": "HIP-01",
+      "category": "msk",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "glute-bridge",
+      "nameZh": "仰臥雙腿臀橋運動",
+      "nameEn": "Supine Glute Bridging",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 4,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lumbar-core",
+        "lateral-hip-pain",
+        "hip-thigh-mobility",
+        "sport-groin"
+      ]
+    },
+    {
+      "id": "hip-clam",
+      "code": "HIP-02",
+      "category": "msk",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "clamshell",
+      "nameZh": "側臥屈膝蚌式開合",
+      "nameEn": "Side-Lying Clamshell",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lateral-hip-pain"
+      ]
+    },
+    {
+      "id": "hip-flex",
+      "code": "HIP-03",
+      "category": "msk",
+      "region": "hip",
+      "goal": "mobility",
+      "pose": "hip-flexor",
+      "nameZh": "單膝跪髖屈肌伸展",
+      "nameEn": "Half-Kneeling Hip Flexor Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 30,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "hip-thigh-mobility"
+      ]
+    },
+    {
+      "id": "hip-rdl",
+      "code": "HIP-04",
+      "category": "msk",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "standing-rdl",
+      "nameZh": "單腳羅馬尼亞硬舉",
+      "nameEn": "Single-Leg RDL Hinge",
+      "sets": 3,
+      "reps": 8,
+      "holdSec": 3,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "hip-thigh-mobility"
+      ]
+    },
+    {
+      "id": "hip-abd",
+      "code": "HIP-05",
+      "category": "msk",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "side-leg-lift",
+      "nameZh": "側臥枕頭直腿側抬",
+      "nameEn": "Side-Lying Leg Lift w/ Pillow",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lateral-hip-pain"
+      ]
+    },
+    {
+      "id": "hip-stand-abd",
+      "code": "HIP-06",
+      "category": "msk",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "standing-abd",
+      "nameZh": "扶椅站立側踢腿外展",
+      "nameEn": "Standing Sideways Leg Lift",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "hip-thigh-mobility",
+        "falls-balance"
+      ]
+    },
+    {
+      "id": "hip-ham",
+      "code": "HIP-07",
+      "category": "msk",
+      "region": "hip",
+      "goal": "mobility",
+      "pose": "hamstring-stretch",
+      "nameZh": "仰臥抱膝後拉膕繩肌伸展",
+      "nameEn": "Supine Hamstring Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "hip-thigh-mobility"
+      ]
+    },
+    {
+      "id": "knee-slide",
+      "code": "KNEE-01",
+      "category": "msk",
+      "region": "knee",
+      "goal": "mobility",
+      "pose": "heel-slide",
+      "nameZh": "仰臥屈膝滑腳跟活動",
+      "nameEn": "Lying Knee Bend (Heel Slide)",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "knee-rehab",
+        "postop-hip",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "knee-sq",
+      "code": "KNEE-02",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "static-quad",
+      "nameZh": "捲毛巾壓膝股四頭肌等長收縮",
+      "nameEn": "Static Quad & Inner-Range Lift",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 10,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "knee-rehab",
+        "postop-hip",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "knee-slr",
+      "code": "KNEE-03",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "supine-slr",
+      "nameZh": "仰臥直腿抬高訓練",
+      "nameEn": "Lying Straight Leg Raise",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 5,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "knee-rehab",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "knee-saq",
+      "code": "KNEE-04",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "seated-knee-ext",
+      "nameZh": "坐姿伸直膝蓋訓練",
+      "nameEn": "Seated Knee Extension",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 5,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "knee-rehab",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "knee-sts",
+      "code": "KNEE-05",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "sit-to-stand",
+      "nameZh": "無扶手坐站起身訓練",
+      "nameEn": "Chair Sit-to-Stand",
+      "sets": 3,
+      "reps": 8,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "lower-limb-strength",
+        "falls-balance",
+        "postop-hip"
+      ]
+    },
+    {
+      "id": "knee-mini",
+      "code": "KNEE-06",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "mini-squat",
+      "nameZh": "扶椅微蹲膝蓋對準訓練",
+      "nameEn": "Supported Mini-Squats",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "lower-limb-strength"
+      ]
+    },
+    {
+      "id": "knee-step",
+      "code": "KNEE-07",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "step-down",
+      "nameZh": "梯級控制落級訓練",
+      "nameEn": "Controlled Lateral Step-Down",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lower-limb-strength"
+      ]
+    },
+    {
+      "id": "knee-split",
+      "code": "KNEE-08",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "split-squat",
+      "nameZh": "前後分腿蹲訓練",
+      "nameEn": "Forward Split Squat",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "lower-limb-strength",
+        "sport-knee-acl"
+      ]
+    },
+    {
+      "id": "knee-wsit",
+      "code": "KNEE-09",
+      "category": "msk",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "wall-sit",
+      "nameZh": "靠牆無影凳等長訓練",
+      "nameEn": "Wall Sit Isometric Hold",
+      "sets": 3,
+      "reps": 4,
+      "holdSec": 30,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "lower-limb-strength"
+      ]
+    },
+    {
+      "id": "ankl-pump",
+      "code": "ANKL-01",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "mobility",
+      "pose": "ankle-pump",
+      "nameZh": "坐姿足踝上下泵動活動",
+      "nameEn": "Ankle Pumps (Dorsi / Plantar)",
+      "sets": 2,
+      "reps": 15,
+      "holdSec": 2,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "calf-ankle",
+        "postop-hip",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "ankl-gastroc",
+      "code": "ANKL-02",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "mobility",
+      "pose": "wall-calf-stretch",
+      "nameZh": "直膝靠牆腓腸肌伸展",
+      "nameEn": "Wall Calf Stretch (Gastrocnemius)",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 30,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "calf-ankle",
+        "foot-plantar"
+      ]
+    },
+    {
+      "id": "ankl-soleus",
+      "code": "ANKL-03",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "mobility",
+      "pose": "bent-calf-stretch",
+      "nameZh": "屈膝靠牆比目魚肌伸展",
+      "nameEn": "Bent-Knee Calf Stretch (Soleus)",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 30,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "foot-plantar"
+      ]
+    },
+    {
+      "id": "ankl-sit-calf",
+      "code": "ANKL-04",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "strength",
+      "pose": "seated-heel-raise",
+      "nameZh": "坐姿踮腳提踵訓練",
+      "nameEn": "Seated Heel Raise",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "calf-ankle",
+        "foot-plantar"
+      ]
+    },
+    {
+      "id": "ankl-calf",
+      "code": "ANKL-05",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "strength",
+      "pose": "calf-raise",
+      "nameZh": "扶牆雙腳/單腳提踵",
+      "nameEn": "Standing Double/Single Calf Raise",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "calf-ankle",
+        "foot-plantar"
+      ]
+    },
+    {
+      "id": "ankl-bal",
+      "code": "ANKL-06",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "balance",
+      "pose": "sl-balance",
+      "nameZh": "單腳站立平衡訓練",
+      "nameEn": "Single-Leg Balance Stand",
+      "sets": 3,
+      "reps": 3,
+      "holdSec": 10,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "calf-ankle",
+        "falls-balance",
+        "sport-ankle-achilles"
+      ]
+    },
+    {
+      "id": "ankl-tandem",
+      "code": "ANKL-07",
+      "category": "neuro-hand",
+      "region": "ankle",
+      "goal": "balance",
+      "pose": "tandem-walk",
+      "nameZh": "腳跟貼腳尖直線步行",
+      "nameEn": "Heel-to-Toe Tandem Walk",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 0,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "falls-balance"
+      ]
+    },
+    {
+      "id": "ankl-stepup",
+      "code": "ANKL-08",
+      "category": "msk",
+      "region": "ankle",
+      "goal": "balance",
+      "pose": "step-up",
+      "nameZh": "穩步登級及盆骨控制",
+      "nameEn": "Step-Up Stability Control",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "lateral-hip-pain",
+        "falls-balance"
+      ]
+    },
+    {
+      "id": "elbw-bicep",
+      "code": "ELBW-01",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "strength",
+      "pose": "biceps-curl",
+      "nameZh": "手肘屈伸活動及二頭肌彎舉",
+      "nameEn": "Elbow Bend / Biceps Curl",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "elbw-ext-ecc",
+      "code": "ELBW-02",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "strength",
+      "pose": "wrist-curl",
+      "nameZh": "伸腕肌離心負重 (網球肘)",
+      "nameEn": "Eccentric Wrist Extension (Tennis Elbow)",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 4,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "elbw-flex-ecc",
+      "code": "ELBW-03",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "strength",
+      "pose": "wrist-curl",
+      "nameZh": "屈腕肌離心負重 (高爾夫球肘)",
+      "nameEn": "Eccentric Wrist Flexion (Golfer's Elbow)",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 4,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "elbw-ext-str",
+      "code": "ELBW-04",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "wrist-stretch",
+      "nameZh": "前臂伸腕肌群伸展",
+      "nameEn": "Wrist Extensor Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 25,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "elbw-flex-str",
+      "code": "ELBW-05",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "wrist-stretch",
+      "nameZh": "前臂屈腕肌群伸展",
+      "nameEn": "Wrist Flexor Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 25,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "elbw-sup-pro",
+      "code": "ELBW-06",
+      "category": "msk",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "forearm-rot",
+      "nameZh": "前臂掌心翻上翻下旋轉",
+      "nameEn": "Forearm Pronation & Supination",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "elbow-wrist"
+      ]
+    },
+    {
+      "id": "hand-tendon-glide",
+      "code": "ELBW-07",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "tendon-glide",
+      "nameZh": "手指肌腱滑動 (五式握拳)",
+      "nameEn": "Finger Tendon Glides",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-thumb-opp",
+      "code": "ELBW-08",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "thumb-opposition",
+      "nameZh": "拇指逐一對指活動",
+      "nameEn": "Thumb Opposition Taps",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-web-stretch",
+      "code": "ELBW-09",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "thumb-web-stretch",
+      "nameZh": "虎口及拇指伸展",
+      "nameEn": "Thumb Web-Space Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-palms-out",
+      "code": "ELBW-10",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "palms-out-stretch",
+      "nameZh": "十指緊扣掌心向外推伸展",
+      "nameEn": "Interlocked Palms-Out Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 20,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-median-glide",
+      "code": "ELBW-11",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "median-nerve-glide",
+      "nameZh": "正中神經滑動",
+      "nameEn": "Median Nerve Slider",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 0,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-ulnar-glide",
+      "code": "ELBW-12",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "mobility",
+      "pose": "ulnar-nerve-glide",
+      "nameZh": "尺神經滑動",
+      "nameEn": "Ulnar Nerve Slider",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 0,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "hand-grip-squeeze",
+      "code": "ELBW-13",
+      "category": "neuro-hand",
+      "region": "elbow",
+      "goal": "strength",
+      "pose": "grip-squeeze",
+      "nameZh": "軟球握力訓練",
+      "nameEn": "Soft Ball Grip Squeeze",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 5,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "hand-tendon-nerve"
+      ]
+    },
+    {
+      "id": "brth-diaphragm",
+      "code": "LUMB-10",
+      "category": "neuro-hand",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "diaphragm-breath",
+      "nameZh": "仰臥腹式呼吸",
+      "nameEn": "Supine Diaphragmatic Breathing",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 4,
+      "freqKey": "3x",
+      "sideKey": "both",
+      "protocolIds": [
+        "senior-breath-mobility"
+      ]
+    },
+    {
+      "id": "thor-seated-rot",
+      "code": "CERV-07",
+      "category": "neuro-hand",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "seated-thoracic-rot",
+      "nameZh": "坐姿胸椎左右轉體",
+      "nameEn": "Seated Thoracic Rotation",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "2x",
+      "sideKey": "alt",
+      "protocolIds": [
+        "senior-breath-mobility"
+      ]
+    },
+    {
+      "id": "thor-open-book",
+      "code": "CERV-08",
+      "category": "neuro-hand",
+      "region": "cervical",
+      "goal": "mobility",
+      "pose": "open-book",
+      "nameZh": "側臥開書式胸椎旋轉",
+      "nameEn": "Side-Lying Open-Book Rotation",
+      "sets": 2,
+      "reps": 8,
+      "holdSec": 4,
+      "freqKey": "2x",
+      "sideKey": "both",
+      "protocolIds": [
+        "senior-breath-mobility"
+      ]
+    },
+    {
+      "id": "senior-march",
+      "code": "HIP-08",
+      "category": "neuro-hand",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "seated-march",
+      "nameZh": "坐姿交替提膝踏步",
+      "nameEn": "Seated Alternating Knee March",
+      "sets": 2,
+      "reps": 12,
+      "holdSec": 0,
+      "freqKey": "2x",
+      "sideKey": "alt",
+      "protocolIds": [
+        "senior-breath-mobility",
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "nerve-sciatic-slider",
+      "code": "LUMB-11",
+      "category": "neuro-hand",
+      "region": "lumbar",
+      "goal": "mobility",
+      "pose": "sciatic-slump-glide",
+      "nameZh": "坐姿坐骨神經滑動",
+      "nameEn": "Seated Sciatic Nerve Slider",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 0,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "senior-breath-mobility"
+      ]
+    },
+    {
+      "id": "senior-towel-scrunch",
+      "code": "ANKL-09",
+      "category": "neuro-hand",
+      "region": "ankle",
+      "goal": "strength",
+      "pose": "towel-scrunch",
+      "nameZh": "坐姿腳趾抓毛巾",
+      "nameEn": "Seated Towel Toe Scrunches",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "senior-breath-mobility"
+      ]
+    },
+    {
+      "id": "postop-hip-abd",
+      "code": "HIP-09",
+      "category": "postop",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "supine-hip-abd",
+      "nameZh": "仰臥直腿向外滑動",
+      "nameEn": "Supine Hip Abduction Slide",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "postop-hip"
+      ]
+    },
+    {
+      "id": "postop-hip-ext",
+      "code": "HIP-10",
+      "category": "postop",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "standing-hip-ext",
+      "nameZh": "扶牆站立後踢腿",
+      "nameEn": "Standing Hip Extension",
+      "sets": 2,
+      "reps": 10,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "postop-hip"
+      ]
+    },
+    {
+      "id": "postop-knee-hang",
+      "code": "KNEE-10",
+      "category": "postop",
+      "region": "knee",
+      "goal": "mobility",
+      "pose": "prone-knee-hang",
+      "nameZh": "俯臥垂腿伸直膝蓋",
+      "nameEn": "Prone Knee Extension Hang",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 60,
+      "freqKey": "3x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "postop-knee"
+      ]
+    },
+    {
+      "id": "sport-sleeper",
+      "code": "SHLD-08",
+      "category": "sports",
+      "region": "shoulder",
+      "goal": "mobility",
+      "pose": "sleeper-stretch",
+      "nameZh": "側臥肩後關節囊伸展",
+      "nameEn": "Side-Lying Posterior Shoulder Stretch",
+      "sets": 2,
+      "reps": 3,
+      "holdSec": 30,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-overhead-shoulder"
+      ]
+    },
+    {
+      "id": "sport-90-er",
+      "code": "SHLD-09",
+      "category": "sports",
+      "region": "shoulder",
+      "goal": "strength",
+      "pose": "shoulder-90-er",
+      "nameZh": "站姿 90/90 彈力帶外旋",
+      "nameEn": "Standing 90/90 Band External Rotation",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-overhead-shoulder"
+      ]
+    },
+    {
+      "id": "sport-prone-yt",
+      "code": "SHLD-10",
+      "category": "sports",
+      "region": "shoulder",
+      "goal": "strength",
+      "pose": "prone-yt",
+      "nameZh": "俯臥 Y-T 肩胛上提",
+      "nameEn": "Prone Y-T Scapular Raise",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-overhead-shoulder"
+      ]
+    },
+    {
+      "id": "sport-serratus",
+      "code": "SHLD-11",
+      "category": "sports",
+      "region": "shoulder",
+      "goal": "stability",
+      "pose": "serratus-punch",
+      "nameZh": "仰臥前鋸肌上推",
+      "nameEn": "Supine Serratus Punch",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-overhead-shoulder"
+      ]
+    },
+    {
+      "id": "sport-plank-tap",
+      "code": "SHLD-12",
+      "category": "sports",
+      "region": "shoulder",
+      "goal": "stability",
+      "pose": "plank-shoulder-tap",
+      "nameZh": "高平板交替拍肩",
+      "nameEn": "High-Plank Shoulder Tap",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "alt",
+      "protocolIds": [
+        "sport-overhead-shoulder"
+      ]
+    },
+    {
+      "id": "sport-pallof",
+      "code": "LUMB-12",
+      "category": "sports",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "pallof-press",
+      "nameZh": "半跪姿抗旋轉推壓",
+      "nameEn": "Half-Kneeling Anti-Rotation Press",
+      "sets": 3,
+      "reps": 10,
+      "holdSec": 3,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-core"
+      ]
+    },
+    {
+      "id": "sport-curl-up",
+      "code": "LUMB-13",
+      "category": "sports",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "curl-up",
+      "nameZh": "中立脊柱捲腹",
+      "nameEn": "Neutral-Spine Curl-Up",
+      "sets": 3,
+      "reps": 8,
+      "holdSec": 8,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-core"
+      ]
+    },
+    {
+      "id": "sport-bear-hold",
+      "code": "LUMB-14",
+      "category": "sports",
+      "region": "lumbar",
+      "goal": "stability",
+      "pose": "bear-crawl-hold",
+      "nameZh": "四點跪提膝熊爬靜止",
+      "nameEn": "Quadruped Bear-Plank Hover",
+      "sets": 3,
+      "reps": 6,
+      "holdSec": 15,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-core"
+      ]
+    },
+    {
+      "id": "sport-hip-9090",
+      "code": "HIP-11",
+      "category": "sports",
+      "region": "hip",
+      "goal": "mobility",
+      "pose": "hip-90-90",
+      "nameZh": "坐姿 90/90 髖關節轉換",
+      "nameEn": "Seated 90/90 Hip Switch",
+      "sets": 2,
+      "reps": 8,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-groin"
+      ]
+    },
+    {
+      "id": "sport-adductor-plank",
+      "code": "HIP-12",
+      "category": "sports",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "adductor-plank",
+      "nameZh": "墊高內收肌側平板",
+      "nameEn": "Elevated Adductor Side-Plank Lift",
+      "sets": 3,
+      "reps": 8,
+      "holdSec": 3,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-groin"
+      ]
+    },
+    {
+      "id": "sport-side-adductor",
+      "code": "HIP-13",
+      "category": "sports",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "side-adductor-lift",
+      "nameZh": "側臥下側腿內收上提",
+      "nameEn": "Side-Lying Bottom-Leg Adduction",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 3,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-groin"
+      ]
+    },
+    {
+      "id": "sport-ham-extender",
+      "code": "HIP-14",
+      "category": "sports",
+      "region": "hip",
+      "goal": "mobility",
+      "pose": "ham-extender",
+      "nameZh": "仰臥 90° 主動伸膝",
+      "nameEn": "Supine 90° Active Knee Extension",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 2,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-hamstring"
+      ]
+    },
+    {
+      "id": "sport-ham-diver",
+      "code": "HIP-15",
+      "category": "sports",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "ham-diver",
+      "nameZh": "單腳前傾俯衝髖鉸鏈",
+      "nameEn": "Single-Leg Forward Dive Hinge",
+      "sets": 3,
+      "reps": 6,
+      "holdSec": 2,
+      "freqKey": "alt",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-hamstring"
+      ]
+    },
+    {
+      "id": "sport-ham-glider",
+      "code": "HIP-16",
+      "category": "sports",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "ham-glider",
+      "nameZh": "分腿後滑離心控制",
+      "nameEn": "Split-Stance Backward Eccentric Glide",
+      "sets": 3,
+      "reps": 4,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-hamstring"
+      ]
+    },
+    {
+      "id": "sport-nordic",
+      "code": "HIP-17",
+      "category": "sports",
+      "region": "hip",
+      "goal": "strength",
+      "pose": "nordic-curl",
+      "nameZh": "跪姿後大腿離心前傾",
+      "nameEn": "Kneeling Eccentric Hamstring Lower",
+      "sets": 3,
+      "reps": 5,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-hamstring"
+      ]
+    },
+    {
+      "id": "sport-a-skip",
+      "code": "KNEE-11",
+      "category": "sports",
+      "region": "knee",
+      "goal": "balance",
+      "pose": "a-skip",
+      "nameZh": "高抬膝 A 字跳步",
+      "nameEn": "High-Knee A-Skip Drill",
+      "sets": 3,
+      "reps": 16,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "alt",
+      "protocolIds": [
+        "sport-hamstring"
+      ]
+    },
+    {
+      "id": "sport-band-walk",
+      "code": "KNEE-12",
+      "category": "sports",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "lateral-band-walk",
+      "nameZh": "微蹲彈力圈側步",
+      "nameEn": "Mini-Squat Lateral Band Walk",
+      "sets": 3,
+      "reps": 12,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-knee-acl"
+      ]
+    },
+    {
+      "id": "sport-strap-squat",
+      "code": "KNEE-13",
+      "category": "sports",
+      "region": "knee",
+      "goal": "strength",
+      "pose": "strap-squat",
+      "nameZh": "綁帶直脛蹲姿等長",
+      "nameEn": "Strap-Supported Vertical-Shin Squat Hold",
+      "sets": 4,
+      "reps": 5,
+      "holdSec": 45,
+      "freqKey": "1x",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-knee-acl"
+      ]
+    },
+    {
+      "id": "sport-drop-landing",
+      "code": "KNEE-14",
+      "category": "sports",
+      "region": "knee",
+      "goal": "balance",
+      "pose": "drop-landing",
+      "nameZh": "落箱著地緩衝控制",
+      "nameEn": "Step Drop-Landing Control",
+      "sets": 3,
+      "reps": 8,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-knee-acl"
+      ]
+    },
+    {
+      "id": "sport-hop-stick",
+      "code": "KNEE-15",
+      "category": "sports",
+      "region": "knee",
+      "goal": "balance",
+      "pose": "sl-hop-stick",
+      "nameZh": "單腳前跳穩定落地",
+      "nameEn": "Single-Leg Forward Hop & Stick",
+      "sets": 3,
+      "reps": 6,
+      "holdSec": 2,
+      "freqKey": "3wk",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-knee-acl"
+      ]
+    },
+    {
+      "id": "sport-heel-drop",
+      "code": "ANKL-10",
+      "category": "sports",
+      "region": "ankle",
+      "goal": "strength",
+      "pose": "eccentric-heel-drop",
+      "nameZh": "梯級單腳離心落踵",
+      "nameEn": "Step Single-Leg Eccentric Heel Drop",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 3,
+      "freqKey": "2x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-ankle-achilles"
+      ]
+    },
+    {
+      "id": "sport-y-balance",
+      "code": "ANKL-11",
+      "category": "sports",
+      "region": "ankle",
+      "goal": "balance",
+      "pose": "y-balance",
+      "nameZh": "單腳三方向伸腳平衡",
+      "nameEn": "Single-Leg 3-Direction Reach Balance",
+      "sets": 3,
+      "reps": 6,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-ankle-achilles"
+      ]
+    },
+    {
+      "id": "sport-pogo",
+      "code": "ANKL-12",
+      "category": "sports",
+      "region": "ankle",
+      "goal": "balance",
+      "pose": "ankle-pogo",
+      "nameZh": "足踝彈跳 (Pogo)",
+      "nameEn": "Reactive Ankle Pogo Hops",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 0,
+      "freqKey": "3wk",
+      "sideKey": "both",
+      "protocolIds": [
+        "sport-ankle-achilles"
+      ]
+    },
+    {
+      "id": "sport-ankle-eversion",
+      "code": "ANKL-13",
+      "category": "sports",
+      "region": "ankle",
+      "goal": "strength",
+      "pose": "ankle-band-eversion",
+      "nameZh": "坐姿彈力帶足踝外翻",
+      "nameEn": "Seated Banded Ankle Eversion",
+      "sets": 3,
+      "reps": 15,
+      "holdSec": 2,
+      "freqKey": "1x",
+      "sideKey": "affected",
+      "protocolIds": [
+        "sport-ankle-achilles"
+      ]
+    }
+  ]
+}
