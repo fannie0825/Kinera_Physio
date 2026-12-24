@@ -24,6 +24,7 @@ jobs:
           npm run sync:db
           git diff --exit-code
           cmp kinera_exercise_sheet_standalone.html public/kinera_exercise_sheet_standalone.html
+          cmp database/CLINICAL_REVIEW_SHEET.html public/clinical_review_sheet.html
 
       - name: Typecheck
         run: npm run typecheck
@@ -48,6 +49,10 @@ jobs:
           OUT_STANDALONE="$(npx --yes impeccable detect --json kinera_exercise_sheet_standalone.html)"
           echo "standalone impeccable: $OUT_STANDALONE"
           test "$OUT_STANDALONE" = "[]"
+
+          OUT_REVIEW="$(npx --yes impeccable detect --json database/CLINICAL_REVIEW_SHEET.html)"
+          echo "review sheet impeccable: $OUT_REVIEW"
+          test "$OUT_REVIEW" = "[]"
 
           npx vite preview --host 127.0.0.1 --port 4178 --strictPort >/tmp/vite_ci.log 2>&1 &
           SRV_PID=$!

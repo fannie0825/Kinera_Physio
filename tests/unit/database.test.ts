@@ -114,6 +114,26 @@ describe('Exercise database & pose library contracts', () => {
     expect(publicDbRaw).toBe(dbRaw);
     expect(publicStandaloneHtml).toBe(standaloneHtml);
   });
+
+  it('keeps clinical review sheet copies identical, offline-safe, and complete for all 92 exercises', () => {
+    const reviewHtml = fs.readFileSync(
+      path.join(ROOT, 'database', 'CLINICAL_REVIEW_SHEET.html'),
+      'utf8',
+    );
+    const publicReviewHtml = fs.readFileSync(
+      path.join(ROOT, 'public', 'clinical_review_sheet.html'),
+      'utf8',
+    );
+    const forbiddenProductRe = new RegExp('physio' + 'tools', 'i');
+
+    expect(publicReviewHtml).toBe(reviewHtml);
+    expect(reviewHtml).not.toMatch(/<script[^>]+src=/i);
+    expect(reviewHtml).not.toMatch(forbiddenProductRe);
+    expect(reviewHtml.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')).not.toMatch(/https?:\/\//i);
+    for (const ex of db.exercises) {
+      expect(reviewHtml).toContain(`data-code="${ex.code}"`);
+    }
+  });
 });
 
 describe('exerciseCatalog helpers', () => {

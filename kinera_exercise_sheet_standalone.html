@@ -231,17 +231,36 @@
 
     <!-- VIEW 2: PRINTABLE PIC + AMOUNT SHEET -->
     <div id="view-sheet" style="display:none;">
-      <div class="kp-card no-print" style="padding:14px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <input id="meta-patient" aria-label="Patient Name" class="kp-input" style="width:180px; font-weight:600;" value="陳詠詩 / Elena Chan" />
-          <input id="meta-physio" aria-label="Physiotherapist Name" class="kp-input" style="width:230px;" value="林思雅 物理治療師 / Dr. Maya Lin, PT" />
-          <input id="meta-date" aria-label="Issue Date" class="kp-input" style="width:115px; font-family:monospace;" />
+      <div class="kp-card no-print" style="padding:14px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input id="meta-patient" aria-label="Patient Name" class="kp-input" style="width:190px; font-weight:600; border-color:transparent;" placeholder="病人姓名（選填）" value="" />
+            <input id="meta-date" aria-label="Issue Date" class="kp-input" style="width:115px; font-family:monospace; border-color:transparent;" />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="kp-btn" id="btn-back">← 繼續選擇運動</button>
+            <button type="button" class="kp-btn" id="btn-cols">2 欄排版</button>
+            <button type="button" class="kp-btn kp-btn-teal" id="btn-export-html">匯出 HTML</button>
+            <button type="button" class="kp-btn kp-btn-primary" id="btn-print">列印 PDF</button>
+          </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="kp-btn" id="btn-back">← 繼續選擇運動</button>
-          <button type="button" class="kp-btn" id="btn-cols">2 欄排版</button>
-          <button type="button" class="kp-btn kp-btn-teal" id="btn-export-html">匯出 HTML</button>
-          <button type="button" class="kp-btn kp-btn-primary" id="btn-print">列印 PDF</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid #e6e9f4;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <input id="meta-clinic" aria-label="Clinic Name" class="kp-input" style="width:205px; border-color:transparent;" placeholder="診所名稱（選填）" value="" />
+            <input id="meta-physio" aria-label="Physiotherapist Name" class="kp-input" style="width:205px; border-color:transparent;" placeholder="物理治療師姓名（選填）" value="" />
+            <label class="kp-btn" style="margin:0; border-color:transparent; background:#eeedf7;">
+              <span id="lbl-upload-logo">上載標誌</span>
+              <input type="file" id="file-clinic-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+            </label>
+            <div id="logo-preview-wrap" style="display:none; align-items:center; gap:8px;">
+              <span id="logo-preview-slot" style="display:inline-flex; align-items:center;"></span>
+              <button type="button" class="kp-pill" id="btn-remove-logo" style="border-color:transparent; background:#fde6e6; color:#8b1111;">移除標誌</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="lbl-saved-local" style="font-size:12px; font-weight:500; color:#444653;">自動儲存於本機</span>
+            <button type="button" class="kp-pill" id="btn-reset-branding" style="display:none; border-color:transparent; background:transparent; color:#444653;">重設診所資料</button>
+          </div>
         </div>
       </div>
       <div id="print-sheet" class="kp-card kp-print-sheet" style="padding:24px;"></div>
@@ -531,6 +550,54 @@
         };
       }
 
+      var BRANDING_KEY = 'kinera-clinic-branding-v1';
+      var MAX_LOGO_CHARS = 500000;
+      function isValidLogo(v) {
+        if (!v) return true;
+        if (typeof v !== 'string' || v.length > MAX_LOGO_CHARS) return false;
+        return /^data:image\/(png|jpe?g|webp|svg\+xml)(;charset=[^;,]+)?;base64,/i.test(v) || /^data:image\/svg\+xml(;charset=[^;,]+)?,/i.test(v);
+      }
+      function loadBranding() {
+        try {
+          var raw = localStorage.getItem(BRANDING_KEY);
+          if (!raw) return { clinicName: '', therapistName: '', logoDataUrl: '' };
+          var obj = JSON.parse(raw);
+          if (!obj || typeof obj !== 'object') return { clinicName: '', therapistName: '', logoDataUrl: '' };
+          return {
+            clinicName: typeof obj.clinicName === 'string' ? obj.clinicName : '',
+            therapistName: typeof obj.therapistName === 'string' ? obj.therapistName : '',
+            logoDataUrl: isValidLogo(obj.logoDataUrl) ? obj.logoDataUrl : ''
+          };
+        } catch (e) {
+          return { clinicName: '', therapistName: '', logoDataUrl: '' };
+        }
+      }
+      function saveBranding(b) {
+        try {
+          localStorage.setItem(BRANDING_KEY, JSON.stringify({
+            clinicName: b.clinicName || '',
+            therapistName: b.therapistName || '',
+            logoDataUrl: isValidLogo(b.logoDataUrl) ? b.logoDataUrl : ''
+          }));
+        } catch (e) {}
+      }
+      var branding = loadBranding();
+
+      function syncBrandingControls() {
+        var wrap = document.getElementById('logo-preview-wrap');
+        var slot = document.getElementById('logo-preview-slot');
+        var resetBtn = document.getElementById('btn-reset-branding');
+        if (branding.logoDataUrl) {
+          slot.innerHTML = '<img src="' + esc(branding.logoDataUrl) + '" alt="' + esc(t('診所標誌預覽', 'Clinic logo preview')) + '" style="height:28px; width:auto; max-width:96px; object-fit:contain; border-radius:4px; background:#fff;" />';
+          wrap.style.display = 'flex';
+        } else {
+          slot.innerHTML = '';
+          wrap.style.display = 'none';
+        }
+        var hasAny = !!(branding.clinicName.trim() || branding.therapistName.trim() || branding.logoDataUrl);
+        resetBtn.style.display = hasAny ? 'inline-flex' : 'none';
+      }
+
       function localToday() {
         var d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -706,26 +773,42 @@
         document.getElementById('btn-cols').textContent = state.cols + ' ' + t('欄排版', 'Cols');
         document.getElementById('btn-back').textContent = '← ' + t('繼續選擇運動', 'More');
         var metaPat = document.getElementById('meta-patient');
-        metaPat.placeholder = t('病人姓名', 'Patient');
-        metaPat.setAttribute('aria-label', t('病人姓名', 'Patient'));
+        metaPat.placeholder = t('病人姓名（選填）', 'Patient name (optional)');
+        metaPat.setAttribute('aria-label', t('病人姓名', 'Patient name'));
+        var metaClinic = document.getElementById('meta-clinic');
+        metaClinic.placeholder = t('診所名稱（選填）', 'Clinic name (optional)');
+        metaClinic.setAttribute('aria-label', t('診所名稱', 'Clinic name'));
         var metaPhy = document.getElementById('meta-physio');
-        metaPhy.placeholder = t('物理治療師', 'Physiotherapist');
+        metaPhy.placeholder = t('物理治療師姓名（選填）', 'Physiotherapist (optional)');
         metaPhy.setAttribute('aria-label', t('物理治療師', 'Physiotherapist'));
         document.getElementById('meta-date').setAttribute('aria-label', t('日期', 'Date'));
+        document.getElementById('lbl-upload-logo').textContent = t('上載標誌', 'Logo');
+        document.getElementById('btn-remove-logo').textContent = t('移除標誌', 'Remove logo');
+        document.getElementById('lbl-saved-local').textContent = t('自動儲存於本機', 'Saved locally');
+        document.getElementById('btn-reset-branding').textContent = t('重設診所資料', 'Reset');
+        syncBrandingControls();
         document.getElementById('btn-export-html').textContent = t('匯出 HTML', 'Export HTML');
         document.getElementById('btn-print').textContent = t('列印 PDF', 'Print PDF');
         document.getElementById('btn-export-html').disabled = state.handout.length === 0;
         document.getElementById('btn-print').disabled = state.handout.length === 0;
 
         var pName = document.getElementById('meta-patient').value.trim();
+        var clinic = document.getElementById('meta-clinic').value.trim();
         var phy = document.getElementById('meta-physio').value.trim();
         var dt = document.getElementById('meta-date').value.trim();
+        var headingText = clinic || t('Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet');
+        var subHtml = clinic ? '<div style="font-size:12px;font-weight:600;color:#444653;">' + esc(t('物理治療運動處方', 'Physiotherapy Exercise Sheet')) + '</div>' : '';
+        var logoHtml = branding.logoDataUrl ? '<img src="' + esc(branding.logoDataUrl) + '" alt="" style="height:40px;width:auto;max-width:140px;object-fit:contain;display:block;"/>' : '';
+        var patientValHtml = pName ? esc(pName) : '<span style="display:inline-block;min-width:96px;border-bottom:1px solid #c4c5d5;">&nbsp;</span>';
+        var phyHtml = phy ? '<span>' + esc(phy) + '</span>' : '';
 
-        var head = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #00288e;padding-bottom:10px;">' +
-          '<div style="font-size:18px;font-weight:700;color:#00288e;">' + esc(t('Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet')) + '</div>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#444653;">' +
-            '<span><strong style="color:#1a1b22;">' + esc(t('姓名：', 'Name: ')) + '</strong>' + esc(pName) + '</span>' +
-            '<span>' + esc(phy) + '</span><span style="font-family:monospace;">' + esc(dt) + '</span>' +
+        var head = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #00288e;padding-bottom:10px;">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' + logoHtml +
+            '<div><div style="font-size:18px;font-weight:700;color:#00288e;">' + esc(headingText) + '</div>' + subHtml + '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;font-size:12px;color:#444653;">' +
+            '<span><strong style="color:#1a1b22;">' + esc(t('姓名：', 'Name: ')) + '</strong>' + patientValHtml + '</span>' +
+            phyHtml + '<span style="font-family:monospace;" class="tabular-nums">' + esc(dt) + '</span>' +
           '</div></div>';
 
         if (state.handout.length === 0) {
@@ -820,6 +903,9 @@
       }
 
       document.getElementById('meta-date').value = localToday();
+      document.getElementById('meta-clinic').value = branding.clinicName;
+      document.getElementById('meta-physio').value = branding.therapistName;
+      syncBrandingControls();
       ['bi','zh','en'].forEach(function (c) {
         document.getElementById('lang-' + c).addEventListener('click', function () { state.lang = c; render(); });
       });
@@ -864,7 +950,9 @@
         renderSheet();
         var body = document.getElementById('print-sheet').innerHTML;
         var pName = document.getElementById('meta-patient').value.trim();
-        var title = esc((pName ? pName + ' — ' : '') + 'Kinera 運動處方');
+        var clinic = document.getElementById('meta-clinic').value.trim();
+        var titleParts = [pName, clinic || 'Kinera 運動處方'].filter(Boolean);
+        var title = esc(titleParts.join(' — '));
         dl('kinera_exercise_sheet.html', '<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>' + title + '</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:16px;background:#f6f8fc;color:#1a1b22;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;line-height:1.45}.wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid #c4c5d5;border-radius:16px;padding:24px}.no-print{display:none!important}.tabular-nums{font-variant-numeric:tabular-nums}.print-avoid-break{break-inside:avoid;page-break-inside:avoid}.kp-diagram{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #c4c5d5;border-radius:12px;overflow:hidden;background:#f8faff}.kp-diagram-col+.kp-diagram-col{border-left:1px solid #c4c5d5}.kp-diagram-head{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;font-size:12px;font-weight:700;line-height:1.25;border-bottom:1px solid #e6e9f4}.kp-badge{display:inline-flex;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}.kp-b-blue{background:#e8eeff;color:#00288e;font-family:monospace}.kp-b-teal{background:#d6f6f0;color:#006a61;font-family:monospace}.kp-b-gray{background:#eeedf7;color:#444653}@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff;padding:0}.wrap{border:none;padding:0}}</style></head><body><div class="wrap">' + body + '</div></body></html>');
       });
 
@@ -874,7 +962,15 @@
         var notice = document.getElementById('db-notice');
         var wasShown = notice && notice.classList.contains('show');
         if (notice) notice.classList.remove('show');
+        var slot = document.getElementById('logo-preview-slot');
+        var previewWrap = document.getElementById('logo-preview-wrap');
+        var prevSlotHtml = slot ? slot.innerHTML : '';
+        var prevDisplay = previewWrap ? previewWrap.style.display : '';
+        if (slot) slot.innerHTML = '';
+        if (previewWrap) previewWrap.style.display = 'none';
         var htmlOut = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        if (slot) slot.innerHTML = prevSlotHtml;
+        if (previewWrap) previewWrap.style.display = prevDisplay;
         if (wasShown && notice) notice.classList.add('show');
         dl('kinera_exercise_sheet_standalone.html', htmlOut);
       });
@@ -886,8 +982,85 @@
         document.getElementById('search-input').value = '';
         render();
       });
-      ['meta-patient','meta-physio','meta-date'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', renderSheet);
+      document.getElementById('meta-patient').addEventListener('input', renderSheet);
+      document.getElementById('meta-date').addEventListener('input', renderSheet);
+      document.getElementById('meta-clinic').addEventListener('input', function (e) {
+        branding.clinicName = e.target.value;
+        saveBranding(branding);
+        syncBrandingControls();
+        renderSheet();
+      });
+      document.getElementById('meta-physio').addEventListener('input', function (e) {
+        branding.therapistName = e.target.value;
+        saveBranding(branding);
+        syncBrandingControls();
+        renderSheet();
+      });
+      document.getElementById('file-clinic-logo').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        var allowed = { 'image/png': 1, 'image/jpeg': 1, 'image/webp': 1, 'image/svg+xml': 1 };
+        if (!allowed[file.type]) { showNotice(t('不支援的圖片格式（請用 PNG、JPG、WebP 或 SVG）', 'Unsupported logo format (use PNG, JPG, WebP, or SVG)')); return; }
+        if (file.type === 'image/svg+xml' && file.size > 200 * 1024) { showNotice(t('SVG 標誌不能超過 200 KB', 'SVG logo must be 200 KB or smaller')); return; }
+        if (file.size > 2 * 1024 * 1024) { showNotice(t('標誌圖片不能超過 2 MB', 'Logo image must be 2 MB or smaller')); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var rawUrl = String(reader.result || '');
+          if (file.type === 'image/svg+xml') {
+            if (!isValidLogo(rawUrl)) { showNotice(t('標誌檔案過大', 'Logo file is too large')); return; }
+            branding.logoDataUrl = rawUrl;
+            saveBranding(branding);
+            syncBrandingControls();
+            renderSheet();
+            showNotice(t('已更新診所標誌（儲存於本機）', 'Clinic logo updated (saved locally)'));
+            return;
+          }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var scale = Math.min(1, 360 / (img.naturalWidth || img.width || 1), 120 / (img.naturalHeight || img.height || 1));
+              var c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+              c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              var scaled = c.toDataURL('image/png');
+              if (isValidLogo(scaled)) {
+                branding.logoDataUrl = scaled;
+              } else if (isValidLogo(rawUrl)) {
+                branding.logoDataUrl = rawUrl;
+              } else {
+                showNotice(t('標誌圖片過大', 'Logo image is too large to store locally'));
+                return;
+              }
+            } catch (err) {
+              if (!isValidLogo(rawUrl)) { showNotice(t('無法處理標誌圖片', 'Could not process logo image')); return; }
+              branding.logoDataUrl = rawUrl;
+            }
+            saveBranding(branding);
+            syncBrandingControls();
+            renderSheet();
+            showNotice(t('已更新診所標誌（儲存於本機）', 'Clinic logo updated (saved locally)'));
+          };
+          img.onerror = function () { showNotice(t('無法讀取標誌圖片', 'Could not decode logo image')); };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('btn-remove-logo').addEventListener('click', function () {
+        branding.logoDataUrl = '';
+        saveBranding(branding);
+        syncBrandingControls();
+        renderSheet();
+      });
+      document.getElementById('btn-reset-branding').addEventListener('click', function () {
+        branding = { clinicName: '', therapistName: '', logoDataUrl: '' };
+        try { localStorage.removeItem(BRANDING_KEY); } catch (e) {}
+        document.getElementById('meta-clinic').value = '';
+        document.getElementById('meta-physio').value = '';
+        syncBrandingControls();
+        renderSheet();
+        showNotice(t('已重設診所資料', 'Clinic branding cleared'));
       });
 
       document.addEventListener('click', function (e) {

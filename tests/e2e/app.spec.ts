@@ -81,6 +81,25 @@ test('1. Quick selector (/), exports, custom JSON round-trip & A4 print media', 
   await expect(sheetTab).toContainText('2');
   await sheetTab.click();
 
+  // Verify blank defaults (no pre-filled patient/therapist sample names)
+  await expect(page.locator('input[aria-label="病人姓名"]')).toHaveValue('');
+  await expect(page.locator('input[aria-label="診所名稱"]')).toHaveValue('');
+  await expect(page.locator('input[aria-label="物理治療師"]')).toHaveValue('');
+
+  // Fill clinic branding & upload test SVG logo
+  await page.locator('input[aria-label="診所名稱"]').fill('Harbour Physio Clinic');
+  await page.locator('input[aria-label="物理治療師"]').fill('Chan Wing Sze, RPT');
+  const testLogoPath = testInfo.outputPath('clinic-logo.svg');
+  fs.writeFileSync(
+    testLogoPath,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="32"><rect width="80" height="32" fill="#00288E"/></svg>',
+    'utf8',
+  );
+  await page.locator('input[type="file"][accept*="image/png"]').setInputFiles(testLogoPath);
+  await expect(page.locator('#pic-amount-print-sheet')).toContainText('Harbour Physio Clinic');
+  await expect(page.locator('#pic-amount-print-sheet')).toContainText('Chan Wing Sze, RPT');
+  await expect(page.locator('#pic-amount-print-sheet img')).toHaveCount(1);
+
   // Verify local date, localized buttons, and 2 <-> 3 column toggle
   const expectedDate = await getBrowserLocalToday(page);
   await expect(page.locator('input[aria-label="日期"]')).toHaveValue(expectedDate);
@@ -105,6 +124,9 @@ test('1. Quick selector (/), exports, custom JSON round-trip & A4 print media', 
   expect(exportHtmlContent).not.toMatch(/url\(\s*["']?https?:\/\//i);
   expect(exportHtmlContent.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')).not.toMatch(/https?:\/\//i);
   expect(exportHtmlContent).toContain('<svg');
+  expect(exportHtmlContent).toContain('Harbour Physio Clinic');
+  expect(exportHtmlContent).toContain('Chan Wing Sze, RPT');
+  expect(exportHtmlContent).toContain('data:image/svg+xml');
 
   // Export JSON database
   const [jsonDl] = await Promise.all([
@@ -168,12 +190,18 @@ test('1. Quick selector (/), exports, custom JSON round-trip & A4 print media', 
   expect(embeddedDb.protocols).toHaveLength(1);
   expect(embeddedDb.exercises).toHaveLength(2);
 
-  // Reload to restore default 92 exercises and verify print media styles
+  // Reload to restore default 92 exercises and verify branding persists (patient name stays blank)
   await page.reload();
   await page.getByRole('button', { name: '香港繁中' }).click();
   await page.getByRole('button', { name: '+ 加入' }).first().click();
   await page.getByRole('button', { name: '+ 加入' }).nth(1).click();
   await page.getByRole('button', { name: /2\. 處方圖表/ }).click();
+  await expect(page.locator('input[aria-label="病人姓名"]')).toHaveValue('');
+  await expect(page.locator('input[aria-label="診所名稱"]')).toHaveValue('Harbour Physio Clinic');
+  await expect(page.locator('input[aria-label="物理治療師"]')).toHaveValue('Chan Wing Sze, RPT');
+  await expect(page.locator('#pic-amount-print-sheet img')).toHaveCount(1);
+  await page.getByRole('button', { name: '移除標誌' }).click();
+  await expect(page.locator('#pic-amount-print-sheet img')).toHaveCount(0);
 
   await page.emulateMedia({ media: 'print' });
   const headerDisplay = await page.locator('header').evaluate((el) => getComputedStyle(el).display);
@@ -214,7 +242,13 @@ test('2. Standalone HTML (/kinera_exercise_sheet_standalone.html)', async ({ pag
   await page.locator('#tab-sheet').click();
   const expectedDate = await getBrowserLocalToday(page);
   await expect(page.locator('#meta-date')).toHaveValue(expectedDate);
+  await expect(page.locator('#meta-patient')).toHaveValue('');
+  await expect(page.locator('#meta-clinic')).toHaveValue('');
+  await expect(page.locator('#meta-physio')).toHaveValue('');
   await expect(page.locator('#print-sheet button', { hasText: '編輯' }).first()).toBeVisible();
+
+  await page.locator('#meta-clinic').fill('Peak Rehab HK');
+  await page.locator('#meta-physio').fill('Wong Ka Fai, PT');
 
   const [exportDl] = await Promise.all([
     page.waitForEvent('download'),
@@ -224,6 +258,14 @@ test('2. Standalone HTML (/kinera_exercise_sheet_standalone.html)', async ({ pag
   const exportContent = fs.readFileSync((await exportDl.path())!, 'utf8');
   expect(exportContent).not.toMatch(/<script/i);
   expect(exportContent).toContain('<svg');
+  expect(exportContent).toContain('Peak Rehab HK');
+  expect(exportContent).toContain('Wong Ka Fai, PT');
+
+  await page.reload();
+  await page.locator('#tab-sheet').click();
+  await expect(page.locator('#meta-patient')).toHaveValue('');
+  await expect(page.locator('#meta-clinic')).toHaveValue('Peak Rehab HK');
+  await expect(page.locator('#meta-physio')).toHaveValue('Wong Ka Fai, PT');
 
   errors.assertZeroErrors();
 });
@@ -385,6 +427,41 @@ test('6. Mobile viewport (390x844) has no horizontal overflow', async ({ page })
       `${route}: scrollWidth (${metrics.scrollWidth}) exceeded innerWidth (${metrics.innerWidth})`,
     ).toBeLessThanOrEqual(metrics.innerWidth);
   }
+
+  errors.assertZeroErrors();
+});
+
+test('7. Clinical review sheet (/clinical_review_sheet.html)', async ({ page }) => {
+  const errors = attachErrorCollector(page);
+  await page.goto('/clinical_review_sheet.html');
+
+  expect(new URL(page.url()).pathname).toBe('/clinical_review_sheet.html');
+  await expect(page.locator('.rv-card')).toHaveCount(92);
+  const svgCount = await page.locator('.rv-card svg').count();
+  expect(svgCount).toBeGreaterThanOrEqual(184);
+
+  // Filter to elbow/wrist/hand region (13 exercises)
+  await page.locator('#rv-region').selectOption('elbow');
+  await expect(page.locator('.rv-card:not(.hidden)')).toHaveCount(13);
+
+  // Filter to the 4 highlighted wrist poses
+  await page.locator('#rv-status').selectOption('wrist');
+  await expect(page.locator('.rv-card:not(.hidden)')).toHaveCount(4);
+
+  // Reset filters, mark first exercise approved with a note, reload and verify persistence
+  await page.locator('#rv-region').selectOption('all');
+  await page.locator('#rv-status').selectOption('all');
+  const firstCard = page.locator('.rv-card').first();
+  await firstCard.locator('[data-set-status="approved"]').click();
+  await firstCard.locator('.rv-note').fill('HK wording verified');
+  await expect(page.locator('#stat-reviewed')).toContainText('1 / 92');
+
+  await page.reload();
+  await expect(page.locator('#stat-reviewed')).toContainText('1 / 92');
+  await expect(page.locator('.rv-card').first().locator('.rv-note')).toHaveValue(
+    'HK wording verified',
+  );
+  await expect(page.locator('.rv-card').first()).toHaveClass(/status-approved/);
 
   errors.assertZeroErrors();
 });

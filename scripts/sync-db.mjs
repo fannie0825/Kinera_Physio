@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateClinicalReviewHtml } from './generate-review-sheet.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -11,6 +12,8 @@ const mdPath = path.join(root, 'database', 'EXERCISE_PROTOCOLS.md');
 const publicDbPath = path.join(root, 'public', 'exercise_database.json');
 const htmlPath = path.join(root, 'kinera_exercise_sheet_standalone.html');
 const publicHtmlPath = path.join(root, 'public', 'kinera_exercise_sheet_standalone.html');
+const reviewHtmlPath = path.join(root, 'database', 'CLINICAL_REVIEW_SHEET.html');
+const publicReviewHtmlPath = path.join(root, 'public', 'clinical_review_sheet.html');
 
 const dbRaw = fs.readFileSync(dbPath, 'utf8');
 const db = JSON.parse(dbRaw);
@@ -219,6 +222,10 @@ if (fs.existsSync(htmlPath)) {
   fs.copyFileSync(htmlPath, publicHtmlPath);
 }
 
+const reviewHtml = generateClinicalReviewHtml(db, poses);
+fs.writeFileSync(reviewHtmlPath, reviewHtml, 'utf8');
+fs.copyFileSync(reviewHtmlPath, publicReviewHtmlPath);
+
 console.log(
-  `Synced exercise DB v${db.version}: ${db.categories.length - 1} specialties, ${db.protocols.length} protocols, ${db.exercises.length} exercises, ${Object.keys(poses).length} poses.`,
+  `Synced exercise DB v${db.version}: ${db.categories.length - 1} specialties, ${db.protocols.length} protocols, ${db.exercises.length} exercises, ${Object.keys(poses).length} poses + clinical review sheet.`,
 );

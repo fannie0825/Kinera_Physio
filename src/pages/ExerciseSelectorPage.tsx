@@ -5,6 +5,7 @@ import {
   Database,
   Download,
   FileDown,
+  ImagePlus,
   FileText,
   Layers,
   Minus,
@@ -21,6 +22,14 @@ import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnatomicalDiagram } from '@/components/AnatomicalDiagram';
 import { todayKey } from '@/data/helpers';
+import {
+  clearClinicBranding,
+  DEFAULT_CLINIC_BRANDING,
+  loadClinicBranding,
+  processLogoFile,
+  saveClinicBranding,
+  type ClinicBranding,
+} from '@/data/clinicBranding';
 import {
   DEFAULT_EXERCISE_DATABASE,
   exerciseMatchesCategory,
@@ -90,9 +99,13 @@ export function ExerciseSelectorPage() {
   const [handout, setHandout] = useState<HandoutItem[]>([]);
   const [modalDraft, setModalDraft] = useState<HandoutItem | null>(null);
 
-  const [patientName, setPatientName] = useState('陳詠詩 / Elena Chan');
-  const [physioName, setPhysioName] = useState('林思雅 物理治療師 / Dr. Maya Lin, PT');
+  const [patientName, setPatientName] = useState('');
+  const [branding, setBranding] = useState<ClinicBranding>(() => loadClinicBranding());
   const [issueDate, setIssueDate] = useState(() => todayKey());
+
+  useEffect(() => {
+    saveClinicBranding(branding);
+  }, [branding]);
 
   const activeProtocol = useMemo(
     () => (protocolId === 'all' ? null : db.protocols.find((p) => p.id === protocolId) ?? null),
@@ -323,6 +336,38 @@ export function ExerciseSelectorPage() {
     reader.readAsText(file, 'utf-8');
   };
 
+  const handleLogoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const logoDataUrl = await processLogoFile(file);
+      setBranding((prev) => ({ ...prev, logoDataUrl }));
+      setDbStatus(t(lang, '已更新診所標誌（儲存於本機）', 'Clinic logo updated (saved locally)'));
+    } catch (err) {
+      setDbStatus(
+        err instanceof Error
+          ? err.message
+          : t(lang, '無法載入標誌圖片', 'Could not load logo image'),
+      );
+    }
+  };
+
+  const handleRemoveLogo = () => {
+    setBranding((prev) => ({ ...prev, logoDataUrl: '' }));
+  };
+
+  const handleResetBranding = () => {
+    clearClinicBranding();
+    setBranding({ ...DEFAULT_CLINIC_BRANDING });
+    setDbStatus(t(lang, '已重設診所資料', 'Clinic branding cleared'));
+  };
+
+  const hasBranding =
+    branding.clinicName.trim().length > 0 ||
+    branding.therapistName.trim().length > 0 ||
+    branding.logoDataUrl.length > 0;
+
   const handleDownloadJsonDb = () => {
     triggerBlobDownload('kinera_exercise_database.json', JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
   };
@@ -359,8 +404,25 @@ export function ExerciseSelectorPage() {
     const svgs = Array.from(el.querySelectorAll('svg'));
     const sLbl = escapeHtml(lang === 'en' ? 'START' : lang === 'zh' ? '起始' : '起始 START');
     const eLbl = escapeHtml(lang === 'en' ? 'END' : lang === 'zh' ? '終點' : '終點 END');
-    const headerTitle = escapeHtml(t(lang, 'Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet'));
+    const clinicTrimmed = branding.clinicName.trim();
+    const therapistTrimmed = branding.therapistName.trim();
+    const patientTrimmed = patientName.trim();
+    const headerTitle = escapeHtml(
+      clinicTrimmed || t(lang, 'Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet'),
+    );
+    const headerSubtitle = clinicTrimmed
+      ? escapeHtml(t(lang, '物理治療運動處方', 'Physiotherapy Exercise Sheet'))
+      : '';
+    const logoHtml = branding.logoDataUrl
+      ? `<img src="${escapeHtml(branding.logoDataUrl)}" alt="" style="height:40px;width:auto;max-width:140px;object-fit:contain;display:block;"/>`
+      : '';
     const nameLbl = escapeHtml(t(lang, '姓名：', 'Name: '));
+    const patientValueHtml = patientTrimmed
+      ? escapeHtml(patientTrimmed)
+      : `<span style="display:inline-block;min-width:96px;border-bottom:1px solid #c4c5d5;">&nbsp;</span>`;
+    const therapistMetaHtml = therapistTrimmed
+      ? `<span>${escapeHtml(therapistTrimmed)}</span>`
+      : '';
     const cardsHtml = handout
       .map((item, idx) => {
         const ex = db.exercises.find((e) => e.id === item.exerciseId);
@@ -397,13 +459,19 @@ export function ExerciseSelectorPage() {
         );
       })
       .join('');
-    const title = escapeHtml(`${patientName.trim() ? `${patientName.trim()} — ` : ''}Kinera 運動處方`);
+    const titleParts = [patientTrimmed, clinicTrimmed || 'Kinera 運動處方'].filter(Boolean);
+    const title = escapeHtml(titleParts.join(' — '));
     const body =
-      `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid #00288e;padding-bottom:10px;">` +
-      `<div style="font-size:18px;font-weight:700;color:#00288e;">${headerTitle}</div>` +
-      `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#444653;">` +
-      `<span><strong style="color:#1a1b22;">${nameLbl}</strong>${escapeHtml(patientName.trim())}</span>` +
-      `<span>${escapeHtml(physioName.trim())}</span>` +
+      `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #00288e;padding-bottom:10px;">` +
+      `<div style="display:flex;align-items:center;gap:12px;">${logoHtml}` +
+      `<div><div style="font-size:18px;font-weight:700;color:#00288e;">${headerTitle}</div>` +
+      (headerSubtitle
+        ? `<div style="font-size:12px;font-weight:600;color:#444653;">${headerSubtitle}</div>`
+        : '') +
+      `</div></div>` +
+      `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;font-size:12px;color:#444653;">` +
+      `<span><strong style="color:#1a1b22;">${nameLbl}</strong>${patientValueHtml}</span>` +
+      therapistMetaHtml +
       `<span style="font-family:monospace;" class="tabular-nums">${escapeHtml(issueDate.trim())}</span>` +
       `</div></div>` +
       `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px;margin-top:14px;">${cardsHtml}</div>`;
@@ -837,75 +905,155 @@ export function ExerciseSelectorPage() {
         ) : (
           /* PRINTABLE PICTURE + AMOUNT HANDOUT SHEET */
           <div className="space-y-4">
-            <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  value={patientName}
-                  onChange={(e) => setPatientName(e.target.value)}
-                  aria-label={t(lang, '病人姓名', 'Patient name')}
-                  placeholder={t(lang, '病人姓名', 'Patient')}
-                  className="w-44 rounded-md border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs font-semibold"
-                />
-                <input
-                  value={physioName}
-                  onChange={(e) => setPhysioName(e.target.value)}
-                  aria-label={t(lang, '物理治療師', 'Physiotherapist')}
-                  placeholder={t(lang, '物理治療師', 'Physiotherapist')}
-                  className="w-56 rounded-md border border-outline-variant bg-surface-container-low px-3 py-1.5 text-xs"
-                />
-                <input
-                  value={issueDate}
-                  onChange={(e) => setIssueDate(e.target.value)}
-                  aria-label={t(lang, '日期', 'Date')}
-                  className="w-28 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-mono text-xs"
-                />
+            <div className="no-print space-y-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-clinical">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <input
+                    value={patientName}
+                    onChange={(e) => setPatientName(e.target.value)}
+                    aria-label={t(lang, '病人姓名', 'Patient name')}
+                    placeholder={t(lang, '病人姓名（選填）', 'Patient name (optional)')}
+                    className="w-48 rounded-md bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <input
+                    value={issueDate}
+                    onChange={(e) => setIssueDate(e.target.value)}
+                    aria-label={t(lang, '日期', 'Date')}
+                    className="w-28 rounded-md bg-surface-container-low px-2.5 py-1.5 font-mono text-xs text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTab('selector')}
+                    className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold">
+                    ← {t(lang, '繼續選擇運動', 'More')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCols((c) => (c === 2 ? 3 : 2))}
+                    className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold">
+                    {cols} {t(lang, '欄排版', 'Cols')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportPatientHtml}
+                    disabled={handout.length === 0}
+                    className="inline-flex items-center gap-1 rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary disabled:opacity-45">
+                    <FileDown className="h-3.5 w-3.5" />
+                    {t(lang, '匯出 HTML', 'Export HTML')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    disabled={handout.length === 0}
+                    className="inline-flex items-center gap-1 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-45">
+                    <Printer className="h-3.5 w-3.5" />
+                    {t(lang, '列印 PDF', 'Print PDF')}
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTab('selector')}
-                  className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold">
-                  ← {t(lang, '繼續選擇運動', 'More')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCols((c) => (c === 2 ? 3 : 2))}
-                  className="rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold">
-                  {cols} {t(lang, '欄排版', 'Cols')}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportPatientHtml}
-                  disabled={handout.length === 0}
-                  className="inline-flex items-center gap-1 rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold text-on-secondary disabled:opacity-45">
-                  <FileDown className="h-3.5 w-3.5" />
-                  {t(lang, '匯出 HTML', 'Export HTML')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  disabled={handout.length === 0}
-                  className="inline-flex items-center gap-1 rounded-md bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-45">
-                  <Printer className="h-3.5 w-3.5" />
-                  {t(lang, '列印 PDF', 'Print PDF')}
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-outline-variant/40 pt-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <input
+                    value={branding.clinicName}
+                    onChange={(e) => setBranding((prev) => ({ ...prev, clinicName: e.target.value }))}
+                    aria-label={t(lang, '診所名稱', 'Clinic name')}
+                    placeholder={t(lang, '診所名稱（選填）', 'Clinic name (optional)')}
+                    className="w-52 rounded-md bg-surface-container-low px-3 py-1.5 text-xs text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <input
+                    value={branding.therapistName}
+                    onChange={(e) =>
+                      setBranding((prev) => ({ ...prev, therapistName: e.target.value }))
+                    }
+                    aria-label={t(lang, '物理治療師', 'Physiotherapist')}
+                    placeholder={t(lang, '物理治療師姓名（選填）', 'Physiotherapist (optional)')}
+                    className="w-52 rounded-md bg-surface-container-low px-3 py-1.5 text-xs text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-surface-container px-2.5 py-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container-high">
+                    <ImagePlus className="h-3.5 w-3.5 text-primary" />
+                    <span>{t(lang, '上載標誌', 'Logo')}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      onChange={handleLogoUpload}
+                      className="sr-only"
+                    />
+                  </label>
+                  {branding.logoDataUrl ? (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={branding.logoDataUrl}
+                        alt={t(lang, '診所標誌預覽', 'Clinic logo preview')}
+                        className="h-7 w-auto max-w-[96px] rounded-sm bg-white object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRemoveLogo}
+                        className="rounded-md bg-error-container/60 px-2 py-1 text-xs font-semibold text-on-error-container hover:bg-error-container">
+                        {t(lang, '移除標誌', 'Remove logo')}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-medium text-on-surface-variant">
+                    {t(lang, '自動儲存於本機', 'Saved locally')}
+                  </span>
+                  {hasBranding ? (
+                    <button
+                      type="button"
+                      onClick={handleResetBranding}
+                      className="rounded-md px-2.5 py-1 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface">
+                      {t(lang, '重設診所資料', 'Reset')}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
 
             <div
               id="pic-amount-print-sheet"
               className="print-sheet rounded-lg border border-outline-variant/80 bg-white p-6 shadow-clinical">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-primary pb-3">
-                <h2 className="font-headline text-lg font-bold text-primary">
-                  {t(lang, 'Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet')}
-                </h2>
-                <div className="flex flex-wrap gap-4 text-xs text-on-surface-variant">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-primary pb-3">
+                <div className="flex items-center gap-3">
+                  {branding.logoDataUrl ? (
+                    <img
+                      src={branding.logoDataUrl}
+                      alt=""
+                      className="h-10 w-auto max-w-[140px] object-contain"
+                    />
+                  ) : null}
+                  <div>
+                    <h2 className="font-headline text-lg font-bold text-primary">
+                      {branding.clinicName.trim() ||
+                        t(lang, 'Kinera 物理治療運動處方', 'Kinera Physio Exercise Sheet')}
+                    </h2>
+                    {branding.clinicName.trim() ? (
+                      <p className="text-xs font-semibold text-on-surface-variant">
+                        {t(lang, '物理治療運動處方', 'Physiotherapy Exercise Sheet')}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-baseline gap-4 text-xs text-on-surface-variant">
                   <span>
                     <strong className="text-on-surface">{t(lang, '姓名：', 'Name: ')}</strong>
-                    {patientName}
+                    {patientName.trim() ? (
+                      patientName.trim()
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="inline-block min-w-[96px] border-b border-outline-variant">
+                        &nbsp;
+                      </span>
+                    )}
                   </span>
-                  <span>{physioName}</span>
+                  {branding.therapistName.trim() ? <span>{branding.therapistName.trim()}</span> : null}
                   <span className="font-mono tabular-nums">{issueDate}</span>
                 </div>
               </div>
