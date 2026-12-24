@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify database sync parity
+        run: |
+          npm run sync:db
+          git diff --exit-code
+          cmp kinera_exercise_sheet_standalone.html public/kinera_exercise_sheet_standalone.html
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit & contract tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium & run E2E tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+      - name: Impeccable design checks
+        run: |
+          set -euo pipefail
+          OUT_STANDALONE="$(npx --yes impeccable detect --json kinera_exercise_sheet_standalone.html)"
+          echo "standalone impeccable: $OUT_STANDALONE"
+          test "$OUT_STANDALONE" = "[]"
+
+          npx vite preview --host 127.0.0.1 --port 4178 --strictPort >/tmp/vite_ci.log 2>&1 &
+          SRV_PID=$!
+          trap 'kill $SRV_PID 2>/dev/null || true; wait $SRV_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4178/ >/dev/null 2>&1; then break; fi
+            sleep 0.5
+          done
+          OUT_HOME="$(npx --yes impeccable detect --json http://127.0.0.1:4178/)"
+          echo "home impeccable: $OUT_HOME"
+          test "$OUT_HOME" = "[]"

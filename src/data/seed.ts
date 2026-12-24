@@ -284,7 +284,7 @@ const d = (
 });
 
 const NOTE_ELENA =
-  'Hi Elena, here is your Week 3 plan. Focus on slow breathing during bird-dog holds and keep any discomfort at or below 3/10.';
+  'Hi Elena, here is your Week 3 plan. Focus on slow breathing during bird-dog holds and keep any discomfort at or below 2/10.';
 
 export function createSeedPatients(): Patient[] {
   return [

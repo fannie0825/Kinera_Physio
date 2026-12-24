@@ -8,8 +8,10 @@ npm run sync:db      # Validate exercise JSON DB & poses, regenerate MD referenc
 npm run dev          # Start Vite dev server
 npm run build        # Typecheck and build production bundle into dist/
 npm run preview      # Preview production build
-npm run lint         # Run ESLint across src/
+npm run lint         # Run ESLint across src/ and tests/
 npm run typecheck    # Run TypeScript typecheck (tsc --noEmit)
+npm test             # Run Vitest unit & contract tests
+npm run test:e2e     # Run Playwright E2E tests (supports BASE_URL=...)
 ```
 
 Run `npm run typecheck`, `npm run lint`, and `npm run build` before declaring any task done.
